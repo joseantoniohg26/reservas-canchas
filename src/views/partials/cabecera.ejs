@@ -16,5 +16,25 @@
       <img src="/img/icono.svg" alt="" width="32" height="32">
       <span><%= locals.negocio ? negocio.nombre_complejo : 'Reservas de canchas' %></span>
     </a>
+    <nav class="menu" aria-label="Principal">
+      <% if (locals.usuario) { %>
+        <% if (locals.esAdmin) { %>
+          <a class="menu__enlace" href="/admin">Panel</a>
+        <% } else { %>
+          <a class="menu__enlace" href="/mis-reservas">Mis reservas</a>
+        <% } %>
+        <span class="menu__usuario" title="<%= usuario.nombres %> <%= usuario.apellidos %>"><%= usuario.nombres.split(' ')[0] %></span>
+        <form method="post" action="/logout" class="menu__salir">
+          <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+          <button type="submit" class="menu__enlace menu__boton">Salir</button>
+        </form>
+      <% } else { %>
+        <a class="menu__enlace" href="/login">Ingresar</a>
+        <a class="menu__enlace menu__enlace--destacado" href="/registro">Crear cuenta</a>
+      <% } %>
+    </nav>
   </header>
   <main id="contenido" class="contenido">
+    <% if (locals.aviso) { %>
+      <p class="aviso" role="status"><%= aviso %></p>
+    <% } %>

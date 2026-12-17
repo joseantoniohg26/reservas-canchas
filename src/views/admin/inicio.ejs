@@ -1,0 +1,9 @@
+<%- include('../partials/cabecera') %>
+
+<section class="seccion">
+  <p class="etiqueta-rol"><%= usuario.rol === 'DUENO' ? 'Dueño' : 'Encargado' %></p>
+  <h1 class="seccion__titulo">Panel de administración</h1>
+  <p class="seccion__texto">Aquí aparecerán las reservas del día, los pagos por verificar y la configuración del complejo.</p>
+</section>
+
+<%- include('../partials/pie') %>

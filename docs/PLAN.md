@@ -109,7 +109,7 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 - **Prueba:** abrir `/salud` → `{ ok: true, bd: "conectada", hora_lima: "…" }`; `npm run migrate` dos veces no falla.
 - **Commit:** `F1: base del proyecto, conexión a BD y migraciones`
 
-### F2 — Registro, login, roles y seed del dueño
+### F2 — Registro, login, roles y seed del dueño ✅
 - `helmet` + CSP, límite de cuerpo, `express-session` + `connect-pg-simple` (cookie `httpOnly`, `secure` en producción, `sameSite=lax`, 8 h), CSRF por formulario, rate limit en `/login` y `/registro`.
 - Registro (siempre `CLIENTE`, normaliza nombres, correo en minúsculas), login con mensaje único, 5 fallos → 15 min de bloqueo, regeneración de sesión, logout.
 - Middlewares `requiereSesion`, `requiereRol('DUENO')`, etc.; cambio obligatorio de contraseña si `debe_cambiar_password`.

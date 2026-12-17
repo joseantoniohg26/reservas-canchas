@@ -1,0 +1,21 @@
+<%- include('partials/cabecera') %>
+
+<section class="tarjeta">
+  <h1 class="tarjeta__titulo">Crear cuenta</h1>
+  <p class="tarjeta__texto">Con tu cuenta podrás reservar canchas y ver tus reservas.</p>
+
+  <form method="post" action="/registro" class="formulario" novalidate>
+    <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+    <%- include('partials/campo', { nombre: 'nombres', etiqueta: 'Nombres', valor: valores.nombres, error: errores.nombres, autocomplete: 'given-name', maxlength: 50 }) %>
+    <%- include('partials/campo', { nombre: 'apellidos', etiqueta: 'Apellidos', valor: valores.apellidos, error: errores.apellidos, autocomplete: 'family-name', maxlength: 50 }) %>
+    <%- include('partials/campo', { nombre: 'celular', etiqueta: 'Celular', tipo: 'tel', valor: valores.celular, error: errores.celular, autocomplete: 'tel-national', inputmode: 'numeric', maxlength: 9, pattern: '9[0-9]{8}', ayuda: '9 dígitos, empieza con 9' }) %>
+    <%- include('partials/campo', { nombre: 'correo', etiqueta: 'Correo', tipo: 'email', valor: valores.correo, error: errores.correo, autocomplete: 'email', maxlength: 100 }) %>
+    <%- include('partials/campo', { nombre: 'password', etiqueta: 'Contraseña', tipo: 'password', error: errores.password, autocomplete: 'new-password', minlength: 8, maxlength: 64, ayuda: 'De 8 a 64 caracteres, con mayúscula, minúscula y número' }) %>
+    <%- include('partials/campo', { nombre: 'confirmacion', etiqueta: 'Repite la contraseña', tipo: 'password', error: errores.confirmacion, autocomplete: 'new-password', maxlength: 64 }) %>
+    <button type="submit" class="boton boton--principal boton--ancho">Crear cuenta</button>
+  </form>
+
+  <p class="tarjeta__pie">¿Ya tienes cuenta? <a href="/login">Ingresa aquí</a></p>
+</section>
+
+<%- include('partials/pie') %>
