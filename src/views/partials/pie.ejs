@@ -1,0 +1,10 @@
+  </main>
+  <footer class="pie">
+    <% if (locals.negocio) { %>
+      <p class="pie__nombre"><%= negocio.nombre_complejo %></p>
+      <p><%= negocio.direccion %></p>
+      <p>Contacto: <a href="tel:+51<%= negocio.telefono %>"><%= negocio.telefono %></a></p>
+    <% } %>
+  </footer>
+</body>
+</html>

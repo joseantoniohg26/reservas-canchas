@@ -2,7 +2,7 @@
 
 Aplicación web para reservar canchas sintéticas por horas desde cualquier dispositivo, con protección contra reservas cruzadas en la base de datos y actualización en tiempo real. Proyecto del curso **Sistemas Distribuidos** (UNAMAD).
 
-**Estado:** en desarrollo. Plan y fases en [`docs/PLAN.md`](docs/PLAN.md).
+**Estado:** en desarrollo, Fase 1 de 10 terminada. Plan y fases en [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Documentos
 
@@ -15,3 +15,45 @@ Aplicación web para reservar canchas sintéticas por horas desde cualquier disp
 ## Tecnologías
 
 Node.js 22 · Express · EJS · Socket.IO · PostgreSQL (`btree_gist`) · Azure App Service + Azure Database for PostgreSQL · GitHub Actions
+
+## Ejecutar en local
+
+Requisitos: Node.js 22 y PostgreSQL 16 (incluye la extensión `btree_gist`).
+
+1. Crear la base de datos:
+   ```bash
+   createdb reservas
+   ```
+2. Copiar `.env.example` como `.env` y completar `DATABASE_URL` y `SESSION_SECRET`.
+3. Instalar dependencias:
+   ```bash
+   npm install
+   ```
+4. Aplicar migraciones y arrancar:
+   ```bash
+   npm start
+   ```
+5. Abrir http://localhost:3000 y http://localhost:3000/salud
+
+| Comando | Qué hace |
+|---|---|
+| `npm start` | Aplica las migraciones pendientes y arranca el servidor (lo que usa Azure) |
+| `npm run dev` | Arranca y se reinicia solo al guardar cambios |
+| `npm run migrate` | Solo aplica migraciones |
+| `npm test` | Pruebas automáticas (usan `DATABASE_URL_TEST`, una base aparte) |
+
+## Estructura
+
+```
+src/
+├── app.js              configuración de Express
+├── server.js           arranque HTTP
+├── config/             variables de entorno (validadas con zod) y hora de Lima (luxon)
+├── db/                 pool de pg, ejecutor de migraciones y archivos SQL
+├── middlewares/        manejo de errores
+├── routes/             rutas públicas
+├── services/           reglas de negocio
+└── views/              plantillas EJS
+public/                 CSS e imágenes
+tests/                  pruebas con vitest
+```

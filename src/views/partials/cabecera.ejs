@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0D2A20">
+  <title><%= titulo %> · <%= locals.negocio ? negocio.nombre_complejo : 'Reservas de canchas' %></title>
+  <link rel="icon" href="/img/icono.svg" type="image/svg+xml">
+  <link rel="preload" href="/fuentes/barlow-condensed/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <a class="marca" href="/">
+      <img src="/img/icono.svg" alt="" width="32" height="32">
+      <span><%= locals.negocio ? negocio.nombre_complejo : 'Reservas de canchas' %></span>
+    </a>
+  </header>
+  <main id="contenido" class="contenido">

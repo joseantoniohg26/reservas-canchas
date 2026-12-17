@@ -1,0 +1,293 @@
+/* ==========================================================================
+   Identidad "Cancha de noche": grass bajo los reflectores.
+   Mobile-first: los estilos base son para celular; los @media agrandan.
+   ========================================================================== */
+
+/* ---------- Fuentes (servidas desde /fuentes, sin CDN) ---------- */
+@font-face {
+  font-family: 'Barlow';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fuentes/barlow/barlow-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fuentes/barlow/barlow-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fuentes/barlow-condensed/barlow-condensed-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fuentes/barlow-condensed/barlow-condensed-latin-700-normal.woff2') format('woff2');
+}
+
+/* ---------- Paleta y medidas ---------- */
+:root {
+  --verde-noche: #0D2A20;
+  --verde-cesped: #14392B;
+  --verde-cancha: #1E7A46;
+  --lima: #C8F03C;
+  --blanco-cal: #F3F5EF;
+  --gris-tribuna: #A7B3AC;
+
+  --libre: #2BB673;
+  --proceso: #F2B705;
+  --ocupado: #E5484D;
+  --no-disponible: #56625C;
+
+  --fuente-texto: 'Barlow', system-ui, sans-serif;
+  --fuente-titulo: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --radio: 10px;
+  --linea: 2px solid rgba(243, 245, 239, 0.18);
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--verde-noche);
+  color: var(--blanco-cal);
+  font-family: var(--fuente-texto);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+a { color: var(--lima); }
+
+h1, h2, h3 {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  margin: 0 0 0.5rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lima);
+  outline-offset: 2px;
+}
+
+.saltar {
+  position: absolute;
+  left: -999px;
+}
+.saltar:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  background: var(--lima);
+  color: var(--verde-noche);
+  padding: 0.5rem 1rem;
+}
+
+/* ---------- Cabecera y pie ---------- */
+.cabecera {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: var(--linea);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--blanco-cal);
+  text-decoration: none;
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: 1.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.contenido {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+}
+
+.pie {
+  border-top: var(--linea);
+  padding: 1.25rem 1rem 2rem;
+  color: var(--gris-tribuna);
+  font-size: 0.95rem;
+  text-align: center;
+}
+.pie p { margin: 0.15rem 0; }
+.pie__nombre {
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--blanco-cal);
+  text-transform: uppercase;
+}
+
+/* ---------- Portada con líneas de cancha ---------- */
+.portada {
+  position: relative;
+  overflow: hidden;
+  margin: 1rem 0 0;
+  padding: 2.25rem 1.25rem 2rem;
+  border: var(--linea);
+  border-radius: var(--radio);
+  /* Franjas de césped cortado + círculo central y línea media, solo con CSS. */
+  background:
+    radial-gradient(circle at 100% 50%, transparent 5.2rem, rgba(243,245,239,0.22) 5.3rem, rgba(243,245,239,0.22) 5.45rem, transparent 5.55rem),
+    linear-gradient(90deg, transparent calc(100% - 1px), rgba(243,245,239,0.22) calc(100% - 1px)),
+    repeating-linear-gradient(90deg, var(--verde-cancha) 0 3.5rem, #1A6E3F 3.5rem 7rem);
+}
+
+.portada__etiqueta {
+  display: inline-block;
+  margin: 0 0 0.9rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(13, 42, 32, 0.55);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.portada__titulo {
+  font-size: clamp(2.6rem, 12vw, 4.5rem);
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 rgba(13, 42, 32, 0.35);
+}
+
+.portada__texto {
+  max-width: 32rem;
+  margin: 0 0 1.5rem;
+  font-size: 1.1rem;
+}
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border: 0;
+  border-radius: var(--radio);
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+.boton--principal {
+  background: var(--lima);
+  color: var(--verde-noche);
+}
+.boton--principal:hover { filter: brightness(1.08); }
+
+/* ---------- Secciones ---------- */
+.seccion { margin-top: 2.25rem; }
+.seccion--centrada { text-align: center; padding-top: 2rem; }
+.seccion__titulo {
+  font-size: 1.9rem;
+  text-transform: uppercase;
+}
+.seccion__texto {
+  color: var(--gris-tribuna);
+  margin: 0 0 1.25rem;
+}
+
+/* ---------- Bloques de la grilla (también usados como leyenda) ---------- */
+.leyenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.bloque {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 1rem;
+  border-radius: var(--radio);
+  border-left: 6px solid currentColor;
+  background: var(--verde-cesped);
+}
+.bloque__hora {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--blanco-cal);
+}
+.bloque__estado {
+  font-weight: 600;
+  display: inline-flex;
+  gap: 0.4rem;
+}
+.bloque--libre { color: var(--libre); }
+.bloque--proceso { color: var(--proceso); }
+.bloque--ocupado { color: var(--ocupado); }
+.bloque--no-disponible {
+  color: var(--gris-tribuna);
+  border-left-color: var(--no-disponible);
+  background:
+    repeating-linear-gradient(135deg, transparent 0 8px, rgba(167,179,172,0.08) 8px 16px),
+    var(--verde-cesped);
+}
+
+/* ---------- Pasos ---------- */
+.pasos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+  display: grid;
+  gap: 0.75rem;
+}
+.pasos li {
+  counter-increment: paso;
+  display: flex;
+  gap: 0.9rem;
+  align-items: baseline;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radio);
+  background: var(--verde-cesped);
+}
+.pasos li::before {
+  content: counter(paso);
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: var(--lima);
+}
+
+/* ---------- Pantallas más grandes ---------- */
+@media (min-width: 720px) {
+  .portada { padding: 3.5rem 2.5rem 3rem; }
+  .leyenda { grid-template-columns: repeat(2, 1fr); }
+  .pasos { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}
