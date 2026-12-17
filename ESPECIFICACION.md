@@ -4,13 +4,15 @@ Proyecto del curso **Sistemas Distribuidos** — UNAMAD
 Autor: José Antonio Huamán García — GitHub: `joseantoniohg26`
 Entrega: 29/12/2026, 08:00
 
+> **Cambio de nube (16/12/2026):** el despliegue pasa de Microsoft Azure a **AWS**, porque Azure for Students no reconoció el correo de la UNAMAD. El enunciado del curso acepta AWS, Azure o Google Cloud. Las reglas del sistema no cambian.
+
 Este documento es la fuente de verdad del sistema. Toda regla aquí descrita se valida **en el servidor**; la validación en el navegador es solo para comodidad del usuario.
 
 ---
 
 ## 1. Objetivo
 
-Aplicación web para que los clientes de un complejo deportivo reserven canchas sintéticas por horas desde cualquier dispositivo, y para que el dueño y sus encargados administren reservas, pagos de adelanto y la configuración del negocio. Se despliega en **Microsoft Azure** con URL pública.
+Aplicación web para que los clientes de un complejo deportivo reserven canchas sintéticas por horas desde cualquier dispositivo, y para que el dueño y sus encargados administren reservas, pagos de adelanto y la configuración del negocio. Se despliega en **Amazon Web Services (AWS)** con URL pública.
 
 Concepto distribuido central: varios clientes en distintos dispositivos compiten por los mismos horarios; la **base de datos garantiza que nunca existan dos reservas que se crucen**, y los cambios se difunden en tiempo real a todos los dispositivos conectados.
 
@@ -25,7 +27,7 @@ Alcance: **un solo complejo deportivo con varias canchas**. El nombre del comple
 | Servidor | Node.js 22 LTS + Express |
 | Vistas | EJS renderizado en el servidor + JavaScript del lado del cliente para tiempo real |
 | Tiempo real | Socket.IO (salas por `cancha:fecha`) |
-| Base de datos | PostgreSQL (Azure Database for PostgreSQL – Flexible Server) con extensión `btree_gist` |
+| Base de datos | PostgreSQL (Amazon RDS for PostgreSQL) con extensión `btree_gist` |
 | Acceso a BD | `pg` (node-postgres), consultas **siempre parametrizadas** |
 | Validación | `zod` (esquemas compartidos para cada formulario/endpoint) |
 | Fechas y zona horaria | `luxon`, zona fija `America/Lima` |
@@ -33,7 +35,7 @@ Alcance: **un solo complejo deportivo con varias canchas**. El nombre del comple
 | Sesiones | `express-session` + `connect-pg-simple` (sesiones guardadas en PostgreSQL) |
 | Seguridad | `helmet`, `express-rate-limit`, protección CSRF (token por formulario + cookies `sameSite`) |
 | Pruebas | `vitest` (reglas de negocio y prueba de concurrencia) |
-| Nube | Azure App Service (Linux) + Azure PostgreSQL, despliegue con GitHub Actions |
+| Nube | AWS: Amazon EC2 (Ubuntu, Node.js detrás de Caddy con HTTPS) + Amazon RDS for PostgreSQL, despliegue con GitHub Actions |
 
 ---
 
@@ -57,7 +59,7 @@ Reglas:
 ### Recuperación de acceso
 - Encargado olvida contraseña → un Dueño genera una temporal.
 - Dueño olvida contraseña → otro Dueño genera una temporal.
-- Único Dueño olvida contraseña → comando de emergencia `npm run admin:recuperar -- --email=<correo>` ejecutado desde la consola SSH de Azure App Service. Genera una contraseña temporal, la muestra una sola vez en la consola y registra el evento en la bitácora.
+- Único Dueño olvida contraseña → comando de emergencia `npm run admin:recuperar -- --email=<correo>` ejecutado desde la consola del servidor EC2 (EC2 Instance Connect). Genera una contraseña temporal, la muestra una sola vez en la consola y registra el evento en la bitácora.
 - Cliente olvida contraseña → un Dueño o Encargado le genera una temporal. (Recuperación por correo: fuera de alcance.)
 
 ---
@@ -125,7 +127,7 @@ A otros usuarios **nunca** se les muestra nombre, celular ni datos de quien rese
 - Fecha entre **hoy** y **hoy + ventana de reserva**.
 - Fechas válidas de calendario (rechazar 31/02, 30/02, años absurdos). Formato `YYYY-MM-DD`.
 - Si la fecha es hoy: la hora de inicio debe ser **≥ ahora + 30 minutos**.
-- **Todos los cálculos en `America/Lima`.** El servidor de Azure corre en UTC; nunca usar `new Date()` sin zona para lógica de negocio.
+- **Todos los cálculos en `America/Lima`.** El servidor en AWS corre en UTC; nunca usar `new Date()` sin zona para lógica de negocio.
 
 ---
 
@@ -218,7 +220,7 @@ ALTER TABLE reservas ADD CONSTRAINT reservas_sin_cruce
 - La BD es la **fuente de verdad**: funciona aunque haya varias instancias del servidor.
 - Prueba automatizada obligatoria: lanzar 10 reservas simultáneas al mismo horario y verificar que exactamente 1 tenga éxito.
 
-> En Azure PostgreSQL Flexible Server la extensión debe habilitarse primero en el parámetro del servidor `azure.extensions` (agregar `BTREE_GIST`).
+> En Amazon RDS for PostgreSQL la extensión `btree_gist` está permitida por defecto; la migración la crea con el usuario administrador de la base.
 
 ---
 
@@ -284,7 +286,7 @@ Tabla de solo inserción con: usuario, acción, entidad, id, detalle (JSON) y fe
 - Token CSRF en todos los formularios.
 - Límite de tamaño del cuerpo de las peticiones.
 - Secretos solo en variables de entorno (`DATABASE_URL`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`). Archivo `.env` en `.gitignore`; se incluye `.env.example` sin valores reales.
-- HTTPS obligatorio en Azure (HTTPS Only).
+- HTTPS obligatorio en producción (Caddy obtiene el certificado automáticamente y redirige HTTP → HTTPS).
 
 ---
 
@@ -307,7 +309,7 @@ Tabla de solo inserción con: usuario, acción, entidad, id, detalle (JSON) y fe
 - Eventos: `horario:actualizado` (reserva creada/expirada/cancelada/rechazada, bloqueo creado/eliminado, cancha desactivada).
 - Sala `admin` (solo usuarios autenticados con rol admin): `pago:por-verificar`, `reserva:nueva`.
 - El servidor envía el estado; el cliente nunca decide disponibilidad.
-- En Azure: activar **Web sockets** en la configuración de App Service y mantener **1 instancia**.
+- En AWS: Caddy reenvía las conexiones WebSocket sin configuración extra; se mantiene **1 instancia** EC2.
 
 ---
 
@@ -339,7 +341,7 @@ reservas-canchas/
 ├── public/                   # css, js, imágenes
 ├── scripts/                  # seed:admin, admin:recuperar
 ├── tests/                    # pruebas de reglas y concurrencia
-├── .github/workflows/        # despliegue a Azure
+├── .github/workflows/        # despliegue a AWS
 ├── .env.example
 └── README.md
 ```

@@ -4,8 +4,8 @@
 import { existsSync } from 'node:fs';
 import { z } from 'zod';
 
-// En desarrollo las variables vienen del archivo .env; en Azure, de la
-// configuración del App Service (allí no existe .env).
+// En desarrollo las variables vienen del archivo .env; en el servidor de AWS,
+// del archivo de entorno del servicio systemd (allí no existe .env).
 if (existsSync('.env')) {
   process.loadEnvFile('.env');
 }
