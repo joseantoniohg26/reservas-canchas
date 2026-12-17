@@ -85,19 +85,20 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 
 | Día | Fase |
 |---|---|
-| Mié 16–17 | Plan aprobado, repo creado, cuenta AWS activa, **F1 terminada** (un día adelantados) |
-| Jue 18 | F1 + F2 |
-| Vie 19 | **Despliegue temprano** + F3 |
-| Sáb 20 | F4 |
-| Dom 21 | F5 |
-| Lun 22 | F6 |
-| Mar 23 | F7 |
-| Mié 24 | F8 (mañana) · Nochebuena libre |
-| Jue 25 | Libre / colchón |
-| Vie 26 | F9 |
-| Sáb 27 | F10: pruebas con celulares y **grabación** |
-| Dom 28 | Edición del video, colchón, **subir todo al aula virtual** |
-| Lun 29 08:00 | Entrega (ya subida desde el 28) |
+| Mié 16 | ✅ Plan aprobado, repo creado, cuenta AWS activa con MFA, **F1 terminada** |
+| Jue 17 | F2 |
+| Vie 18 | **Despliegue temprano en AWS** + F3 |
+| Sáb 19 | F4 |
+| Dom 20 | F5 |
+| Lun 21 | F6 |
+| Mar 22 | F7 |
+| Mié 23 | F8 |
+| Jue 24 | Nochebuena: libre / colchón |
+| Vie 25 | Navidad: libre / colchón |
+| Sáb 26 | F9 |
+| Dom 27 | F10: pruebas con celulares y **grabación** |
+| Lun 28 | Edición del video y **subir todo al aula virtual** |
+| Mar 29 08:00 | Entrega (ya subida desde el 28) |
 
 ### F1 — Base del proyecto, conexión a BD y migraciones ✅
 - Estructura de carpetas de la sección 17, `package.json`, scripts `dev`, `start`, `migrate`, `test`.
