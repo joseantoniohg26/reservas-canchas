@@ -1,0 +1,16 @@
+# Dependencias
+node_modules/
+
+# Secretos: nunca se suben
+.env
+.env.*
+!.env.example
+
+# Registros y temporales
+*.log
+npm-debug.log*
+coverage/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
