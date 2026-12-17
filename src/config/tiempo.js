@@ -1,5 +1,5 @@
 // Todas las reglas de negocio trabajan en hora de Lima.
-// El servidor de Azure corre en UTC, así que NUNCA se usa `new Date()`
+// El servidor en AWS corre en UTC, así que NUNCA se usa `new Date()`
 // para decidir algo: siempre se pasa por estas funciones.
 import { DateTime } from 'luxon';
 

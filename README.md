@@ -10,11 +10,11 @@ Aplicación web para reservar canchas sintéticas por horas desde cualquier disp
 |---|---|
 | [`ESPECIFICACION.md`](ESPECIFICACION.md) | Fuente de verdad: reglas del negocio, validaciones, estados y seguridad |
 | [`docs/PLAN.md`](docs/PLAN.md) | Fases, calendario, esquema SQL, lista de verificación y guion del video |
-| [`docs/GUIA_AZURE.md`](docs/GUIA_AZURE.md) | Activación de Azure for Students y recursos a crear |
+| [`docs/GUIA_AWS.md`](docs/GUIA_AWS.md) | Paso a paso en la consola de AWS: servidor, base de datos, dominio y despliegue |
 
 ## Tecnologías
 
-Node.js 22 · Express · EJS · Socket.IO · PostgreSQL (`btree_gist`) · Azure App Service + Azure Database for PostgreSQL · GitHub Actions
+Node.js 22 · Express · EJS · Socket.IO · PostgreSQL (`btree_gist`) · AWS (EC2 + RDS for PostgreSQL) · Caddy (HTTPS) · GitHub Actions
 
 ## Ejecutar en local
 
@@ -37,7 +37,7 @@ Requisitos: Node.js 22 y PostgreSQL 16 (incluye la extensión `btree_gist`).
 
 | Comando | Qué hace |
 |---|---|
-| `npm start` | Aplica las migraciones pendientes y arranca el servidor (lo que usa Azure) |
+| `npm start` | Aplica las migraciones pendientes y arranca el servidor (lo que usa el servidor en AWS) |
 | `npm run dev` | Arranca y se reinicia solo al guardar cambios |
 | `npm run migrate` | Solo aplica migraciones |
 | `npm test` | Pruebas automáticas (usan `DATABASE_URL_TEST`, una base aparte) |

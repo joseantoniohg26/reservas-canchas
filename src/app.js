@@ -15,7 +15,7 @@ export function crearApp() {
   app.set('views', path.join(raiz, 'src', 'views'));
   app.set('view engine', 'ejs');
   app.disable('x-powered-by');
-  // Azure pone un proxy delante: así Express conoce la IP real y que la conexión es HTTPS.
+  // Caddy (el proxy con HTTPS) va delante: así Express conoce la IP real y que la conexión es HTTPS.
   app.set('trust proxy', 1);
 
   app.use(express.static(path.join(raiz, 'public'), { maxAge: '1h' }));

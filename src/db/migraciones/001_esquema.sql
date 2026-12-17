@@ -1,5 +1,5 @@
 -- 001: esquema completo del sistema (ver docs/PLAN.md, sección 4).
--- En Azure, BTREE_GIST debe estar permitido en el parámetro azure.extensions.
+-- En Amazon RDS, btree_gist está permitida por defecto.
 
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 

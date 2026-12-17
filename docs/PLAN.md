@@ -7,8 +7,8 @@ Fuente de verdad: `ESPECIFICACION.md`. Este plan no cambia ninguna regla; donde 
 
 ## 0. Qué hacer HOY (17/12), en este orden
 
-1. **Activar Azure for Students** (Paso 1 de `GUIA_AZURE.md`). Es lo único que puede atascarse por razones ajenas a nosotros: la verificación del correo de la UNAMAD puede demorar. Hazlo primero.
-2. En el portal: **Administración de costos → Presupuestos → alerta en US$ 20**.
+1. ~~Activar la nube~~ ✅ **AWS**, plan gratuito con US$ 100 de crédito. Azure for Students no reconoció el correo de la UNAMAD, Azure gratuito rechazó la cuenta, GitHub Education no aprobó y Google Cloud pedía un prepago de S/ 100.
+2. **Protección de la cuenta AWS**: verificación en dos pasos (MFA) y presupuesto de gasto cero (Paso 1 de `docs/GUIA_AWS.md`).
 3. ~~Crear el repositorio~~ ✅ `joseantoniohg26/reservas-canchas` (público).
 4. ~~Responder las decisiones de la sección 6~~ ✅ Aprobadas todas.
 5. ~~Elegir dónde programamos~~ ✅ Opción A: en la nube.
@@ -24,10 +24,10 @@ Esta conversación corre en un contenedor en la nube, no en tu PC. Eso abre una 
 | | **A. Programo aquí en la nube (recomendado)** | B. Programas en tu PC con Windows |
 |---|---|---|
 | Qué instalas | Solo Git (y opcionalmente Node + PostgreSQL para correrlo local) | Node 22, PostgreSQL 16, Git, VS Code, Claude Code |
-| Cómo pruebas cada fase | En la URL pública de Azure (cada push se despliega solo) o en tu PC si instalaste Node/PostgreSQL | En `http://localhost:3000` |
+| Cómo pruebas cada fase | En la URL pública de AWS (cada push se despliega solo) o en tu PC si instalaste Node/PostgreSQL | En `http://localhost:3000` |
 | Riesgo | Bajo: yo pruebo con PostgreSQL y un navegador real antes de cada push | Problemas típicos de Windows (PATH, servicio de PostgreSQL, puertos) |
 
-Con la opción A conviene **desplegar a Azure temprano** (al final de la Fase 2, no en la 10). Así cada fase se prueba directamente en la URL pública, desde tu celular, y los problemas de Azure aparecen con tiempo para resolverlos.
+Con la opción A conviene **desplegar a AWS temprano** (al final de la Fase 2, no en la 10). Así cada fase se prueba directamente en la URL pública, desde tu celular, y los problemas de la nube aparecen con tiempo para resolverlos.
 
 ### Herramientas en Windows (PowerShell como administrador)
 
@@ -50,10 +50,7 @@ winget install --id PostgreSQL.PostgreSQL.16 -e
 # btree_gist viene incluido en el instalador de Windows
 ```
 
-Opcional (el video puede hacerse todo desde el portal):
-```powershell
-winget install --id Microsoft.AzureCLI -e
-```
+No hace falta instalar nada de AWS: todo se hace desde la consola web, y el servidor se maneja desde el navegador con **EC2 Instance Connect**.
 
 Por qué PostgreSQL nativo y no Docker: Docker Desktop en Windows necesita WSL2 y bastante RAM; para un proyecto con una sola base de datos no compensa.
 
@@ -62,20 +59,23 @@ Por qué PostgreSQL nativo y no Docker: Docker Desktop en Windows necesita WSL2 
 ## 2. Arquitectura en una imagen
 
 ```
- Celular 1 ─┐                       Azure App Service (Linux, Node 22, 1 instancia)
- Celular 2 ─┼── HTTPS + WebSocket ──►  Express + EJS  ──┐
- Laptop   ──┘                         Socket.IO         │  consultas parametrizadas (pg)
-                                      job cada 60 s     ▼
-                                               Azure PostgreSQL Flexible Server
-                                               · EXCLUDE (btree_gist) = nunca dos reservas cruzadas
-                                               · sesiones (connect-pg-simple)
- GitHub (push a main) ── GitHub Actions ──► despliegue automático
+ Celular 1 ─┐                     AWS · EC2 t3.micro (Ubuntu, 1 instancia, IP fija)
+ Celular 2 ─┼── HTTPS + WebSocket ─►  Caddy (certificado HTTPS automático)
+ Laptop   ──┘   <nombre>.duckdns.org     │
+                                         ▼
+                                      Node 22: Express + EJS + Socket.IO + job cada 60 s
+                                         │  consultas parametrizadas (pg) por TLS
+                                         ▼
+                                  AWS · RDS for PostgreSQL (red privada, sin acceso público)
+                                         · EXCLUDE (btree_gist) = nunca dos reservas cruzadas
+                                         · sesiones (connect-pg-simple)
+ GitHub (push a main) ── GitHub Actions: pruebas → SSH al EC2 → actualizar y reiniciar
 ```
 
 Ideas que explicarás en el video:
 - **La base de datos decide**, no el servidor ni el navegador: la restricción `EXCLUDE` hace imposible el cruce aunque lleguen 10 peticiones a la vez o haya varias instancias.
 - **El servidor difunde**: después del `COMMIT` emite `horario:actualizado` a la sala `cancha:<id>:<fecha>`; todos los dispositivos que miran esa grilla se actualizan.
-- **Hora de Lima siempre**: Azure corre en UTC; toda la lógica usa `luxon` con `America/Lima` y la BD guarda `timestamptz`.
+- **Hora de Lima siempre**: el servidor en AWS corre en UTC; toda la lógica usa `luxon` con `America/Lima` y la BD guarda `timestamptz`.
 
 ---
 
@@ -85,7 +85,7 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 
 | Día | Fase |
 |---|---|
-| Mié 17 | Plan aprobado, Azure activado, repo creado |
+| Mié 16–17 | Plan aprobado, repo creado, cuenta AWS activa, **F1 terminada** (un día adelantados) |
 | Jue 18 | F1 + F2 |
 | Vie 19 | **Despliegue temprano** + F3 |
 | Sáb 20 | F4 |
@@ -117,10 +117,11 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 - **Commit:** `F2: registro, login, roles y seed del dueño`
 
 ### Despliegue temprano (adelantado desde F10)
-- Crear en Azure el grupo de recursos, PostgreSQL y App Service (Paso 2 de la guía), con las configuraciones clave.
-- Conectar GitHub en Centro de implementación → genera el workflow de GitHub Actions; ajustarlo para correr `npm ci`, pruebas y migraciones.
-- **Prueba:** registrarte e iniciar sesión **desde tu celular con datos móviles** en `https://<nombre>.azurewebsites.net`.
-- **Commit:** `Despliegue: workflow de GitHub Actions a Azure`
+- Crear en AWS el servidor EC2 con IP fija, la base RDS for PostgreSQL y el dominio gratuito en DuckDNS (Pasos 2 a 6 de `docs/GUIA_AWS.md`).
+- Preparar el servidor con un solo comando (Node 22, Caddy con HTTPS, servicio systemd) y cargar las variables de entorno.
+- Workflow de GitHub Actions: corre las pruebas con PostgreSQL y, si pasan, entra por SSH al EC2, actualiza el código y reinicia (las migraciones se aplican solas al arrancar).
+- **Prueba:** registrarte e iniciar sesión **desde tu celular con datos móviles** en `https://<nombre>.duckdns.org`.
+- **Commit:** `Despliegue: servidor en AWS y workflow de GitHub Actions`
 
 ### F3 — Canchas, horarios, bloqueos y configuración (solo Dueño)
 - Formularios con zod: montos con regex estricta (`^\d{1,3}(\.\d{1,2})?$`, sin `1e6` ni comas), rango 10–300, nocturno ≥ diurno.
@@ -171,7 +172,7 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 - **Commit:** `F9: seguridad final y casos límite`
 
 ### F10 — Pruebas reales y video
-- Revisar Azure (Web sockets, Solo HTTPS, 1 instancia, Always On), datos de demo (complejo, 3 canchas, horarios).
+- Revisar AWS (HTTPS activo, WebSocket funcionando, 1 instancia, alarmas de costo), datos de demo (complejo, 3 canchas, horarios).
 - Ensayar las 3 demos de la sección 18 con dos celulares en datos móviles.
 - Grabar y editar el video (guion en la sección 8).
 - **Commit:** `F10: ajustes finales para la demostración`
@@ -190,7 +191,7 @@ Nunca se recorta: EXCLUDE + prueba de concurrencia, tiempo real, expiración, de
 Decisiones de diseño:
 - Estados y roles como `TEXT` con `CHECK`: igual de seguros que un `ENUM` y más fáciles de leer en el video.
 - Horas del negocio como enteros 0–24 (solo se permiten horas en punto y el cierre puede ser 24:00).
-- No uso `citext`: así la única extensión que hay que habilitar en Azure es `BTREE_GIST`.
+- No uso `citext`: así la única extensión que se necesita es `btree_gist`, permitida por defecto en Amazon RDS.
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS btree_gist;
@@ -378,7 +379,7 @@ La especificación dejaba estos puntos abiertos. Las 8 propuestas fueron **aprob
 5. **Cancelar antes de pagar.** El diagrama solo permite cancelar desde `CONFIRMADA`. Propuesta: el cliente **también puede cancelar una `PENDIENTE_PAGO`** (libera el horario al instante en vez de esperar la expiración, sin devolución porque no pagó y sin contar para el antiabuso). El admin puede cancelar `PENDIENTE_PAGO`, `EN_VERIFICACION` y `CONFIRMADA` con motivo; si había pago registrado, `devolucion = PENDIENTE`.
 6. **Reserva manual del admin.** Propuesta: entra directo como `CONFIRMADA`. Con `EFECTIVO`, adelanto 0 (paga en el local). Con `YAPE`, el admin escribe el número de operación (también único) y se guarda el adelanto.
 7. **Ingresos del mes.** Propuesta: adelantos de reservas `CONFIRMADA`, `NO_ASISTIO` y canceladas sin devolución (el negocio se quedó con ese dinero) + precio total de las `COMPLETADA` (pagaron el resto en el local). Se restan las devoluciones `DEVUELTA`.
-8. **Node 22.** En diciembre de 2026 Node 22 sigue con soporte (hasta abril de 2027) y Azure lo ofrece. Lo mantengo como dice la especificación.
+8. **Node 22.** En diciembre de 2026 Node 22 sigue con soporte (hasta abril de 2027). Lo mantengo como dice la especificación.
 
 ---
 
@@ -433,7 +434,7 @@ Marca lo que aplique a la fase que acabas de terminar.
 | Tiempo | Contenido |
 |---|---|
 | 0:00–0:45 | Presentación, problema y el diagrama de arquitectura de la sección 2 |
-| 0:45–3:30 | **Azure**: grupo de recursos; PostgreSQL (`azure.extensions` → `BTREE_GIST`, Redes); App Service (variables de entorno, Web sockets, Solo HTTPS); Centro de implementación y una ejecución de GitHub Actions en verde |
+| 0:45–3:30 | **AWS**: la instancia EC2 y su grupo de seguridad (puertos 22, 80, 443); la base RDS en red privada y su grupo de seguridad (solo acepta al EC2); la IP fija y el dominio; el servidor por EC2 Instance Connect (`systemctl status`, Caddy con HTTPS); una ejecución de GitHub Actions en verde que despliega sola |
 | 3:30–5:00 | **Código clave**: la restricción `EXCLUDE`, la transacción de reserva, la prueba de concurrencia corriendo, la emisión por Socket.IO |
 | 5:00–9:00 | **Demos** con laptop + dos celulares en datos móviles: (1) reserva simultánea, solo uno gana y la laptop cambia sola; (2) una pendiente expira y vuelve a verde en todos; (3) el encargado verifica un pago y el cliente lo ve confirmado en vivo |
 | 9:00–10:00 | Cierre: qué es distribuido en este sistema y mejoras futuras |
@@ -445,13 +446,17 @@ Consejos de grabación:
 
 ---
 
-## 9. Costos en Azure
+## 9. Costos en AWS (cubiertos por el crédito del plan gratuito)
 
-| Recurso | Plan recomendado | Costo aproximado |
+La cuenta está en el **plan gratuito**: US$ 100 de crédito hasta el 17/06/2027 y **ningún cobro** mientras no se haga clic en "Actualizar". Si el crédito se acabara, AWS detiene los servicios en vez de cobrar.
+
+| Recurso | Configuración | Costo aproximado (se descuenta del crédito) |
 |---|---|---|
-| App Service | **B1 Linux** | ~US$ 13/mes |
-| PostgreSQL Flexible Server | **Burstable B1ms**, 32 GB | ~US$ 15/mes (puede estar cubierto por los servicios gratis de Azure for Students; el portal lo indica al crearlo) |
+| EC2 | `t3.micro`, Ubuntu 24.04, 20 GB | ~US$ 9/mes |
+| Elastic IP | 1 IP pública fija | ~US$ 3.6/mes |
+| RDS for PostgreSQL | `db.t4g.micro`, 20 GB, una zona | ~US$ 14/mes |
+| **Total** | | **~US$ 27/mes → el crédito alcanza para unos 3 meses** |
 
-Por qué no el plan gratis F1 de App Service: se duerme cuando nadie lo usa (el job de expiración de cada 60 s se detendría), no tiene "Always On" y limita las conexiones WebSocket. Con B1, dos semanas más el tiempo de calificación cuestan menos de US$ 30 de los US$ 100.
+Región: **EE. UU. Este (Norte de Virginia) `us-east-1`**, la más barata. São Paulo queda más cerca pero cuesta ~50 % más; para la demostración la diferencia de latencia no se nota.
 
-Crea los dos recursos **en la misma región** (la que el portal permita para tu suscripción de estudiante; Brazil South queda más cerca de Perú). Después de recibir la nota, borra el grupo de recursos.
+Al terminar (después de la nota): terminar la instancia EC2, eliminar la base RDS y liberar la Elastic IP. Pasos en `docs/GUIA_AWS.md`.

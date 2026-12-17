@@ -1,5 +1,5 @@
 // Aplica en orden los archivos de src/db/migraciones que aún no se aplicaron.
-// Se ejecuta en cada arranque (`npm start`), así Azure queda siempre al día.
+// Se ejecuta en cada arranque (`npm start`), así el servidor en AWS queda siempre al día.
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

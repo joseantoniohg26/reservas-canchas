@@ -9,7 +9,7 @@ rutasPublicas.get('/', (req, res) => {
   res.render('inicio', { titulo: 'Inicio' });
 });
 
-// Comprobación de salud: la usa Azure (y nosotros) para saber si la app y la BD responden.
+// Comprobación de salud: la usa el despliegue (y nosotros) para saber si la app y la BD responden.
 // Se registra aparte, antes de todo lo que consulta la BD, para que responda aunque la BD esté caída.
 export async function salud(req, res) {
   try {

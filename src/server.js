@@ -11,7 +11,7 @@ servidor.listen(env.PORT, () => {
   console.log(`Servidor escuchando en http://localhost:${env.PORT} (${env.NODE_ENV})`);
 });
 
-// Azure envía SIGTERM al reiniciar o desplegar: cerramos ordenadamente.
+// systemd envía SIGTERM al reiniciar o desplegar: cerramos ordenadamente.
 for (const senal of ['SIGTERM', 'SIGINT']) {
   process.on(senal, () => {
     console.log(`Recibido ${senal}, cerrando…`);

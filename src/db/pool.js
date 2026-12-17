@@ -10,7 +10,7 @@ pg.types.setTypeParser(pg.types.builtins.INT8, (valor) => Number.parseInt(valor,
 export function crearPool(connectionString = env.DATABASE_URL) {
   return new pg.Pool({
     connectionString,
-    // Azure exige conexión cifrada; en local no hace falta.
+    // Amazon RDS exige conexión cifrada; en local no hace falta.
     ssl: esProduccion ? { rejectUnauthorized: true } : false,
     max: 10,
     idleTimeoutMillis: 30_000,
