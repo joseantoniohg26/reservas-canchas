@@ -10,7 +10,7 @@ Fuente de verdad: `ESPECIFICACION.md`. Este plan no cambia ninguna regla; donde 
 1. **Activar Azure for Students** (Paso 1 de `GUIA_AZURE.md`). Es lo único que puede atascarse por razones ajenas a nosotros: la verificación del correo de la UNAMAD puede demorar. Hazlo primero.
 2. En el portal: **Administración de costos → Presupuestos → alerta en US$ 20**.
 3. ~~Crear el repositorio~~ ✅ `joseantoniohg26/reservas-canchas` (público).
-4. **Responder las decisiones de la sección 6**. Con un "ok a todo" basta si estás de acuerdo con mis propuestas.
+4. ~~Responder las decisiones de la sección 6~~ ✅ Aprobadas todas.
 5. ~~Elegir dónde programamos~~ ✅ Opción A: en la nube.
 
 Mañana (18/12) empezamos la Fase 1.
@@ -99,7 +99,7 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 | Dom 28 | Edición del video, colchón, **subir todo al aula virtual** |
 | Lun 29 08:00 | Entrega (ya subida desde el 28) |
 
-### F1 — Base del proyecto, conexión a BD y migraciones
+### F1 — Base del proyecto, conexión a BD y migraciones ✅
 - Estructura de carpetas de la sección 17, `package.json`, scripts `dev`, `start`, `migrate`, `test`.
 - `src/config`: lectura y validación de variables de entorno con zod (si falta `DATABASE_URL` la app no arranca y lo dice claro); utilidades de fecha en `America/Lima`.
 - `src/db`: pool de `pg` (SSL en producción), ejecutor de migraciones (archivos `NNN_nombre.sql` + tabla `schema_migrations`), `001_esquema.sql` con el esquema de la sección 4.
@@ -367,9 +367,9 @@ Mobile-first: diseño pensado para 360 px de ancho, la grilla en una columna con
 
 ---
 
-## 6. Decisiones que necesito que confirmes
+## 6. Decisiones aprobadas
 
-La especificación deja estos puntos abiertos. Mi propuesta va primero; responde "ok" o cámbiala.
+La especificación dejaba estos puntos abiertos. Las 8 propuestas fueron **aprobadas el 17/12/2026**.
 
 1. **Longitud del número de operación Yape.** La especificación dice "pendiente de confirmar". Propuesta: aceptar **solo dígitos, entre 6 y 12**, mientras me mandas una captura real (tapando montos y nombres) para fijar la longitud exacta.
 2. **QR de Yape.** La configuración no tiene un campo para la imagen. Propuesta: mostrar número y titular siempre; si existe el archivo `public/img/yape-qr.png`, se muestra también. Subir imágenes desde el panel añade complejidad que no aporta a la nota.

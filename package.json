@@ -1,0 +1,28 @@
+{
+  "name": "reservas-canchas",
+  "version": "0.1.0",
+  "description": "Sistema web de reserva de canchas sintéticas (Sistemas Distribuidos, UNAMAD)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/db/migrar.js && node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node src/db/migrar.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "luxon": "^3.7.2",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

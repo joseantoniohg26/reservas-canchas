@@ -1,0 +1,31 @@
+<%- include('partials/cabecera') %>
+
+<section class="portada">
+  <p class="portada__etiqueta">Grass sintético · Fútbol 5 · Fútbol 7 · Vóley</p>
+  <h1 class="portada__titulo">Tu cancha,<br>a la hora que quieras</h1>
+  <p class="portada__texto">Mira qué horarios están libres, reserva de 1 a 3 horas y paga tu adelanto con Yape desde el celular.</p>
+  <a class="boton boton--principal" href="#como-funciona">Cómo funciona</a>
+</section>
+
+<section id="como-funciona" class="seccion">
+  <h2 class="seccion__titulo">Así se ve la disponibilidad</h2>
+  <p class="seccion__texto">Cada hora de la grilla muestra su estado en tiempo real. Si alguien reserva, lo ves al instante sin recargar.</p>
+
+  <ul class="leyenda" aria-label="Estados de un horario">
+    <li class="bloque bloque--libre"><span class="bloque__hora">18:00</span><span class="bloque__estado"><span aria-hidden="true">✓</span> Libre</span></li>
+    <li class="bloque bloque--proceso"><span class="bloque__hora">19:00</span><span class="bloque__estado"><span aria-hidden="true">◷</span> En proceso</span></li>
+    <li class="bloque bloque--ocupado"><span class="bloque__hora">20:00</span><span class="bloque__estado"><span aria-hidden="true">✕</span> Ocupado</span></li>
+    <li class="bloque bloque--no-disponible"><span class="bloque__hora">21:00</span><span class="bloque__estado"><span aria-hidden="true">—</span> No disponible</span></li>
+  </ul>
+</section>
+
+<section class="seccion">
+  <h2 class="seccion__titulo">Reserva en 3 pasos</h2>
+  <ol class="pasos">
+    <li><span><strong>Elige</strong> cancha, fecha y de 1 a 3 horas seguidas.</span></li>
+    <li><span><strong>Confirma</strong> el resumen con el precio calculado al momento.</span></li>
+    <li><span><strong>Paga</strong> el adelanto con Yape y registra tu número de operación.</span></li>
+  </ol>
+</section>
+
+<%- include('partials/pie') %>
