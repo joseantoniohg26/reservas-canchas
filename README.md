@@ -2,7 +2,7 @@
 
 Aplicación web para reservar canchas sintéticas por horas desde cualquier dispositivo, con protección contra reservas cruzadas en la base de datos y actualización en tiempo real. Proyecto del curso **Sistemas Distribuidos** (UNAMAD).
 
-**Estado:** en desarrollo, Fase 1 de 10 terminada. Plan y fases en [`docs/PLAN.md`](docs/PLAN.md).
+**Estado:** en desarrollo, Fases 1 y 2 de 10 terminadas. Plan y fases en [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Documentos
 
@@ -40,6 +40,7 @@ Requisitos: Node.js 22 y PostgreSQL 16 (incluye la extensión `btree_gist`).
 | `npm start` | Aplica las migraciones pendientes y arranca el servidor (lo que usa el servidor en AWS) |
 | `npm run dev` | Arranca y se reinicia solo al guardar cambios |
 | `npm run migrate` | Solo aplica migraciones |
+| `npm run seed:admin` | Crea el primer Dueño con `ADMIN_EMAIL` y `ADMIN_PASSWORD` (no hace nada si ya existe) |
 | `npm test` | Pruebas automáticas (usan `DATABASE_URL_TEST`, una base aparte) |
 
 ## Estructura
@@ -50,10 +51,12 @@ src/
 ├── server.js           arranque HTTP
 ├── config/             variables de entorno (validadas con zod) y hora de Lima (luxon)
 ├── db/                 pool de pg, ejecutor de migraciones y archivos SQL
-├── middlewares/        manejo de errores
-├── routes/             rutas públicas
+├── middlewares/        sesión, CSRF, roles, límites de peticiones y errores
+├── routes/             rutas públicas, de autenticación, del cliente y del panel
+├── validators/         reglas de cada formulario (zod)
 ├── services/           reglas de negocio
 └── views/              plantillas EJS
 public/                 CSS e imágenes
+scripts/                seed:admin
 tests/                  pruebas con vitest
 ```

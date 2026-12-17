@@ -1,0 +1,19 @@
+<%#
+  Campo de formulario con su etiqueta y su error.
+  Parámetros: nombre, etiqueta, tipo, valor, error, autocomplete, inputmode, minlength, maxlength, pattern, ayuda
+%>
+<% const idError = 'error-' + nombre; const idAyuda = 'ayuda-' + nombre; %>
+<div class="campo<%= locals.error ? ' campo--error' : '' %>">
+  <label class="campo__etiqueta" for="<%= nombre %>"><%= etiqueta %></label>
+  <input class="campo__entrada" id="<%= nombre %>" name="<%= nombre %>" type="<%= locals.tipo || 'text' %>"
+    value="<%= locals.valor || '' %>" required
+    <% if (locals.autocomplete) { %>autocomplete="<%= autocomplete %>"<% } %>
+    <% if (locals.inputmode) { %>inputmode="<%= inputmode %>"<% } %>
+    <% if (locals.minlength) { %>minlength="<%= minlength %>"<% } %>
+    <% if (locals.maxlength) { %>maxlength="<%= maxlength %>"<% } %>
+    <% if (locals.pattern) { %>pattern="<%= pattern %>"<% } %>
+    <% if (locals.error || locals.ayuda) { %>aria-describedby="<%= locals.error ? idError : '' %> <%= locals.ayuda ? idAyuda : '' %>"<% } %>
+    <% if (locals.error) { %>aria-invalid="true"<% } %>>
+  <% if (locals.ayuda) { %><p class="campo__ayuda" id="<%= idAyuda %>"><%= ayuda %></p><% } %>
+  <% if (locals.error) { %><p class="campo__error" id="<%= idError %>"><%= error %></p><% } %>
+</div>

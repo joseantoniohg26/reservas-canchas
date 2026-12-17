@@ -1,11 +1,20 @@
-// Configuración de Express: vistas, archivos estáticos, rutas y errores.
+// Configuración de Express: seguridad, sesiones, vistas, rutas y errores.
 // No abre ningún puerto: eso lo hace server.js (así las pruebas pueden usar la app).
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import helmet from 'helmet';
+import { esProduccion } from './config/env.js';
 import { obtenerConfiguracion } from './services/configuracion.js';
-import { rutasPublicas, salud } from './routes/publicas.js';
+import { crearMiddlewareSesion } from './middlewares/sesion.js';
+import { proteccionCsrf } from './middlewares/csrf.js';
+import { cargarUsuario, forzarCambioPassword } from './middlewares/autenticacion.js';
+import { avisos } from './middlewares/avisos.js';
 import { noEncontrado, manejadorErrores } from './middlewares/errores.js';
+import { rutasPublicas, salud } from './routes/publicas.js';
+import { rutasAutenticacion } from './routes/autenticacion.js';
+import { rutasCliente } from './routes/cliente.js';
+import { rutasAdmin } from './routes/admin.js';
 
 const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -18,6 +27,27 @@ export function crearApp() {
   // Caddy (el proxy con HTTPS) va delante: así Express conoce la IP real y que la conexión es HTTPS.
   app.set('trust proxy', 1);
 
+  // Cabeceras de seguridad. La CSP solo permite scripts, estilos y fuentes de nuestro propio
+  // dominio: aunque alguien lograra inyectar HTML, el navegador no ejecutaría su código.
+  app.use(helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:'],
+        fontSrc: ["'self'"],
+        connectSrc: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        upgradeInsecureRequests: esProduccion ? [] : null,
+      },
+    },
+    strictTransportSecurity: esProduccion ? { maxAge: 180 * 24 * 60 * 60 } : false,
+  }));
+
   app.use(express.static(path.join(raiz, 'public'), { maxAge: '1h' }));
   // Fuentes servidas desde nuestro propio servidor (sin depender de Google Fonts).
   app.use('/fuentes/barlow', express.static(path.join(raiz, 'node_modules/@fontsource/barlow/files'), { maxAge: '30d' }));
@@ -25,17 +55,27 @@ export function crearApp() {
 
   app.get('/salud', salud);
 
+  // Límite de tamaño del cuerpo: nadie puede mandar megas de datos a un formulario.
+  app.use(express.urlencoded({ extended: false, limit: '10kb' }));
+  app.use(express.json({ limit: '10kb' }));
+
+  app.use(crearMiddlewareSesion());
+  app.use(avisos);
+  app.use(proteccionCsrf);
+  app.use(cargarUsuario);
+
   // Datos del complejo disponibles en todas las vistas (nombre, teléfono…).
   app.use(async (req, res, next) => {
-    try {
-      res.locals.negocio = await obtenerConfiguracion();
-      next();
-    } catch (error) {
-      next(error);
-    }
+    res.locals.negocio = await obtenerConfiguracion();
+    next();
   });
 
+  app.use(forzarCambioPassword);
+
   app.use(rutasPublicas);
+  app.use(rutasAutenticacion);
+  app.use(rutasCliente);
+  app.use(rutasAdmin);
 
   app.use(noEncontrado);
   app.use(manejadorErrores);

@@ -1,0 +1,23 @@
+<%- include('partials/cabecera') %>
+
+<section class="tarjeta">
+  <h1 class="tarjeta__titulo">Ingresar</h1>
+
+  <% if (error) { %>
+    <p class="alerta" role="alert"><%= error %></p>
+  <% } %>
+
+  <form method="post" action="/login" class="formulario" novalidate>
+    <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+    <% if (siguiente) { %><input type="hidden" name="siguiente" value="<%= siguiente %>"><% } %>
+    <%- include('partials/campo', { nombre: 'correo', etiqueta: 'Correo', tipo: 'email', valor: valores.correo, error: null, autocomplete: 'email', maxlength: 100 }) %>
+    <%- include('partials/campo', { nombre: 'password', etiqueta: 'Contraseña', tipo: 'password', error: null, autocomplete: 'current-password', maxlength: 64 }) %>
+    <button type="submit" class="boton boton--principal boton--ancho">Ingresar</button>
+  </form>
+
+  <p class="tarjeta__nota">Por seguridad, tras 5 intentos fallidos el acceso a esa cuenta se bloquea 15 minutos.
+    ¿Olvidaste tu contraseña? Pide una temporal en el complejo<% if (locals.negocio) { %> (<a href="tel:+51<%= negocio.telefono %>"><%= negocio.telefono %></a>)<% } %>.</p>
+  <p class="tarjeta__pie">¿No tienes cuenta? <a href="/registro">Crea una aquí</a></p>
+</section>
+
+<%- include('partials/pie') %>

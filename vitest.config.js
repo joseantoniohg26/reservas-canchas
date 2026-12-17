@@ -14,5 +14,8 @@ export default defineConfig({
     },
     // Todos los archivos comparten la misma base: se ejecutan uno tras otro.
     fileParallelism: false,
+    // bcrypt con costo 12 es lento a propósito: algunas pruebas hacen varios intentos de login.
+    testTimeout: 20_000,
+    hookTimeout: 20_000,
   },
 });
