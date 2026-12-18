@@ -1,0 +1,51 @@
+<%- include('../partials/cabecera') %>
+<%
+  const textos = {
+    LIBRE: { icono: '✓', texto: 'Libre' },
+    EN_PROCESO: { icono: '◷', texto: 'En proceso' },
+    OCUPADO: { icono: '✕', texto: 'Ocupado' },
+    NO_DISPONIBLE: { icono: '—', texto: 'No disponible' },
+  };
+  const motivos = { pasado: 'Ya pasó', bloqueado: 'Bloqueado' };
+  const clase = { LIBRE: 'libre', EN_PROCESO: 'proceso', OCUPADO: 'ocupado', NO_DISPONIBLE: 'no-disponible' };
+%>
+
+<section class="seccion">
+  <p class="cancha__tipo"><%= tipos[cancha.tipo] %></p>
+  <h1 class="seccion__titulo"><%= cancha.nombre %></h1>
+  <p class="seccion__texto">Día <%= formato.soles(cancha.precio_dia) %> · Noche <%= formato.soles(cancha.precio_noche) %> por hora</p>
+
+  <nav class="fechas" aria-label="Elegir fecha">
+    <% fechas.forEach((f) => { %>
+      <a class="fechas__dia<%= f.iso === fecha ? ' fechas__dia--activo' : '' %>" href="/canchas/<%= cancha.id %>?fecha=<%= f.iso %>"
+        <%= f.iso === fecha ? 'aria-current=date' : '' %>><%= f.etiqueta %></a>
+    <% }) %>
+  </nav>
+
+  <h2 class="grilla__fecha"><%= formato.fecha(formato.fechaISO(fecha)) %></h2>
+
+  <% if (!abierto) { %>
+    <p class="alerta alerta--info">El complejo no atiende este día. Elige otra fecha.</p>
+  <% } else { %>
+    <ul class="grilla" id="grilla" data-cancha="<%= cancha.id %>" data-fecha="<%= fecha %>" aria-label="Horarios del día">
+      <% bloques.forEach((b) => { const t = textos[b.estado]; %>
+        <li class="bloque bloque--<%= clase[b.estado] %>" data-hora="<%= b.hora %>" data-estado="<%= b.estado %>">
+          <span class="bloque__hora"><%= formato.hora(b.hora) %></span>
+          <span class="bloque__detalle">
+            <% if (b.estado === 'LIBRE') { %><span class="bloque__precio"><%= formato.soles(b.precio) %><%= b.nocturna ? ' · noche' : '' %></span><% } %>
+            <span class="bloque__estado"><span aria-hidden="true"><%= t.icono %></span> <%= b.motivo ? motivos[b.motivo] : t.texto %></span>
+          </span>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+
+  <ul class="leyenda leyenda--compacta" aria-label="Significado de los colores">
+    <li class="leyenda__item leyenda__item--libre">Libre</li>
+    <li class="leyenda__item leyenda__item--proceso">En proceso de pago</li>
+    <li class="leyenda__item leyenda__item--ocupado">Ocupado</li>
+    <li class="leyenda__item leyenda__item--no-disponible">No disponible</li>
+  </ul>
+</section>
+
+<%- include('../partials/pie') %>

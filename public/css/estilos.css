@@ -466,12 +466,81 @@ h1, h2, h3 {
 .alerta__titulo { margin: 0 0 0.5rem; }
 .lista-afectadas { margin: 0; padding-left: 1.2rem; font-weight: 400; display: grid; gap: 0.4rem; }
 
+/* ---------- Canchas públicas ---------- */
+.canchas { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.cancha {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: var(--radio);
+  background:
+    linear-gradient(90deg, transparent calc(100% - 1px), rgba(243,245,239,0.12) calc(100% - 1px)),
+    var(--verde-cesped);
+  border-left: 6px solid var(--verde-cancha);
+  color: var(--blanco-cal);
+  text-decoration: none;
+}
+.cancha:hover { border-left-color: var(--lima); }
+.cancha__tipo {
+  margin: 0;
+  color: var(--lima);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.cancha__nombre { font-family: var(--fuente-titulo); font-size: 1.8rem; line-height: 1; text-transform: uppercase; }
+.cancha__precios { display: flex; gap: 1.25rem; font-family: var(--fuente-titulo); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.cancha__precios small { color: var(--gris-tribuna); font-family: var(--fuente-texto); font-size: 0.85rem; }
+.cancha__accion { color: var(--lima); font-weight: 600; }
+
+/* ---------- Selector de fechas ---------- */
+.fechas {
+  display: flex;
+  gap: 0.4rem;
+  margin: 1rem -1rem 0;
+  padding: 0 1rem 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+.fechas__dia {
+  flex: none;
+  scroll-snap-align: start;
+  min-width: 4.5rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radio);
+  background: var(--verde-cesped);
+  color: var(--blanco-cal);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  text-transform: capitalize;
+}
+.fechas__dia--activo { background: var(--lima); color: var(--verde-noche); }
+
+/* ---------- Grilla de horas ---------- */
+.grilla__fecha { margin: 1.25rem 0 0.75rem; font-size: 1.4rem; text-transform: capitalize; }
+.grilla { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.bloque__detalle { display: flex; flex-direction: column; align-items: flex-end; gap: 0.1rem; }
+.bloque__precio { color: var(--blanco-cal); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+
+.leyenda--compacta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1.5rem; color: var(--gris-tribuna); font-size: 0.9rem; }
+.leyenda__item { display: flex; align-items: center; gap: 0.4rem; }
+.leyenda__item::before { content: ''; width: 0.9rem; height: 0.9rem; border-radius: 3px; background: currentColor; }
+.leyenda__item--libre::before { background: var(--libre); }
+.leyenda__item--proceso::before { background: var(--proceso); }
+.leyenda__item--ocupado::before { background: var(--ocupado); }
+.leyenda__item--no-disponible::before { background: var(--no-disponible); }
+
 /* ---------- Pantallas más grandes ---------- */
 @media (min-width: 720px) {
   .portada { padding: 3.5rem 2.5rem 3rem; }
   .leyenda { grid-template-columns: repeat(2, 1fr); }
   .pasos { grid-template-columns: repeat(3, 1fr); }
   .accesos { grid-template-columns: repeat(2, 1fr); }
+  .canchas { grid-template-columns: repeat(2, 1fr); }
+  .grilla { grid-template-columns: repeat(3, 1fr); }
+  .fechas { margin: 1rem 0 0; padding: 0 0 0.5rem; }
   .formulario--dos { grid-template-columns: 1fr 1fr; }
   .formulario--dos .boton--ancho { grid-column: 1 / -1; }
   .fila { grid-template-columns: 1fr auto; align-items: center; }
