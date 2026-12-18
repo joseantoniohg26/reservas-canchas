@@ -147,7 +147,7 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 - **Prueba automática:** 10 reservas simultáneas al mismo horario → exactamente 1 éxito. **Prueba manual:** doble clic, dos pestañas, botón atrás + reenviar.
 - **Commit:** `F5: reservas con EXCLUDE, idempotencia y prueba de concurrencia`
 
-### F6 — Adelanto Yape, verificación, expiración y estados
+### F6 — Adelanto Yape, verificación, expiración y estados ✅
 - Pantalla de pago: número Yape, titular, monto exacto, cuenta regresiva; registro del número de operación (único).
 - Job cada 60 s que expira `PENDIENTE_PAGO` vencidas.
 - Encargado: "Pago recibido" / "Pago no encontrado" (motivo). Máquina de estados centralizada: cualquier transición no listada se rechaza.

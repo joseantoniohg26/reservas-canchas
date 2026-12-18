@@ -18,3 +18,17 @@ export const confirmarEsquema = z.object({
   total_visto: z.string().regex(/^\d{1,4}\.\d{2}$/, 'Vuelve a cargar el resumen'),
   acepto: z.literal('on', { error: 'Debes aceptar las condiciones para reservar' }),
 });
+
+// Número de operación de Yape/Plin: solo dígitos, de 6 a 12 (decisión 1 del plan, hasta ver una captura real).
+export const pagoEsquema = z.object({
+  numero_operacion: z.string({ error: 'Escribe el número de operación' })
+    .trim()
+    .regex(/^\d{6,12}$/, 'El número de operación tiene solo dígitos (entre 6 y 12)'),
+});
+
+export const motivoEsquema = z.object({
+  motivo: z.string({ error: 'Escribe el motivo' })
+    .trim()
+    .min(5, 'El motivo debe tener al menos 5 caracteres')
+    .max(200, 'El motivo puede tener como máximo 200 caracteres'),
+});

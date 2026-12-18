@@ -14,19 +14,34 @@
     <% if (reserva.motivo) { %><dt>Motivo</dt><dd><%= reserva.motivo %></dd><% } %>
   </dl>
 
-  <% if (reserva.estado === 'PENDIENTE_PAGO') { %>
+  <% if (reserva.estado === 'PENDIENTE_PAGO' && !vencida) { %>
     <div class="pago" id="pago">
       <h2 class="resumen__subtitulo">Paga el adelanto</h2>
-      <p>Yapea <strong class="pago__monto"><%= formato.soles(reserva.monto_adelanto) %></strong> al número
-        <strong class="pago__numero"><%= config.yape_numero %></strong> (<%= config.yape_titular %>)
-        antes de las <strong><%= formato.horaDe(reserva.expira_en) %></strong>.</p>
-      <p class="pago__nota">Si no pagas a tiempo, la reserva se libera para otros.</p>
+      <p class="cuenta" data-expira="<%= reserva.expira_en.toISOString() %>">
+        Te quedan <strong class="cuenta__tiempo">--:--</strong> minutos (hasta las <%= formato.horaDe(reserva.expira_en) %>)
+      </p>
+      <p>1. Yapea <strong class="pago__monto"><%= formato.soles(reserva.monto_adelanto) %></strong> al número
+        <strong class="pago__numero"><%= config.yape_numero %></strong> (<%= config.yape_titular %>).</p>
+      <p>2. Escribe el <strong>número de operación</strong> que aparece en tu constancia de Yape:</p>
+      <form method="post" action="/mis-reservas/<%= reserva.id %>/pago" class="formulario" data-un-envio novalidate>
+        <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+        <%- include('../partials/campo', { nombre: 'numero_operacion', etiqueta: 'Número de operación', tipo: 'text', valor: valorPago, error: errorPago, inputmode: 'numeric', maxlength: 12, pattern: '[0-9]{6,12}', ayuda: 'Solo números' }) %>
+        <button type="submit" class="boton boton--principal boton--ancho" data-enviando="Enviando…">Ya pagué</button>
+      </form>
+      <p class="pago__nota">Si no registras el pago a tiempo, la reserva se libera para otros.</p>
     </div>
+    <script src="/js/cuenta-regresiva.js" defer></script>
+  <% } else if (vencida) { %>
+    <p class="alerta">Se acabó el tiempo para pagar: la reserva se está liberando. Puedes hacer una nueva.</p>
+  <% } else if (reserva.estado === 'EN_VERIFICACION') { %>
+    <p class="aviso">Recibimos tu número de operación <strong><%= reserva.numero_operacion %></strong>. El complejo está verificando tu pago; la reserva ya no expira.</p>
   <% } else if (reserva.estado === 'CONFIRMADA') { %>
     <p class="aviso">Tu cancha está separada. ¡Nos vemos en el complejo!</p>
+  <% } else if (reserva.estado === 'RECHAZADA') { %>
+    <p class="alerta">El complejo no encontró tu pago, así que la reserva se anuló. Si crees que es un error, comunícate al <a href="tel:+51<%= config.telefono %>"><%= config.telefono %></a>.</p>
   <% } %>
 
-  <% if (politica.puede) { %>
+  <% if (politica.puede && !vencida) { %>
     <form method="post" action="/mis-reservas/<%= reserva.id %>/cancelar" class="formulario" data-un-envio>
       <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
       <% const nota = politica.devolucion === 'PENDIENTE' ? 'Si cancelas ahora, se te devuelve el adelanto.'

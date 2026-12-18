@@ -2,7 +2,7 @@
 
 Aplicación web para reservar canchas sintéticas por horas desde cualquier dispositivo, con protección contra reservas cruzadas en la base de datos y actualización en tiempo real. Proyecto del curso **Sistemas Distribuidos** (UNAMAD).
 
-**Estado:** en desarrollo, Fases 1 a 5 de 10 terminadas. Publicada en https://canchas-pem.duckdns.org Plan y fases en [`docs/PLAN.md`](docs/PLAN.md).
+**Estado:** en desarrollo, Fases 1 a 6 de 10 terminadas. Publicada en https://canchas-pem.duckdns.org Plan y fases en [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Documentos
 
