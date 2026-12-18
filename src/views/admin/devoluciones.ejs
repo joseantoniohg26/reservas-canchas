@@ -1,0 +1,25 @@
+<%- include('../partials/cabecera') %>
+<%- include('_menu') %>
+
+<section class="seccion">
+  <h1 class="seccion__titulo">Devoluciones pendientes</h1>
+  <p class="seccion__texto">Adelantos que hay que devolver al cliente (por Yape o en efectivo, fuera del sistema). Márcalos cuando los devuelvas.</p>
+  <% if (devoluciones.length === 0) { %><p class="aviso">No hay devoluciones pendientes.</p><% } %>
+  <ul class="lista">
+    <% devoluciones.forEach((r) => { %>
+      <li class="fila">
+        <div class="fila__info">
+          <strong class="fila__titulo">Devolver <%= formato.soles(r.monto_adelanto) %> a <%= r.cliente_nombre %></strong>
+          <span class="fila__detalle"><a href="tel:+51<%= r.cliente_celular %>"><%= r.cliente_celular %></a> · <%= r.cancha %> · <%= formato.rango(r.inicio, r.fin) %></span>
+          <span class="fila__detalle"><%= nombresEstado[r.estado] %><%= r.motivo ? ` · ${r.motivo}` : '' %> · #<%= r.id %></span>
+        </div>
+        <form method="post" action="/admin/devoluciones/<%= r.id %>" class="fila__acciones" data-un-envio>
+          <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+          <button type="submit" class="boton boton--principal">Marcar devuelta</button>
+        </form>
+      </li>
+    <% }) %>
+  </ul>
+</section>
+
+<%- include('../partials/pie') %>

@@ -1,0 +1,30 @@
+<%- include('../partials/cabecera') %>
+<%- include('_menu') %>
+
+<section class="seccion">
+  <h1 class="seccion__titulo">Bitácora</h1>
+  <p class="seccion__texto">Registro de solo lectura: no se puede editar ni borrar (lo impide la propia base de datos).</p>
+  <div class="tabla-envoltura">
+    <table class="tabla tabla--bitacora">
+      <thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">Acción</th><th scope="col">Sobre</th><th scope="col">Detalle</th></tr></thead>
+      <tbody>
+        <% registros.forEach((b) => { %>
+          <tr>
+            <td><%= formato.fecha(b.creado_en) %> <%= formato.horaDe(b.creado_en) %></td>
+            <td><%= b.usuario %></td>
+            <td><code><%= b.accion %></code></td>
+            <td><%= b.entidad %><%= b.entidad_id ? ` #${b.entidad_id}` : '' %></td>
+            <td><code class="detalle-json"><%= JSON.stringify(b.detalle) %></code></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <nav class="navegar-dias" aria-label="Páginas">
+    <% if (pagina > 1) { %><a class="boton boton--secundario" href="/admin/bitacora?pagina=<%= pagina - 1 %>">← Más recientes</a><% } else { %><span></span><% } %>
+    <span>Página <%= pagina %></span>
+    <% if (haySiguiente) { %><a class="boton boton--secundario" href="/admin/bitacora?pagina=<%= pagina + 1 %>">Anteriores →</a><% } else { %><span></span><% } %>
+  </nav>
+</section>
+
+<%- include('../partials/pie') %>

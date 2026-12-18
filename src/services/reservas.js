@@ -58,7 +58,7 @@ export async function prepararReserva({ canchaId, fecha, inicio, horas }, db = p
 }
 
 /** ¿Hay un bloqueo o una reserva activa en el rango? Revisa también las horas intermedias. */
-async function verificarRangoLibre(db, canchaId, desde, hasta) {
+export async function verificarRangoLibre(db, canchaId, desde, hasta) {
   const bloqueado = await db.query(
     `SELECT 1 FROM bloqueos WHERE (cancha_id IS NULL OR cancha_id = $1)
        AND rango && tstzrange($2::timestamptz, $3::timestamptz, '[)') LIMIT 1`,

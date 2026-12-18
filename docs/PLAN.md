@@ -162,7 +162,7 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 - **Prueba:** dos navegadores en la misma grilla; reservar en uno y ver el cambio en el otro sin recargar.
 - **Commit:** `F7: tiempo real con Socket.IO`
 
-### F8 — Panel admin, reportes y bitácora
+### F8 — Panel admin, reportes y bitácora ✅
 - Hoy, Pagos por verificar (contador en vivo), Reserva manual, Devoluciones, Usuarios (crear encargado/dueño con contraseña temporal, desactivar, suspender/reactivar clientes, último dueño protegido, nadie se desactiva a sí mismo), Reportes (solo Dueño), Bitácora (solo lectura).
 - **Prueba:** entrar como encargado y comprobar que no ve Reportes ni Configuración, ni escribiendo la URL a mano.
 - **Commit:** `F8: panel administrativo, reportes y bitácora`
