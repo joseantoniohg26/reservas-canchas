@@ -1,0 +1,60 @@
+# En cada push a main: 1) corre todas las pruebas con un PostgreSQL real;
+# 2) si pasan, entra por SSH al servidor EC2 y lo actualiza.
+name: Pruebas y despliegue
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # botón "Run workflow" para desplegar a mano
+
+# Nunca dos despliegues a la vez; el que llega después espera.
+concurrency:
+  group: despliegue
+  cancel-in-progress: false
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: reservas
+          POSTGRES_PASSWORD: reservas
+          POSTGRES_DB: reservas_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U reservas"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgres://reservas:reservas@localhost:5432/reservas_test
+      DATABASE_URL_TEST: postgres://reservas:reservas@localhost:5432/reservas_test
+      SESSION_SECRET: solo-para-pruebas-automaticas-no-es-un-secreto-real
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  desplegar:
+    needs: pruebas
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Actualizar el servidor EC2 por SSH
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          if [ -z "$EC2_HOST" ] || [ -z "$EC2_SSH_KEY" ]; then
+            echo "::notice::Todavía no hay secretos EC2_HOST y EC2_SSH_KEY: se omite el despliegue."
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/reservas-clave
+          chmod 600 ~/.ssh/reservas-clave
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh -i ~/.ssh/reservas-clave "ubuntu@$EC2_HOST" 'sudo bash /opt/reservas-canchas/scripts/aws/actualizar.sh'

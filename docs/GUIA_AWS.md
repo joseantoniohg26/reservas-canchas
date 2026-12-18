@@ -104,23 +104,63 @@ Cuando esté disponible, entra a `reservas-bd` → pestaña **Conectividad y seg
 
 ---
 
-## Paso 7 — Preparar el servidor (en la fase de despliegue)
+## Paso 7 — Preparar el servidor (15 min)
 
-Se hace desde el navegador, sin instalar nada:
-1. EC2 → selecciona `reservas-servidor` → **Conectar** → pestaña **EC2 Instance Connect** → **Conectar**.
-2. Se abre una terminal. Ahí pegarás **un solo comando** que dejaré preparado en el repositorio: instala Node 22 y Caddy, descarga el código y crea el servicio.
-3. Luego escribirás las variables de entorno (conexión a la base, secreto de sesión y datos del primer Dueño) en un archivo del servidor, nunca en GitHub.
+Todo desde el navegador, sin instalar nada:
 
-## Paso 8 — Despliegue automático con GitHub Actions (en la fase de despliegue)
+1. EC2 → **Instancias** → marca `reservas-servidor` → botón **Conectar** → pestaña **EC2 Instance Connect** → **Conectar**. Se abre una terminal negra.
+2. Pega este comando **cambiando el dominio por el tuyo** del Paso 6 y presiona Enter (tarda unos 3 minutos):
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/joseantoniohg26/reservas-canchas/main/scripts/aws/preparar-servidor.sh | sudo bash -s -- canchas-unamad.duckdns.org
+   ```
+   Instala Node.js 22 y Caddy, descarga el código, crea el servicio y deja listo un archivo de variables. Al final muestra "Servidor preparado".
+3. Abre el archivo de variables:
+   ```bash
+   sudo nano /etc/reservas-canchas/entorno
+   ```
+   Completa tres líneas (muévete con las flechas del teclado):
+   ```
+   DATABASE_URL=postgres://reservas_admin:TU_CONTRASEÑA_RDS@TU_PUNTO_DE_ENLACE:5432/reservas
+   ADMIN_EMAIL=tu-correo@gmail.com
+   ADMIN_PASSWORD=UnaClaveInicial2026
+   ```
+   - `TU_CONTRASEÑA_RDS` y `TU_PUNTO_DE_ENLACE` son los que anotaste en el Paso 5.
+   - `ADMIN_PASSWORD` es temporal: el sistema te pedirá cambiarla al primer ingreso.
+   - **No** toques `SESSION_SECRET`: ya se generó al azar.
+   - Guarda con **Ctrl + O** y Enter; sal con **Ctrl + X**.
+4. Arranca la aplicación y revisa que diga **active (running)** en verde:
+   ```bash
+   sudo systemctl restart reservas-canchas
+   sudo systemctl status reservas-canchas --no-pager
+   ```
+5. Crea el primer Dueño:
+   ```bash
+   sudo reservas seed:admin
+   ```
+6. Abre en el navegador `https://TU-DOMINIO.duckdns.org/salud`. Debe responder `{"ok":true,"bd":"conectada",...}`. Luego entra a `https://TU-DOMINIO.duckdns.org` desde tu celular **con datos móviles**.
 
-En GitHub → repositorio → **Settings → Secrets and variables → Actions** → **New repository secret**:
+Si algo falla, mira los registros con `sudo journalctl -u reservas-canchas -n 50 --no-pager` y mándame una captura.
 
-| Nombre | Valor |
+| Comando útil (en el servidor) | Qué hace |
 |---|---|
-| `EC2_HOST` | La Elastic IP |
-| `EC2_SSH_KEY` | Todo el contenido del archivo `reservas-clave.pem` (ábrelo con el Bloc de notas y copia todo) |
+| `sudo systemctl status reservas-canchas --no-pager` | ¿Está corriendo la app? |
+| `sudo journalctl -u reservas-canchas -f` | Ver los registros en vivo (salir con Ctrl + C) |
+| `sudo systemctl restart reservas-canchas` | Reiniciar la app |
+| `sudo systemctl status caddy --no-pager` | ¿Está corriendo Caddy (HTTPS)? |
+| `sudo reservas seed:admin` | Crear el primer Dueño |
 
-Desde ahí, cada push a `main` corre las pruebas y, si pasan, actualiza el servidor solo.
+## Paso 8 — Despliegue automático con GitHub Actions (5 min)
+
+1. En GitHub abre el repositorio → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Crea dos secretos:
+
+   | Name | Secret |
+   |---|---|
+   | `EC2_HOST` | La Elastic IP del Paso 4 (solo los números, por ejemplo `54.12.34.56`) |
+   | `EC2_SSH_KEY` | Todo el contenido del archivo `reservas-clave.pem` del Paso 2. Ábrelo con el Bloc de notas y copia **todo**, incluidas las líneas `-----BEGIN…` y `-----END…` |
+
+2. Pruébalo: pestaña **Actions** → **Pruebas y despliegue** → **Run workflow**. En unos 2 minutos deben quedar en verde los dos pasos: **pruebas** y **desplegar**.
+
+Desde ahí, cada vez que se sube código a `main`, GitHub corre las 100+ pruebas con un PostgreSQL real y, **solo si todas pasan**, actualiza el servidor solo. Si una prueba falla, el servidor no se toca.
 
 ---
 
