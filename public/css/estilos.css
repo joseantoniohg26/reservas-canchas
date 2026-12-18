@@ -332,7 +332,7 @@ h1, h2, h3 {
 .tarjeta__pie { margin: 1rem 0 0; text-align: center; }
 
 .formulario { display: grid; gap: 1rem; margin-top: 1rem; }
-.campo { display: grid; gap: 0.3rem; }
+.campo { display: grid; gap: 0.3rem; align-content: start; }
 .campo__etiqueta { font-weight: 600; }
 .campo__entrada {
   width: 100%;
@@ -363,11 +363,118 @@ h1, h2, h3 {
   text-transform: uppercase;
 }
 
+/* ---------- Panel: submenú y accesos ---------- */
+.submenu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+}
+.submenu__enlace {
+  flex: none;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--verde-cesped);
+  color: var(--blanco-cal);
+  font-weight: 600;
+  text-decoration: none;
+}
+.submenu__enlace--activo { background: var(--lima); color: var(--verde-noche); }
+
+.accesos { display: grid; gap: 0.75rem; margin-top: 1rem; }
+.acceso {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem;
+  border-radius: var(--radio);
+  background: var(--verde-cesped);
+  border-left: 4px solid var(--lima);
+  color: var(--blanco-cal);
+  text-decoration: none;
+}
+.acceso strong { font-family: var(--fuente-titulo); font-size: 1.4rem; text-transform: uppercase; }
+.acceso span { color: var(--gris-tribuna); }
+.acceso:hover { filter: brightness(1.1); }
+
+/* ---------- Listas del panel ---------- */
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.fila {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--radio);
+  background: var(--verde-cesped);
+}
+.fila--inactiva { opacity: 0.7; }
+.fila__info { display: grid; gap: 0.2rem; justify-items: start; }
+.fila__titulo { font-family: var(--fuente-titulo); font-size: 1.35rem; }
+.fila__detalle { color: var(--gris-tribuna); }
+.fila__acciones { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0; }
+.fila__acciones form { margin: 0; }
+
+.insignia {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--no-disponible);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.insignia--ok { background: var(--libre); color: var(--verde-noche); }
+
+.boton--secundario {
+  min-height: 44px;
+  font-size: 1.05rem;
+  background: transparent;
+  color: var(--blanco-cal);
+  border: 2px solid rgba(243, 245, 239, 0.35);
+}
+.boton--secundario:hover { border-color: var(--lima); color: var(--lima); }
+
+/* ---------- Formularios del panel ---------- */
+.tarjeta--ancha { max-width: 44rem; }
+.grupo { margin: 0; padding: 0; border: 0; display: grid; gap: 1rem; }
+.grupo__titulo {
+  padding: 0;
+  margin-bottom: 0.25rem;
+  font-family: var(--fuente-titulo);
+  font-size: 1.3rem;
+  text-transform: uppercase;
+  color: var(--lima);
+}
+.casilla { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; font-weight: 600; }
+.casilla input { width: 1.4rem; height: 1.4rem; accent-color: var(--lima); }
+
+.horario { display: grid; gap: 0.6rem; }
+.horario__dia {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--verde-cesped);
+}
+.horario__nombre { float: left; width: 6.5rem; padding: 0; font-family: var(--fuente-titulo); font-size: 1.3rem; font-weight: 700; }
+.horario__hora { display: flex; align-items: center; gap: 0.4rem; }
+.horario__hora .campo__entrada { width: auto; }
+.horario .campo__error { flex-basis: 100%; }
+.horario .boton { justify-self: start; margin-top: 0.5rem; }
+
+.alerta__titulo { margin: 0 0 0.5rem; }
+.lista-afectadas { margin: 0; padding-left: 1.2rem; font-weight: 400; display: grid; gap: 0.4rem; }
+
 /* ---------- Pantallas más grandes ---------- */
 @media (min-width: 720px) {
   .portada { padding: 3.5rem 2.5rem 3rem; }
   .leyenda { grid-template-columns: repeat(2, 1fr); }
   .pasos { grid-template-columns: repeat(3, 1fr); }
+  .accesos { grid-template-columns: repeat(2, 1fr); }
+  .formulario--dos { grid-template-columns: 1fr 1fr; }
+  .formulario--dos .boton--ancho { grid-column: 1 / -1; }
+  .fila { grid-template-columns: 1fr auto; align-items: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {

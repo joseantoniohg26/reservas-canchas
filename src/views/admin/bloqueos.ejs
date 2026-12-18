@@ -1,0 +1,44 @@
+<%- include('../partials/cabecera') %>
+<%- include('_menu') %>
+
+<section class="tarjeta tarjeta--ancha">
+  <h1 class="tarjeta__titulo">Nuevo bloqueo</h1>
+  <p class="tarjeta__texto">Cierra una cancha (o todas) durante un rango de horas. Si hay reservas activas en ese rango, primero hay que cancelarlas.</p>
+  <%- include('../partials/reservas-afectadas') %>
+  <% const horas = (desde, hasta) => Array.from({ length: hasta - desde + 1 }, (_, i) => ({ valor: desde + i, texto: formato.hora(desde + i) })); %>
+  <form method="post" action="/admin/bloqueos" class="formulario formulario--dos" novalidate>
+    <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+    <%- include('../partials/selector', { nombre: 'cancha_id', etiqueta: 'Cancha', valor: valores.cancha_id, error: errores.cancha_id,
+      opciones: [{ valor: 'todas', texto: 'Todas las canchas' }, ...canchas.map((c) => ({ valor: c.id, texto: c.nombre + (c.activa ? '' : ' (inactiva)') }))] }) %>
+    <%- include('../partials/campo', { nombre: 'motivo', etiqueta: 'Motivo', valor: valores.motivo, error: errores.motivo, maxlength: 200, ayuda: 'Por ejemplo: mantenimiento del grass' }) %>
+    <%- include('../partials/campo', { nombre: 'fecha_inicio', etiqueta: 'Desde el día', tipo: 'date', valor: valores.fecha_inicio, error: errores.fecha_inicio, ayuda: null }) %>
+    <%- include('../partials/selector', { nombre: 'hora_inicio', etiqueta: 'a las', valor: valores.hora_inicio, error: errores.hora_inicio, opciones: horas(0, 23) }) %>
+    <%- include('../partials/campo', { nombre: 'fecha_fin', etiqueta: 'Hasta el día', tipo: 'date', valor: valores.fecha_fin, error: errores.fecha_fin, ayuda: null }) %>
+    <%- include('../partials/selector', { nombre: 'hora_fin', etiqueta: 'a las', valor: valores.hora_fin ?? 24, error: errores.hora_fin, opciones: horas(1, 24) }) %>
+    <button type="submit" class="boton boton--principal boton--ancho">Crear bloqueo</button>
+  </form>
+</section>
+
+<section class="seccion">
+  <h2 class="seccion__titulo">Bloqueos vigentes</h2>
+  <% if (bloqueos.length === 0) { %>
+    <p class="seccion__texto">No hay bloqueos vigentes.</p>
+  <% } %>
+  <ul class="lista">
+    <% bloqueos.forEach((b) => { %>
+      <li class="fila">
+        <div class="fila__info">
+          <strong class="fila__titulo"><%= b.cancha ?? 'Todas las canchas' %></strong>
+          <span class="fila__detalle"><%= formato.rango(b.inicio, b.fin) %></span>
+          <span class="fila__detalle"><%= b.motivo %></span>
+        </div>
+        <form method="post" action="/admin/bloqueos/<%= b.id %>/eliminar" class="fila__acciones">
+          <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+          <button type="submit" class="boton boton--secundario">Eliminar</button>
+        </form>
+      </li>
+    <% }) %>
+  </ul>
+</section>
+
+<%- include('../partials/pie') %>

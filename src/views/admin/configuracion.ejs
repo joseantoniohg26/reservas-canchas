@@ -1,0 +1,40 @@
+<%- include('../partials/cabecera') %>
+<%- include('_menu') %>
+
+<section class="tarjeta tarjeta--ancha">
+  <h1 class="tarjeta__titulo">Configuración</h1>
+  <form method="post" action="/admin/configuracion" class="formulario" novalidate>
+    <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+
+    <fieldset class="grupo">
+      <legend class="grupo__titulo">El complejo</legend>
+      <%- include('../partials/campo', { nombre: 'nombre_complejo', etiqueta: 'Nombre del complejo', valor: valores.nombre_complejo, error: errores.nombre_complejo, maxlength: 60, ayuda: null }) %>
+      <%- include('../partials/campo', { nombre: 'direccion', etiqueta: 'Dirección', valor: valores.direccion, error: errores.direccion, maxlength: 120, ayuda: null }) %>
+      <%- include('../partials/campo', { nombre: 'telefono', etiqueta: 'Teléfono de contacto', tipo: 'tel', valor: valores.telefono, error: errores.telefono, inputmode: 'numeric', maxlength: 9, ayuda: '9 dígitos, empieza con 9' }) %>
+    </fieldset>
+
+    <fieldset class="grupo">
+      <legend class="grupo__titulo">Adelanto con Yape / Plin</legend>
+      <label class="casilla">
+        <input type="checkbox" name="exige_adelanto"<%= valores.exige_adelanto ? ' checked' : '' %>> Exigir adelanto para reservar
+      </label>
+      <%- include('../partials/campo', { nombre: 'porcentaje_adelanto', etiqueta: 'Porcentaje de adelanto (%)', valor: valores.porcentaje_adelanto, error: errores.porcentaje_adelanto, inputmode: 'numeric', maxlength: 3, ayuda: 'Entre 20 y 100' }) %>
+      <%- include('../partials/campo', { nombre: 'yape_numero', etiqueta: 'Número Yape / Plin', tipo: 'tel', valor: valores.yape_numero, error: errores.yape_numero, inputmode: 'numeric', maxlength: 9, ayuda: null }) %>
+      <%- include('../partials/campo', { nombre: 'yape_titular', etiqueta: 'Titular', valor: valores.yape_titular, error: errores.yape_titular, maxlength: 60, ayuda: 'Como aparece en Yape' }) %>
+      <%- include('../partials/campo', { nombre: 'minutos_pago', etiqueta: 'Minutos para pagar', valor: valores.minutos_pago, error: errores.minutos_pago, inputmode: 'numeric', maxlength: 2, ayuda: 'Entre 10 y 60' }) %>
+    </fieldset>
+
+    <fieldset class="grupo">
+      <legend class="grupo__titulo">Políticas de reserva</legend>
+      <%- include('../partials/campo', { nombre: 'horas_devolucion', etiqueta: 'Horas de anticipación para cancelar con devolución', valor: valores.horas_devolucion, error: errores.horas_devolucion, inputmode: 'numeric', maxlength: 2, ayuda: 'Entre 1 y 72' }) %>
+      <%- include('../partials/campo', { nombre: 'horas_cancelacion', etiqueta: 'Horas mínimas para que el cliente cancele', valor: valores.horas_cancelacion, error: errores.horas_cancelacion, inputmode: 'numeric', maxlength: 2, ayuda: 'Entre 1 y 24' }) %>
+      <%- include('../partials/campo', { nombre: 'dias_ventana', etiqueta: 'Días hacia adelante para reservar', valor: valores.dias_ventana, error: errores.dias_ventana, inputmode: 'numeric', maxlength: 2, ayuda: 'Entre 1 y 30' }) %>
+      <%- include('../partials/selector', { nombre: 'hora_nocturna', etiqueta: 'Inicio de la tarifa nocturna', valor: valores.hora_nocturna, error: errores.hora_nocturna,
+        opciones: [16, 17, 18, 19, 20, 21].map((n) => ({ valor: n, texto: formato.hora(n) })) }) %>
+    </fieldset>
+
+    <button type="submit" class="boton boton--principal boton--ancho">Guardar configuración</button>
+  </form>
+</section>
+
+<%- include('../partials/pie') %>

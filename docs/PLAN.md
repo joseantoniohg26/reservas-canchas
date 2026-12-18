@@ -124,7 +124,7 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 - **Prueba:** registrarte e iniciar sesión **desde tu celular con datos móviles** en `https://<nombre>.duckdns.org`.
 - **Commit:** `Despliegue: servidor en AWS y workflow de GitHub Actions`
 
-### F3 — Canchas, horarios, bloqueos y configuración (solo Dueño)
+### F3 — Canchas, horarios, bloqueos y configuración (solo Dueño) ✅
 - Formularios con zod: montos con regex estricta (`^\d{1,3}(\.\d{1,2})?$`, sin `1e6` ni comas), rango 10–300, nocturno ≥ diurno.
 - Horarios por día con la regla "si deja reservas futuras fuera, no se guarda y se listan".
 - Bloqueos con `FOR UPDATE` sobre la cancha; rechazo si hay reservas activas en el rango.

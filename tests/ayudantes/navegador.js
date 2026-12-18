@@ -36,6 +36,12 @@ export function crearNavegador(base) {
   return {
     cookies,
     get: (ruta) => pedir(ruta),
+    /** Inicia sesión llenando el formulario de /login. */
+    ingresar(correo, password, siguiente) {
+      const campos = { correo, password };
+      if (siguiente) campos.siguiente = siguiente;
+      return this.post('/login', campos, { desde: '/login' });
+    },
     /** Envía un formulario como lo haría el navegador. Con `csrf: false` lo omite. */
     async post(ruta, campos, { csrf = true, desde = ruta } = {}) {
       const cuerpo = new URLSearchParams(campos);

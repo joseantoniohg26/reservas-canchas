@@ -1,0 +1,14 @@
+<%# Lista de reservas que impiden una operación (horario, bloqueo o desactivar cancha). %>
+<% if (locals.conflicto) { %>
+  <div class="alerta" role="alert">
+    <p class="alerta__titulo"><%= conflicto.mensaje %></p>
+    <ul class="lista-afectadas">
+      <% conflicto.reservas.forEach((r) => { %>
+        <li>
+          <strong><%= r.cancha %></strong> · <%= formato.rango(r.inicio, r.fin) %><br>
+          <%= r.cliente_nombre %> (<%= r.cliente_celular %>) · Reserva #<%= r.id %>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+<% } %>

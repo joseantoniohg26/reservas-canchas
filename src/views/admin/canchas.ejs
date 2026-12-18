@@ -1,0 +1,45 @@
+<%- include('../partials/cabecera') %>
+<%- include('_menu') %>
+
+<section class="seccion">
+  <h1 class="seccion__titulo">Canchas</h1>
+  <%- include('../partials/reservas-afectadas') %>
+
+  <% if (canchas.length === 0) { %>
+    <p class="seccion__texto">Todavía no hay canchas. Crea la primera abajo.</p>
+  <% } %>
+  <ul class="lista">
+    <% canchas.forEach((c) => { %>
+      <li class="fila<%= c.activa ? '' : ' fila--inactiva' %>">
+        <div class="fila__info">
+          <strong class="fila__titulo"><%= c.nombre %></strong>
+          <span class="fila__detalle"><%= tipos[c.tipo] %> · Día <%= formato.soles(c.precio_dia) %> · Noche <%= formato.soles(c.precio_noche) %></span>
+          <span class="insignia<%= c.activa ? ' insignia--ok' : '' %>"><%= c.activa ? 'Activa' : 'Inactiva' %></span>
+        </div>
+        <div class="fila__acciones">
+          <a class="boton boton--secundario" href="/admin/canchas/<%= c.id %>">Editar</a>
+          <form method="post" action="/admin/canchas/<%= c.id %>/estado">
+            <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+            <input type="hidden" name="accion" value="<%= c.activa ? 'desactivar' : 'activar' %>">
+            <button type="submit" class="boton boton--secundario"><%= c.activa ? 'Desactivar' : 'Activar' %></button>
+          </form>
+        </div>
+      </li>
+    <% }) %>
+  </ul>
+</section>
+
+<section class="tarjeta tarjeta--ancha">
+  <h2 class="tarjeta__titulo">Nueva cancha</h2>
+  <form method="post" action="/admin/canchas" class="formulario formulario--dos" novalidate>
+    <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+    <%- include('../partials/campo', { nombre: 'nombre', etiqueta: 'Nombre', valor: valores.nombre, error: errores.nombre, maxlength: 40, ayuda: 'Por ejemplo: Cancha 1' }) %>
+    <%- include('../partials/selector', { nombre: 'tipo', etiqueta: 'Tipo', valor: valores.tipo, error: errores.tipo,
+      opciones: Object.entries(tipos).map(([valor, texto]) => ({ valor, texto })) }) %>
+    <%- include('../partials/campo', { nombre: 'precio_dia', etiqueta: 'Precio por hora de día (S/)', valor: valores.precio_dia, error: errores.precio_dia, inputmode: 'decimal', maxlength: 6, ayuda: 'Entre 10 y 300, por ejemplo 60 o 60.50' }) %>
+    <%- include('../partials/campo', { nombre: 'precio_noche', etiqueta: 'Precio por hora de noche (S/)', valor: valores.precio_noche, error: errores.precio_noche, inputmode: 'decimal', maxlength: 6, ayuda: 'Igual o mayor que el de día' }) %>
+    <button type="submit" class="boton boton--principal boton--ancho">Crear cancha</button>
+  </form>
+</section>
+
+<%- include('../partials/pie') %>

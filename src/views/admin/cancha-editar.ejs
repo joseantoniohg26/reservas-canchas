@@ -1,0 +1,19 @@
+<%- include('../partials/cabecera') %>
+<%- include('_menu') %>
+
+<section class="tarjeta tarjeta--ancha">
+  <h1 class="tarjeta__titulo">Editar <%= cancha.nombre %></h1>
+  <p class="tarjeta__texto">Cambiar los precios no afecta a las reservas ya hechas: cada una guarda el precio con el que se reservó.</p>
+  <form method="post" action="/admin/canchas/<%= cancha.id %>" class="formulario formulario--dos" novalidate>
+    <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+    <%- include('../partials/campo', { nombre: 'nombre', etiqueta: 'Nombre', valor: valores.nombre, error: errores.nombre, maxlength: 40, ayuda: null }) %>
+    <%- include('../partials/selector', { nombre: 'tipo', etiqueta: 'Tipo', valor: valores.tipo, error: errores.tipo,
+      opciones: Object.entries(tipos).map(([valor, texto]) => ({ valor, texto })) }) %>
+    <%- include('../partials/campo', { nombre: 'precio_dia', etiqueta: 'Precio por hora de día (S/)', valor: valores.precio_dia, error: errores.precio_dia, inputmode: 'decimal', maxlength: 6, ayuda: 'Entre 10 y 300' }) %>
+    <%- include('../partials/campo', { nombre: 'precio_noche', etiqueta: 'Precio por hora de noche (S/)', valor: valores.precio_noche, error: errores.precio_noche, inputmode: 'decimal', maxlength: 6, ayuda: 'Igual o mayor que el de día' }) %>
+    <button type="submit" class="boton boton--principal boton--ancho">Guardar cambios</button>
+  </form>
+  <p class="tarjeta__pie"><a href="/admin/canchas">Volver a canchas</a></p>
+</section>
+
+<%- include('../partials/pie') %>
