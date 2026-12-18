@@ -132,7 +132,7 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 - **Prueba:** crear "Cancha 1", intentar precio `1e6`, `-5`, `10.999`; cerrar el domingo; bloquear una tarde.
 - **Commit:** `F3: canchas, horarios, bloqueos y configuración`
 
-### F4 — Disponibilidad y grilla
+### F4 — Disponibilidad y grilla ✅
 - `services/disponibilidad.js`: función que recibe horario, bloqueos, reservas y "ahora" y devuelve los bloques con su estado. Sin acceso a BD dentro → fácil de probar.
 - Página pública de canchas con precios; grilla por fecha (verde/amarillo/rojo/gris con ícono y texto además del color).
 - Selector de fecha limitado a hoy…hoy+ventana; validación de fechas imposibles (`2026-02-30`).

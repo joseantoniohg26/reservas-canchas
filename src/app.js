@@ -16,6 +16,7 @@ import { rutasPublicas, salud } from './routes/publicas.js';
 import { rutasAutenticacion } from './routes/autenticacion.js';
 import { rutasCliente } from './routes/cliente.js';
 import { rutasAdmin } from './routes/admin.js';
+import { rutasCanchasPublicas } from './routes/canchas-publicas.js';
 
 const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -76,6 +77,7 @@ export function crearApp() {
   app.use(forzarCambioPassword);
 
   app.use(rutasPublicas);
+  app.use(rutasCanchasPublicas);
   app.use(rutasAutenticacion);
   app.use(rutasCliente);
   app.use(rutasAdmin);

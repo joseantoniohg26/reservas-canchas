@@ -25,3 +25,6 @@ export function rango(inicio, fin) {
 
 /** "60.00" → "S/ 60.00" */
 export const soles = (monto) => `S/ ${monto}`;
+
+/** "2026-12-20" → DateTime de ese día en Lima (para mostrar fechas que llegan como texto). */
+export const fechaISO = (texto) => DateTime.fromISO(texto, { zone: ZONA });

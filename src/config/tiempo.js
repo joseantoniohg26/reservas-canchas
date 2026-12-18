@@ -18,8 +18,9 @@ export function hoyISO() {
 /**
  * Convierte "YYYY-MM-DD" en el inicio de ese día en Lima.
  * Devuelve null si el texto no es una fecha real (31/02, mes 13, otro formato…).
+ * `referencia` es el "ahora" con el que se juzgan los años absurdos (las pruebas pasan uno fijo).
  */
-export function parsearFecha(texto) {
+export function parsearFecha(texto, referencia = ahora()) {
   if (typeof texto !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texto)) {
     return null;
   }
@@ -28,7 +29,7 @@ export function parsearFecha(texto) {
     return null;
   }
   // Rechaza años absurdos aunque sean fechas válidas de calendario.
-  const anioActual = ahora().year;
+  const anioActual = referencia.year;
   if (fecha.year < anioActual - 1 || fecha.year > anioActual + 1) {
     return null;
   }

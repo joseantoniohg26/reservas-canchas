@@ -1,0 +1,27 @@
+<%- include('../partials/cabecera') %>
+
+<section class="seccion">
+  <h1 class="seccion__titulo">Nuestras canchas</h1>
+  <p class="seccion__texto">Elige una cancha para ver sus horarios libres. Precios por hora.</p>
+
+  <% if (canchas.length === 0) { %>
+    <p class="seccion__texto">Pronto publicaremos nuestras canchas.</p>
+  <% } %>
+  <ul class="canchas">
+    <% canchas.forEach((c) => { %>
+      <li>
+        <a class="cancha" href="/canchas/<%= c.id %>">
+          <span class="cancha__tipo"><%= tipos[c.tipo] %></span>
+          <strong class="cancha__nombre"><%= c.nombre %></strong>
+          <span class="cancha__precios">
+            <span><small>Día</small> <%= formato.soles(c.precio_dia) %></span>
+            <span><small>Noche</small> <%= formato.soles(c.precio_noche) %></span>
+          </span>
+          <span class="cancha__accion">Ver horarios →</span>
+        </a>
+      </li>
+    <% }) %>
+  </ul>
+</section>
+
+<%- include('../partials/pie') %>

@@ -17,6 +17,7 @@
       <span><%= locals.negocio ? negocio.nombre_complejo : 'Reservas de canchas' %></span>
     </a>
     <nav class="menu" aria-label="Principal">
+      <a class="menu__enlace" href="/canchas">Canchas</a>
       <% if (locals.usuario) { %>
         <% if (locals.esAdmin) { %>
           <a class="menu__enlace" href="/admin">Panel</a>
