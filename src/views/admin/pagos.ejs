@@ -1,0 +1,39 @@
+<%- include('../partials/cabecera') %>
+<%- include('_menu') %>
+
+<section class="seccion">
+  <h1 class="seccion__titulo">Pagos por verificar <span class="contador contador--grande"><%= pagos.length %></span></h1>
+  <p class="seccion__texto">Revisa en tu Yape que llegó el monto con ese número de operación. Estas reservas no expiran solas: el cliente ya pagó.</p>
+
+  <% if (pagos.length === 0) { %>
+    <p class="aviso">No hay pagos pendientes de revisión.</p>
+  <% } %>
+  <ul class="lista">
+    <% pagos.forEach((p) => { %>
+      <li class="fila fila--pago">
+        <div class="fila__info">
+          <strong class="fila__titulo"><%= p.cancha %> · <%= formato.rango(p.inicio, p.fin) %></strong>
+          <span class="fila__detalle"><%= p.cliente_nombre %> · <a href="tel:+51<%= p.cliente_celular %>"><%= p.cliente_celular %></a></span>
+          <span class="pago__dato">Operación N.° <strong><%= p.numero_operacion %></strong></span>
+          <span class="pago__dato">Adelanto <strong><%= formato.soles(p.monto_adelanto) %></strong> de <%= formato.soles(p.precio_total) %></span>
+          <span class="fila__detalle">Registrado: <%= formato.fecha(p.actualizado_en) %> <%= formato.horaDe(p.actualizado_en) %> · Reserva #<%= p.id %></span>
+        </div>
+        <div class="fila__acciones fila__acciones--pago">
+          <form method="post" action="/admin/pagos/<%= p.id %>/confirmar" data-un-envio>
+            <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+            <button type="submit" class="boton boton--principal">Pago recibido</button>
+          </form>
+          <form method="post" action="/admin/pagos/<%= p.id %>/rechazar" class="rechazo" data-un-envio novalidate>
+            <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+            <label class="campo__etiqueta" for="motivo-<%= p.id %>">Motivo si no lo encuentras</label>
+            <input class="campo__entrada" id="motivo-<%= p.id %>" name="motivo" maxlength="200" placeholder="Ej.: no llegó ningún Yape con ese número">
+            <% if (errores[p.id]) { %><p class="campo__error"><%= errores[p.id] %></p><% } %>
+            <button type="submit" class="boton boton--secundario">Pago no encontrado</button>
+          </form>
+        </div>
+      </li>
+    <% }) %>
+  </ul>
+</section>
+
+<%- include('../partials/pie') %>

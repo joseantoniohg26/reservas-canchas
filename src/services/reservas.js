@@ -10,6 +10,7 @@ import { transicionPermitida } from './transiciones.js';
 import { registrarEnBitacora } from './bitacora.js';
 import { avisarCambioHorario } from './eventos.js';
 import { ErrorReserva, ErrorPrecioCambiado } from './errores.js';
+import { expirarVencidas } from './expiracion.js';
 
 export const MAX_RESERVAS_ACTIVAS = 2;
 export const MENSAJE_CRUCE = 'Este horario acaba de ser reservado por otra persona';
@@ -17,19 +18,6 @@ export const MENSAJE_CRUCE = 'Este horario acaba de ser reservado por otra perso
 const COLUMNAS = `r.id, r.cancha_id, c.nombre AS cancha, c.tipo, lower(r.rango) AS inicio, upper(r.rango) AS fin,
                   r.horas, r.precio_total, r.monto_adelanto, r.estado, r.numero_operacion, r.metodo_pago,
                   r.devolucion, r.expira_en, r.motivo, r.cliente_id, r.creado_en`;
-
-/**
- * Pasa a EXPIRADA las reservas PENDIENTE_PAGO cuyo plazo venció y devuelve las afectadas.
- * La usa cada intento de reserva (dentro de su transacción) y el proceso de cada 60 s (Fase 6).
- */
-export async function expirarVencidas(db) {
-  const { rows } = await db.query(
-    `UPDATE reservas SET estado = 'EXPIRADA', actualizado_en = now()
-     WHERE estado = 'PENDIENTE_PAGO' AND expira_en < now()
-     RETURNING id, cancha_id, cliente_id, lower(rango) AS inicio, upper(rango) AS fin`,
-  );
-  return rows;
-}
 
 /**
  * Datos de la reserva que se está armando: valida fecha, horas y horario, y calcula el precio.
@@ -111,7 +99,7 @@ export async function crearReserva({ usuarioId, canchaId, fecha, inicio, horas, 
     const previa = await buscarPorClave(cliente, clave);
     if (previa) return { previa };
 
-    const expiradas = await expirarVencidas(cliente);
+    const { expiradas } = await expirarVencidas(cliente);
 
     // Candados en orden fijo (cancha → cliente) para que dos operaciones nunca se esperen mutuamente.
     const cancha = (await cliente.query('SELECT id, activa FROM canchas WHERE id = $1 FOR UPDATE', [canchaId])).rows[0];

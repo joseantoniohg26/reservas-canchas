@@ -4,6 +4,10 @@
 <section class="seccion">
   <p class="etiqueta-rol"><%= usuario.rol === 'DUENO' ? 'Dueño' : 'Encargado' %></p>
   <h1 class="seccion__titulo">Panel de administración</h1>
+  <a class="acceso acceso--alerta<%= locals.pagosPendientes ? '' : ' acceso--tranquilo' %>" href="/admin/pagos">
+    <strong>Pagos por verificar: <%= locals.pagosPendientes || 0 %></strong>
+    <span><%= locals.pagosPendientes ? 'Hay clientes esperando que confirmes su Yape' : 'No hay pagos pendientes de revisión' %></span>
+  </a>
   <% if (usuario.rol === 'DUENO') { %>
     <div class="accesos">
       <a class="acceso" href="/admin/canchas"><strong>Canchas</strong><span>Precios diurno y nocturno, activar o desactivar</span></a>
@@ -11,8 +15,6 @@
       <a class="acceso" href="/admin/bloqueos"><strong>Bloqueos</strong><span>Cerrar una cancha por mantenimiento, lluvia o evento</span></a>
       <a class="acceso" href="/admin/configuracion"><strong>Configuración</strong><span>Datos del complejo, adelanto Yape y políticas</span></a>
     </div>
-  <% } else { %>
-    <p class="seccion__texto">Aquí aparecerán las reservas del día y los pagos por verificar.</p>
   <% } %>
 </section>
 

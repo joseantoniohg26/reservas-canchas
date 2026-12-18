@@ -582,6 +582,30 @@ a.bloque--libre:hover, a.bloque--libre:focus-visible { background: #1B4A37; }
 .seccion__titulo--chico { margin-top: 2rem; font-size: 1.4rem; }
 button:disabled { opacity: 0.6; cursor: wait; }
 
+/* ---------- Pagos ---------- */
+.contador {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  margin-left: 0.3rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--proceso);
+  color: var(--verde-noche);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.contador--grande { min-width: 2rem; height: 2rem; font-size: 1.2rem; vertical-align: middle; }
+.acceso--alerta { border-left-color: var(--proceso); margin-top: 1rem; }
+.acceso--tranquilo { border-left-color: var(--libre); }
+.fila--pago { border-left: 4px solid var(--proceso); }
+.pago__dato strong { font-family: var(--fuente-titulo); font-size: 1.2rem; color: var(--proceso); }
+.fila__acciones--pago { display: grid; gap: 0.75rem; }
+.rechazo { display: grid; gap: 0.4rem; }
+.cuenta { font-size: 1.05rem; }
+.cuenta__tiempo { font-family: var(--fuente-titulo); font-size: 1.8rem; color: var(--proceso); font-variant-numeric: tabular-nums; }
+
 /* ---------- Pantallas más grandes ---------- */
 @media (min-width: 720px) {
   .portada { padding: 3.5rem 2.5rem 3rem; }
@@ -594,6 +618,7 @@ button:disabled { opacity: 0.6; cursor: wait; }
   .formulario--dos { grid-template-columns: 1fr 1fr; }
   .formulario--dos .boton--ancho { grid-column: 1 / -1; }
   .fila { grid-template-columns: 1fr auto; align-items: center; }
+  .fila--pago { grid-template-columns: 1fr 18rem; align-items: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {

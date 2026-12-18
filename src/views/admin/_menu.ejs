@@ -1,5 +1,7 @@
 <nav class="submenu" aria-label="Secciones del panel">
   <a class="submenu__enlace<%= seccion === 'inicio' ? ' submenu__enlace--activo' : '' %>" href="/admin">Inicio</a>
+  <a class="submenu__enlace<%= seccion === 'pagos' ? ' submenu__enlace--activo' : '' %>" href="/admin/pagos">Pagos
+    <% if (locals.pagosPendientes) { %><span class="contador" aria-label="<%= pagosPendientes %> por verificar"><%= pagosPendientes %></span><% } %></a>
   <% if (usuario.rol === 'DUENO') { %>
     <a class="submenu__enlace<%= seccion === 'canchas' ? ' submenu__enlace--activo' : '' %>" href="/admin/canchas">Canchas</a>
     <a class="submenu__enlace<%= seccion === 'horarios' ? ' submenu__enlace--activo' : '' %>" href="/admin/horarios">Horarios</a>

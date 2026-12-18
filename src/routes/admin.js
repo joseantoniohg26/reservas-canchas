@@ -10,13 +10,21 @@ import { listarCanchas, obtenerCancha, crearCancha, actualizarCancha, cambiarEst
 import { listarHorarios, guardarHorarios } from '../services/horarios.js';
 import { listarBloqueosVigentes, crearBloqueo, eliminarBloqueo } from '../services/bloqueos.js';
 import { obtenerConfiguracion, actualizarConfiguracion } from '../services/configuracion.js';
-import { ErrorValidacion, ErrorConflicto } from '../services/errores.js';
+import { ErrorValidacion, ErrorConflicto, ErrorReserva } from '../services/errores.js';
+import { listarPagosPorVerificar, contarPagosPorVerificar, confirmarPago, rechazarPago } from '../services/pagos.js';
+import { motivoEsquema } from '../validators/reservas.js';
 import { hoyISO } from '../config/tiempo.js';
 
 export const rutasAdmin = Router();
 const soloDueno = requiereRol('DUENO');
 
 rutasAdmin.use('/admin', requiereRol('ENCARGADO', 'DUENO'));
+
+// Contador de pagos por verificar en el menú del panel.
+rutasAdmin.use('/admin', async (req, res, next) => {
+  res.locals.pagosPendientes = await contarPagosPorVerificar();
+  next();
+});
 
 /** Ids de la URL: solo dígitos. Cualquier otra cosa es "no encontrado". */
 const idDeRuta = (texto) => (/^\d{1,12}$/.test(texto) ? Number(texto) : null);
@@ -156,4 +164,43 @@ rutasAdmin.post('/admin/configuracion', soloDueno, async (req, res) => {
   await actualizarConfiguracion(datos, req.usuario.id);
   req.avisar('Configuración guardada.');
   res.redirect('/admin/configuracion');
+});
+
+// ---------- Pagos por verificar (Encargado y Dueño) ----------
+async function vistaPagos(res, estado, extra = {}) {
+  res.status(estado).render('admin/pagos', {
+    titulo: 'Pagos por verificar', seccion: 'pagos', pagos: await listarPagosPorVerificar(), errores: {}, ...extra,
+  });
+}
+
+rutasAdmin.get('/admin/pagos', (req, res) => vistaPagos(res, 200));
+
+rutasAdmin.post('/admin/pagos/:id/confirmar', async (req, res, next) => {
+  const id = idDeRuta(req.params.id);
+  if (!id) return next();
+  try {
+    const reserva = await confirmarPago(id, req.usuario.id);
+    if (!reserva) return next();
+    req.avisar(`Pago de la reserva #${id} confirmado.`);
+  } catch (error) {
+    if (!(error instanceof ErrorReserva)) throw error;
+    req.avisar(error.message);
+  }
+  res.redirect('/admin/pagos');
+});
+
+rutasAdmin.post('/admin/pagos/:id/rechazar', async (req, res, next) => {
+  const id = idDeRuta(req.params.id);
+  if (!id) return next();
+  const { datos, errores } = validar(motivoEsquema, req.body);
+  if (errores) return vistaPagos(res, 422, { errores: { [id]: errores.motivo } });
+  try {
+    const reserva = await rechazarPago(id, req.usuario.id, datos.motivo);
+    if (!reserva) return next();
+    req.avisar(`Pago de la reserva #${id} rechazado. El horario quedó libre.`);
+  } catch (error) {
+    if (!(error instanceof ErrorReserva)) throw error;
+    req.avisar(error.message);
+  }
+  res.redirect('/admin/pagos');
 });

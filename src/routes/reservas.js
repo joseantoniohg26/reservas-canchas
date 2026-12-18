@@ -4,7 +4,8 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { requiereRol } from '../middlewares/autenticacion.js';
 import { validar } from '../validators/comun.js';
-import { resumenEsquema, confirmarEsquema } from '../validators/reservas.js';
+import { resumenEsquema, confirmarEsquema, pagoEsquema } from '../validators/reservas.js';
+import { registrarPago } from '../services/pagos.js';
 import { obtenerDisponibilidad } from '../services/disponibilidad.js';
 import {
   prepararReserva, crearReserva, listarReservasCliente, obtenerReservaCliente,
@@ -107,15 +108,39 @@ rutasReservas.get('/mis-reservas', soloCliente, async (req, res) => {
   });
 });
 
-rutasReservas.get('/mis-reservas/:id', soloCliente, async (req, res, next) => {
+/** Muestra el detalle de una reserva propia; `extra` lleva errores del formulario de pago. */
+async function mostrarDetalle(req, res, next, estado = 200, extra = {}) {
   const id = idDeRuta(req.params.id);
   const reserva = id && await obtenerReservaCliente(id, req.usuario.id);
   if (!reserva) return next(); // ajena o inexistente: 404, sin revelar cuál de las dos
   const config = await obtenerConfiguracion();
-  res.render('reservas/detalle', {
+  res.status(estado).render('reservas/detalle', {
     titulo: `Reserva #${reserva.id}`, reserva, config, nombresEstado: NOMBRES_ESTADO,
     politica: politicaCancelacion(reserva, config), tipos: TIPOS_CANCHA,
+    vencida: reserva.estado === 'PENDIENTE_PAGO' && reserva.expira_en <= new Date(),
+    errorPago: null, valorPago: '', ...extra,
   });
+}
+
+rutasReservas.get('/mis-reservas/:id', soloCliente, (req, res, next) => mostrarDetalle(req, res, next));
+
+// El cliente registra el número de operación de su Yape → EN_VERIFICACION.
+rutasReservas.post('/mis-reservas/:id/pago', soloCliente, async (req, res, next) => {
+  const id = idDeRuta(req.params.id);
+  if (!id) return next();
+  const { datos, errores } = validar(pagoEsquema, req.body);
+  if (errores) {
+    return mostrarDetalle(req, res, next, 422, { errorPago: errores.numero_operacion, valorPago: req.body.numero_operacion ?? '' });
+  }
+  try {
+    const reserva = await registrarPago(id, req.usuario.id, datos.numero_operacion);
+    if (!reserva) return next();
+    req.avisar('¡Gracias! Registramos tu pago. El complejo lo verificará en breve.');
+    res.redirect(`/mis-reservas/${id}`);
+  } catch (error) {
+    if (!(error instanceof ErrorReserva)) throw error;
+    return mostrarDetalle(req, res, next, 422, { errorPago: error.message, valorPago: datos.numero_operacion });
+  }
 });
 
 rutasReservas.post('/mis-reservas/:id/cancelar', soloCliente, async (req, res, next) => {
