@@ -1,0 +1,44 @@
+<%- include('../partials/cabecera') %>
+<% const claseEstado = { PENDIENTE_PAGO: 'proceso', EN_VERIFICACION: 'proceso', CONFIRMADA: 'ok', COMPLETADA: 'ok' }; %>
+
+<section class="tarjeta tarjeta--ancha">
+  <span class="insignia insignia--<%= claseEstado[reserva.estado] ?? 'gris' %>"><%= nombresEstado[reserva.estado] %></span>
+  <h1 class="tarjeta__titulo"><%= reserva.cancha %></h1>
+  <p class="resumen__cuando"><%= formato.rango(reserva.inicio, reserva.fin) %> · <%= reserva.horas %> h</p>
+
+  <dl class="datos">
+    <dt>Total</dt><dd><%= formato.soles(reserva.precio_total) %></dd>
+    <% if (Number(reserva.monto_adelanto) > 0) { %><dt>Adelanto</dt><dd><%= formato.soles(reserva.monto_adelanto) %></dd><% } %>
+    <% if (reserva.devolucion === 'PENDIENTE') { %><dt>Devolución</dt><dd>Pendiente: el complejo te devolverá el adelanto</dd><% } %>
+    <% if (reserva.devolucion === 'DEVUELTA') { %><dt>Devolución</dt><dd>Adelanto devuelto</dd><% } %>
+    <% if (reserva.motivo) { %><dt>Motivo</dt><dd><%= reserva.motivo %></dd><% } %>
+  </dl>
+
+  <% if (reserva.estado === 'PENDIENTE_PAGO') { %>
+    <div class="pago" id="pago">
+      <h2 class="resumen__subtitulo">Paga el adelanto</h2>
+      <p>Yapea <strong class="pago__monto"><%= formato.soles(reserva.monto_adelanto) %></strong> al número
+        <strong class="pago__numero"><%= config.yape_numero %></strong> (<%= config.yape_titular %>)
+        antes de las <strong><%= formato.horaDe(reserva.expira_en) %></strong>.</p>
+      <p class="pago__nota">Si no pagas a tiempo, la reserva se libera para otros.</p>
+    </div>
+  <% } else if (reserva.estado === 'CONFIRMADA') { %>
+    <p class="aviso">Tu cancha está separada. ¡Nos vemos en el complejo!</p>
+  <% } %>
+
+  <% if (politica.puede) { %>
+    <form method="post" action="/mis-reservas/<%= reserva.id %>/cancelar" class="formulario" data-un-envio>
+      <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+      <% const nota = politica.devolucion === 'PENDIENTE' ? 'Si cancelas ahora, se te devuelve el adelanto.'
+           : (reserva.estado === 'CONFIRMADA' && Number(reserva.monto_adelanto) > 0 ? 'Si cancelas ahora, no hay devolución del adelanto.' : null); %>
+      <% if (nota) { %><p class="tarjeta__nota"><%= nota %></p><% } %>
+      <button type="submit" class="boton boton--secundario" data-enviando="Cancelando…">Cancelar reserva</button>
+    </form>
+  <% } else if (reserva.estado === 'CONFIRMADA' && politica.razon) { %>
+    <p class="tarjeta__nota"><%= politica.razon %></p>
+  <% } %>
+
+  <p class="tarjeta__pie"><a href="/mis-reservas">Ver todas mis reservas</a></p>
+</section>
+
+<%- include('../partials/pie') %>

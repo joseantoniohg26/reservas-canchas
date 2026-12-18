@@ -90,6 +90,22 @@ describe('restricción EXCLUDE: nunca dos reservas activas cruzadas', () => {
     ).resolves.toBeDefined();
   });
 
+  it('10 INSERT simultáneos directos a la base (sin la lógica de la app): solo 1 entra', async () => {
+    const clientes = [];
+    for (let i = 0; i < 10; i += 1) {
+      const { rows } = await pool.query(
+        `INSERT INTO usuarios (nombres, apellidos, celular, correo, password_hash) VALUES ('C', 'P', $1, $2, 'x') RETURNING id`,
+        [`96${String(i).padStart(7, '0')}`, `carrera${i}@ejemplo.com`],
+      );
+      clientes.push(rows[0].id);
+    }
+    const resultados = await Promise.allSettled(clientes.map((cliente) => insertarReserva({
+      desde: '2030-02-01 18:00-05', hasta: '2030-02-01 19:00-05', estado: 'PENDIENTE_PAGO', cliente,
+    })));
+    expect(resultados.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    expect(resultados.filter((r) => r.status === 'rejected').every((r) => r.reason.code === '23P01')).toBe(true);
+  });
+
   it('un cliente no puede tener dos reservas PENDIENTE_PAGO a la vez', async () => {
     // Ya tiene una pendiente (la de 20:00 del primer día).
     await expect(
