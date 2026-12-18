@@ -1,9 +1,19 @@
 <%- include('../partials/cabecera') %>
+<%- include('_menu') %>
 
 <section class="seccion">
   <p class="etiqueta-rol"><%= usuario.rol === 'DUENO' ? 'Dueño' : 'Encargado' %></p>
   <h1 class="seccion__titulo">Panel de administración</h1>
-  <p class="seccion__texto">Aquí aparecerán las reservas del día, los pagos por verificar y la configuración del complejo.</p>
+  <% if (usuario.rol === 'DUENO') { %>
+    <div class="accesos">
+      <a class="acceso" href="/admin/canchas"><strong>Canchas</strong><span>Precios diurno y nocturno, activar o desactivar</span></a>
+      <a class="acceso" href="/admin/horarios"><strong>Horarios</strong><span>Apertura y cierre de cada día</span></a>
+      <a class="acceso" href="/admin/bloqueos"><strong>Bloqueos</strong><span>Cerrar una cancha por mantenimiento, lluvia o evento</span></a>
+      <a class="acceso" href="/admin/configuracion"><strong>Configuración</strong><span>Datos del complejo, adelanto Yape y políticas</span></a>
+    </div>
+  <% } else { %>
+    <p class="seccion__texto">Aquí aparecerán las reservas del día y los pagos por verificar.</p>
+  <% } %>
 </section>
 
 <%- include('../partials/pie') %>

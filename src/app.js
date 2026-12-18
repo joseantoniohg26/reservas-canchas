@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
 import { esProduccion } from './config/env.js';
+import * as formato from './config/formato.js';
 import { obtenerConfiguracion } from './services/configuracion.js';
 import { crearMiddlewareSesion } from './middlewares/sesion.js';
 import { proteccionCsrf } from './middlewares/csrf.js';
@@ -24,6 +25,8 @@ export function crearApp() {
   app.set('views', path.join(raiz, 'src', 'views'));
   app.set('view engine', 'ejs');
   app.disable('x-powered-by');
+  // Funciones de formato (fechas en Lima, soles) disponibles en todas las vistas.
+  app.locals.formato = formato;
   // Caddy (el proxy con HTTPS) va delante: así Express conoce la IP real y que la conexión es HTTPS.
   app.set('trust proxy', 1);
 

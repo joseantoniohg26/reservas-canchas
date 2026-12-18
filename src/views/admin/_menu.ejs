@@ -1,0 +1,9 @@
+<nav class="submenu" aria-label="Secciones del panel">
+  <a class="submenu__enlace<%= seccion === 'inicio' ? ' submenu__enlace--activo' : '' %>" href="/admin">Inicio</a>
+  <% if (usuario.rol === 'DUENO') { %>
+    <a class="submenu__enlace<%= seccion === 'canchas' ? ' submenu__enlace--activo' : '' %>" href="/admin/canchas">Canchas</a>
+    <a class="submenu__enlace<%= seccion === 'horarios' ? ' submenu__enlace--activo' : '' %>" href="/admin/horarios">Horarios</a>
+    <a class="submenu__enlace<%= seccion === 'bloqueos' ? ' submenu__enlace--activo' : '' %>" href="/admin/bloqueos">Bloqueos</a>
+    <a class="submenu__enlace<%= seccion === 'configuracion' ? ' submenu__enlace--activo' : '' %>" href="/admin/configuracion">Configuración</a>
+  <% } %>
+</nav>

@@ -1,0 +1,34 @@
+<%- include('../partials/cabecera') %>
+<%- include('_menu') %>
+
+<section class="seccion">
+  <h1 class="seccion__titulo">Horario de atención</h1>
+  <p class="seccion__texto">Horas en punto. Si un cambio deja fuera alguna reserva futura, no se guarda y verás cuáles son.</p>
+  <%- include('../partials/reservas-afectadas') %>
+
+  <form method="post" action="/admin/horarios" class="horario" novalidate>
+    <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+    <% horarios.forEach((h) => { const d = h.dia_semana; %>
+      <fieldset class="horario__dia<%= errores['dia_' + d] ? ' campo--error' : '' %>">
+        <legend class="horario__nombre"><%= nombresDias[d - 1] %></legend>
+        <label class="casilla">
+          <input type="checkbox" name="abierto_<%= d %>"<%= h.abierto ? ' checked' : '' %>> Abierto
+        </label>
+        <label class="horario__hora">De
+          <select class="campo__entrada" name="apertura_<%= d %>" aria-label="<%= nombresDias[d - 1] %>, apertura">
+            <% for (let n = 0; n <= 23; n += 1) { %><option value="<%= n %>"<%= n === h.apertura ? ' selected' : '' %>><%= formato.hora(n) %></option><% } %>
+          </select>
+        </label>
+        <label class="horario__hora">a
+          <select class="campo__entrada" name="cierre_<%= d %>" aria-label="<%= nombresDias[d - 1] %>, cierre">
+            <% for (let n = 1; n <= 24; n += 1) { %><option value="<%= n %>"<%= n === h.cierre ? ' selected' : '' %>><%= formato.hora(n) %></option><% } %>
+          </select>
+        </label>
+        <% if (errores['dia_' + d]) { %><p class="campo__error"><%= errores['dia_' + d] %></p><% } %>
+      </fieldset>
+    <% }) %>
+    <button type="submit" class="boton boton--principal">Guardar horario</button>
+  </form>
+</section>
+
+<%- include('../partials/pie') %>

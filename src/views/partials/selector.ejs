@@ -1,0 +1,11 @@
+<%# Lista desplegable. Parámetros: nombre, etiqueta, opciones [{ valor, texto }], valor, error %>
+<div class="campo<%= locals.error ? ' campo--error' : '' %>">
+  <label class="campo__etiqueta" for="<%= nombre %>"><%= etiqueta %></label>
+  <select class="campo__entrada" id="<%= nombre %>" name="<%= nombre %>"
+    <% if (locals.error) { %>aria-invalid="true" aria-describedby="error-<%= nombre %>"<% } %>>
+    <% opciones.forEach((o) => { %>
+      <option value="<%= o.valor %>"<%= String(o.valor) === String(locals.valor) ? ' selected' : '' %>><%= o.texto %></option>
+    <% }) %>
+  </select>
+  <% if (locals.error) { %><p class="campo__error" id="error-<%= nombre %>"><%= error %></p><% } %>
+</div>
