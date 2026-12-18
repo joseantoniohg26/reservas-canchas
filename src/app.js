@@ -14,7 +14,7 @@ import { avisos } from './middlewares/avisos.js';
 import { noEncontrado, manejadorErrores } from './middlewares/errores.js';
 import { rutasPublicas, salud } from './routes/publicas.js';
 import { rutasAutenticacion } from './routes/autenticacion.js';
-import { rutasCliente } from './routes/cliente.js';
+import { rutasReservas } from './routes/reservas.js';
 import { rutasAdmin } from './routes/admin.js';
 import { rutasCanchasPublicas } from './routes/canchas-publicas.js';
 
@@ -79,7 +79,7 @@ export function crearApp() {
   app.use(rutasPublicas);
   app.use(rutasCanchasPublicas);
   app.use(rutasAutenticacion);
-  app.use(rutasCliente);
+  app.use(rutasReservas);
   app.use(rutasAdmin);
 
   app.use(noEncontrado);

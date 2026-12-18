@@ -1,0 +1,64 @@
+<%- include('../partials/cabecera') %>
+
+<section class="tarjeta tarjeta--ancha">
+  <p class="cancha__tipo"><%= tipos[cancha.tipo] %></p>
+  <h1 class="tarjeta__titulo"><%= cancha.nombre %></h1>
+  <p class="resumen__cuando"><%= formato.rango(desde, hasta) %></p>
+
+  <% if (alerta) { %><p class="alerta" role="alert"><%= alerta %></p><% } %>
+
+  <h2 class="resumen__subtitulo">Duración</h2>
+  <nav class="duraciones" aria-label="Cantidad de horas">
+    <% [1, 2, 3].forEach((h) => { const posible = posibles.includes(h); %>
+      <% if (posible) { %>
+        <a class="duraciones__opcion<%= h === params.horas ? ' duraciones__opcion--activa' : '' %>"
+           href="/reservar?cancha=<%= params.cancha %>&fecha=<%= params.fecha %>&inicio=<%= params.inicio %>&horas=<%= h %>"><%= h %> h</a>
+      <% } else { %>
+        <span class="duraciones__opcion duraciones__opcion--no" title="La hora siguiente no está libre"><%= h %> h</span>
+      <% } %>
+    <% }) %>
+  </nav>
+
+  <table class="desglose">
+    <caption class="resumen__subtitulo">Detalle (precio calculado al momento)</caption>
+    <tbody>
+      <% precio.detalle.forEach((d) => { %>
+        <tr><td><%= formato.hora(d.hora) %>–<%= formato.hora(d.hora + 1) %> <small><%= d.nocturna ? 'tarifa noche' : 'tarifa día' %></small></td><td><%= formato.soles(d.precio) %></td></tr>
+      <% }) %>
+    </tbody>
+    <tfoot>
+      <tr><th scope="row">Total</th><td><%= formato.soles(precio.total) %></td></tr>
+    </tfoot>
+  </table>
+
+  <div class="condiciones">
+    <% if (config.exige_adelanto) { %>
+      <p><strong>Adelanto por Yape (<%= config.porcentaje_adelanto %> %): <%= formato.soles(precio.adelanto) %>.</strong>
+        Tendrás <%= config.minutos_pago %> minutos para pagarlo; si no, la reserva se libera.
+        El resto (<%= formato.soles(precio.resto) %>) se paga en el local.</p>
+    <% } else { %>
+      <p><strong>No necesitas adelanto:</strong> pagas el total en el local.</p>
+    <% } %>
+    <p>Puedes cancelar desde "Mis reservas" hasta <%= config.horas_cancelacion %> h antes.
+      <% if (config.exige_adelanto) { %>Si cancelas con al menos <%= config.horas_devolucion %> h de anticipación, te devolvemos el adelanto; después, no.<% } %>
+      Si no te presentas, no hay devolución.</p>
+  </div>
+
+  <form method="post" action="/reservar" class="formulario" data-un-envio novalidate>
+    <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+    <input type="hidden" name="cancha" value="<%= params.cancha %>">
+    <input type="hidden" name="fecha" value="<%= params.fecha %>">
+    <input type="hidden" name="inicio" value="<%= params.inicio %>">
+    <input type="hidden" name="horas" value="<%= params.horas %>">
+    <input type="hidden" name="clave" value="<%= clave %>">
+    <input type="hidden" name="total_visto" value="<%= precio.total %>">
+    <label class="casilla<%= errores.acepto ? ' campo--error' : '' %>">
+      <input type="checkbox" name="acepto" required> Acepto las condiciones
+    </label>
+    <% if (errores.acepto) { %><p class="campo__error"><%= errores.acepto %></p><% } %>
+    <button type="submit" class="boton boton--principal boton--ancho" data-enviando="Reservando…">Confirmar reserva</button>
+  </form>
+  <p class="tarjeta__pie"><a href="/canchas/<%= params.cancha %>?fecha=<%= params.fecha %>">Elegir otro horario</a></p>
+</section>
+
+<%- include('../partials/pie') %>

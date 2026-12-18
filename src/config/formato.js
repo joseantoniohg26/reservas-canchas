@@ -5,8 +5,11 @@ import { ZONA } from './tiempo.js';
 const enLima = (momento) =>
   (momento instanceof Date ? DateTime.fromJSDate(momento) : momento).setZone(ZONA).setLocale('es-PE');
 
-/** "sáb 20/12/2026" */
-export const fecha = (momento) => enLima(momento).toFormat('ccc dd/MM/yyyy');
+/** "Sáb 20/12/2026" */
+export const fecha = (momento) => {
+  const texto = enLima(momento).toFormat('ccc dd/MM/yyyy');
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+};
 
 /** "18:00" */
 export const horaDe = (momento) => enLima(momento).toFormat('HH:mm');

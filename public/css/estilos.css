@@ -519,7 +519,7 @@ h1, h2, h3 {
 .fechas__dia--activo { background: var(--lima); color: var(--verde-noche); }
 
 /* ---------- Grilla de horas ---------- */
-.grilla__fecha { margin: 1.25rem 0 0.75rem; font-size: 1.4rem; text-transform: capitalize; }
+.grilla__fecha { margin: 1.25rem 0 0.75rem; font-size: 1.4rem; }
 .grilla { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .bloque__detalle { display: flex; flex-direction: column; align-items: flex-end; gap: 0.1rem; }
 .bloque__precio { color: var(--blanco-cal); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
@@ -531,6 +531,56 @@ h1, h2, h3 {
 .leyenda__item--proceso::before { background: var(--proceso); }
 .leyenda__item--ocupado::before { background: var(--ocupado); }
 .leyenda__item--no-disponible::before { background: var(--no-disponible); }
+
+/* ---------- Reservar ---------- */
+a.bloque { text-decoration: none; }
+a.bloque--libre:hover, a.bloque--libre:focus-visible { background: #1B4A37; }
+.grilla__item { list-style: none; }
+
+.resumen__cuando { margin: 0 0 1rem; font-family: var(--fuente-titulo); font-size: 1.4rem; }
+.resumen__subtitulo { margin: 1.25rem 0 0.5rem; font-family: var(--fuente-titulo); font-size: 1.15rem; text-align: left; text-transform: uppercase; color: var(--gris-tribuna); }
+.duraciones { display: flex; gap: 0.5rem; }
+.duraciones__opcion {
+  flex: 1;
+  padding: 0.7rem 0;
+  border-radius: var(--radio);
+  background: var(--verde-noche);
+  color: var(--blanco-cal);
+  font-family: var(--fuente-titulo);
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+.duraciones__opcion--activa { background: var(--lima); color: var(--verde-noche); }
+.duraciones__opcion--no { opacity: 0.35; text-decoration: line-through; }
+
+.desglose { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.desglose td, .desglose th { padding: 0.45rem 0; border-bottom: 1px solid rgba(243,245,239,0.12); text-align: left; }
+.desglose td:last-child, .desglose tfoot td { text-align: right; }
+.desglose small { color: var(--gris-tribuna); }
+.desglose tfoot th, .desglose tfoot td { border: 0; padding-top: 0.75rem; font-family: var(--fuente-titulo); font-size: 1.6rem; color: var(--lima); }
+
+.condiciones { margin-top: 1rem; padding: 0.9rem 1rem; border-radius: var(--radio); background: var(--verde-noche); font-size: 0.95rem; }
+.condiciones p { margin: 0 0 0.5rem; }
+.condiciones p:last-child { margin: 0; color: var(--gris-tribuna); }
+
+.datos { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1rem; margin: 0 0 1rem; }
+.datos dt { color: var(--gris-tribuna); }
+.datos dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.pago { padding: 1rem; border-radius: var(--radio); background: rgba(242, 183, 5, 0.12); border-left: 4px solid var(--proceso); }
+.pago p { margin: 0 0 0.5rem; }
+.pago__monto, .pago__numero { font-family: var(--fuente-titulo); font-size: 1.4rem; color: var(--proceso); }
+.pago__nota { color: var(--gris-tribuna); font-size: 0.9rem; }
+
+.insignia--proceso { background: var(--proceso); color: var(--verde-noche); }
+.insignia--gris { background: var(--no-disponible); }
+.fila--enlace { color: var(--blanco-cal); text-decoration: none; grid-template-columns: 1fr auto; align-items: center; }
+.fila--enlace:hover { background: #1B4A37; }
+.fila__precio { font-family: var(--fuente-titulo); font-size: 1.3rem; }
+.seccion__titulo--chico { margin-top: 2rem; font-size: 1.4rem; }
+button:disabled { opacity: 0.6; cursor: wait; }
 
 /* ---------- Pantallas más grandes ---------- */
 @media (min-width: 720px) {

@@ -139,7 +139,7 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 - **Prueba:** ver la grilla de hoy (horas pasadas en gris, la próxima hora gris si faltan menos de 30 min), un día cerrado, un bloqueo.
 - **Commit:** `F4: disponibilidad y grilla`
 
-### F5 — Reservas con protección contra cruce + prueba de concurrencia
+### F5 — Reservas con protección contra cruce + prueba de concurrencia ✅
 - Selección de 1–3 horas consecutivas → resumen calculado en el servidor (montos en céntimos enteros) → "Acepto las condiciones" → confirmar con clave de idempotencia.
 - Transacción: expirar vencidas → `SELECT … FOR UPDATE` cancha y usuario → todas las validaciones → `INSERT` → `COMMIT`. Error `23P01` → **409** "Este horario acaba de ser reservado por otra persona".
 - Precio cambiado desde el resumen → se muestra el nuevo y se pide reconfirmar.

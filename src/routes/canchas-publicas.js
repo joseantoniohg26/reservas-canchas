@@ -11,7 +11,7 @@ export const rutasCanchasPublicas = Router();
 const idDeRuta = (texto) => (/^\d{1,12}$/.test(texto) ? Number(texto) : null);
 
 /** Fechas que se pueden elegir (hoy … hoy + ventana), con etiquetas cortas para los botones. */
-function fechasElegibles({ desde, hasta }) {
+export function fechasElegibles({ desde, hasta }) {
   const fechas = [];
   for (let dia = desde; dia <= hasta; dia = dia.plus({ days: 1 })) {
     const diferencia = Math.round(dia.diff(desde, 'days').days);

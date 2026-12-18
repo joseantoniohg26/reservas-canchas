@@ -19,16 +19,26 @@ export function crearAdmin({ rol = 'DUENO', correo, celular, password = 'Clave20
 }
 
 /** Inserta una reserva sin pasar por el flujo de reserva (que llega en la Fase 5). */
-export async function crearReservaDirecta({ canchaId, creadoPor, fecha, hora, horas = 1, estado = 'CONFIRMADA', precio = '100.00' }) {
+export async function crearReservaDirecta({ canchaId, creadoPor, fecha, hora, horas = 1, estado = 'CONFIRMADA', precio = '100.00', clienteId = null, adelanto = '0.00', expiraEn = null }) {
   const inicio = momentoDeHora(fecha, hora);
   const fin = inicio.plus({ hours: horas });
   const { rows } = await pool.query(
     `INSERT INTO reservas (cancha_id, cliente_id, cliente_nombre, cliente_celular, rango, horas, precio_total,
                            monto_adelanto, estado, metodo_pago, expira_en, clave_idempotencia, creado_por)
-     VALUES ($1, NULL, 'Cliente Prueba', '987000111', tstzrange($2::timestamptz, $3::timestamptz, '[)'), $4, $5,
-             0, $6, 'EFECTIVO', CASE WHEN $6 = 'PENDIENTE_PAGO' THEN now() + interval '20 minutes' END, $7, $8)
+     VALUES ($1, $9, 'Cliente Prueba', '987000111', tstzrange($2::timestamptz, $3::timestamptz, '[)'), $4, $5,
+             $10, $6, 'EFECTIVO', CASE WHEN $6 = 'PENDIENTE_PAGO' THEN coalesce($11::timestamptz, now() + interval '20 minutes') END, $7, $8)
      RETURNING id`,
-    [canchaId, inicio.toISO(), fin.toISO(), horas, precio, estado, randomUUID(), creadoPor],
+    [canchaId, inicio.toISO(), fin.toISO(), horas, precio, estado, randomUUID(), creadoPor, clienteId, adelanto, expiraEn],
   );
   return rows[0].id;
+}
+
+/** Cliente insertado directo (sin bcrypt): para pruebas que no necesitan iniciar sesión. */
+export async function crearClienteDirecto(n, extra = {}) {
+  const { rows } = await pool.query(
+    `INSERT INTO usuarios (nombres, apellidos, celular, correo, password_hash, rol, estado, bloqueado_reservas_hasta)
+     VALUES ('Cliente', 'Numero', $1, $2, 'x', 'CLIENTE', $3, $4) RETURNING *`,
+    [`97${String(n).padStart(7, '0')}`, `cliente${n}@ejemplo.com`, extra.estado ?? 'ACTIVO', extra.bloqueadoHasta ?? null],
+  );
+  return rows[0];
 }
