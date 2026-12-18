@@ -458,6 +458,6 @@ La cuenta está en el **plan gratuito**: US$ 100 de crédito hasta el 17/06/2027
 | RDS for PostgreSQL | `db.t4g.micro`, 20 GB, una zona | ~US$ 14/mes |
 | **Total** | | **~US$ 27/mes → el crédito alcanza para unos 3 meses** |
 
-Región: **EE. UU. Este (Norte de Virginia) `us-east-1`**, la más barata. São Paulo queda más cerca pero cuesta ~50 % más; para la demostración la diferencia de latencia no se nota.
+Región: **EE. UU. Este (Ohio) `us-east-2`**, la que abre la consola de esta cuenta; mismos precios que Norte de Virginia. Para la demostración la latencia desde Perú no se nota.
 
 Al terminar (después de la nota): terminar la instancia EC2, eliminar la base RDS y liberar la Elastic IP. Pasos en `docs/GUIA_AWS.md`.

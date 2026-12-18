@@ -13,7 +13,7 @@ Lo que vamos a armar:
 | **Caddy** (dentro del EC2) | Obtiene el certificado HTTPS solo y reenvía el tráfico (incluido WebSocket) a Node |
 | **GitHub Actions** | Cada push a `main` corre las pruebas y despliega al EC2 |
 
-**Antes de cada paso:** arriba a la derecha de la consola, la región debe decir **"Norte de Virginia" (us-east-1)**. Si creas algo en otra región, no lo verás después.
+**Región:** usamos **EE. UU. Este (Ohio) `us-east-2`**, la que la consola abre por defecto en esta cuenta (mismos precios que Norte de Virginia). Todos los recursos (EC2, Elastic IP y RDS) deben quedar en **la misma región**; en EC2 y RDS se ve en el texto "en la región Estados Unidos (Ohio)".
 
 ---
 
