@@ -1,0 +1,24 @@
+<%- include('../partials/cabecera') %>
+<%- include('_menu') %>
+<% const horas = Array.from({ length: 24 }, (_, h) => ({ valor: h, texto: formato.hora(h) })); %>
+
+<section class="tarjeta tarjeta--ancha">
+  <h1 class="tarjeta__titulo">Reserva manual</h1>
+  <p class="tarjeta__texto">Para clientes sin cuenta (por teléfono o en el local). Se aplican las mismas reglas de horario y la misma protección contra cruces. Queda confirmada.</p>
+  <% if (alerta) { %><p class="alerta" role="alert"><%= alerta %></p><% } %>
+  <form method="post" action="/admin/reservas" class="formulario formulario--dos" data-un-envio novalidate>
+    <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+    <input type="hidden" name="clave" value="<%= clave %>">
+    <%- include('../partials/campo', { nombre: 'nombre', etiqueta: 'Nombre del cliente', valor: valores.nombre, error: errores.nombre, maxlength: 100, ayuda: null }) %>
+    <%- include('../partials/campo', { nombre: 'celular', etiqueta: 'Celular', tipo: 'tel', valor: valores.celular, error: errores.celular, inputmode: 'numeric', maxlength: 9, ayuda: null }) %>
+    <%- include('../partials/selector', { nombre: 'cancha', etiqueta: 'Cancha', valor: valores.cancha, error: errores.cancha, opciones: canchas.map((c) => ({ valor: c.id, texto: c.nombre })) }) %>
+    <%- include('../partials/campo', { nombre: 'fecha', etiqueta: 'Fecha', tipo: 'date', valor: valores.fecha, error: errores.fecha, ayuda: null }) %>
+    <%- include('../partials/selector', { nombre: 'inicio', etiqueta: 'Hora de inicio', valor: valores.inicio ?? 18, error: errores.inicio, opciones: horas }) %>
+    <%- include('../partials/selector', { nombre: 'horas', etiqueta: 'Duración', valor: valores.horas, error: errores.horas, opciones: [1, 2, 3].map((h) => ({ valor: h, texto: `${h} h` })) }) %>
+    <%- include('../partials/selector', { nombre: 'metodo_pago', etiqueta: 'Método de pago', valor: valores.metodo_pago, error: errores.metodo_pago, opciones: [{ valor: 'EFECTIVO', texto: 'Efectivo (paga en el local)' }, { valor: 'YAPE', texto: 'Yape (adelanto)' }] }) %>
+    <%- include('../partials/campo', { nombre: 'numero_operacion', etiqueta: 'N.° de operación (solo Yape)', valor: valores.numero_operacion, error: errores.numero_operacion, inputmode: 'numeric', maxlength: 12, ayuda: null }) %>
+    <button type="submit" class="boton boton--principal boton--ancho" data-enviando="Registrando…">Registrar reserva</button>
+  </form>
+</section>
+
+<%- include('../partials/pie') %>

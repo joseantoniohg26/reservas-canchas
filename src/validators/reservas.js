@@ -32,3 +32,27 @@ export const motivoEsquema = z.object({
     .min(5, 'El motivo debe tener al menos 5 caracteres')
     .max(200, 'El motivo puede tener como máximo 200 caracteres'),
 });
+
+// Reserva manual del panel: cliente sin cuenta (nombre y celular).
+const LETRAS = 'A-Za-zÁÉÍÓÚáéíóúÜüÑñ';
+export const reservaManualEsquema = z
+  .object({
+    nombre: z.string({ error: 'Escribe el nombre del cliente' })
+      .trim()
+      .min(3, 'El nombre debe tener al menos 3 caracteres')
+      .max(100, 'El nombre puede tener como máximo 100 caracteres')
+      .regex(new RegExp(`^[${LETRAS}]+( [${LETRAS}]+)*$`), 'El nombre solo admite letras y un espacio entre palabras')
+      .transform((t) => t.split(' ').map((p) => p.charAt(0).toLocaleUpperCase('es') + p.slice(1).toLocaleLowerCase('es')).join(' ')),
+    celular: z.string({ error: 'Escribe el celular' }).trim().regex(/^9\d{8}$/, 'El celular debe tener 9 dígitos y empezar con 9'),
+    cancha: base.cancha,
+    fecha: base.fecha,
+    inicio: base.inicio,
+    horas: base.horas,
+    metodo_pago: z.enum(['EFECTIVO', 'YAPE'], { error: 'Elige el método de pago' }),
+    numero_operacion: z.string().trim().optional(),
+    clave: z.uuid({ error: 'Vuelve a cargar el formulario' }),
+  })
+  .refine((d) => d.metodo_pago !== 'YAPE' || /^\d{6,12}$/.test(d.numero_operacion ?? ''), {
+    path: ['numero_operacion'],
+    message: 'Con Yape, escribe el número de operación (6 a 12 dígitos)',
+  });

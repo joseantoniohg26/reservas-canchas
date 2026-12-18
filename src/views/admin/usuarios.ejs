@@ -1,0 +1,75 @@
+<%- include('../partials/cabecera') %>
+<%- include('_menu') %>
+<% const estadoTexto = { ACTIVO: 'Activo', SUSPENDIDO: 'Suspendido', INACTIVO: 'Desactivado' }; %>
+<% const formulario = (accion, texto, clase = 'boton--secundario', extra = '') => { %>
+  <form method="post" action="<%= accion %>" data-un-envio>
+    <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+    <% if (extra) { const [n, v] = extra.split('='); %><input type="hidden" name="<%= n %>" value="<%= v %>"><% } %>
+    <button type="submit" class="boton <%= clase %>"><%= texto %></button>
+  </form>
+<% } %>
+
+<section class="seccion">
+  <h1 class="seccion__titulo">Clientes</h1>
+  <form method="get" action="/admin/usuarios" class="buscador">
+    <input class="campo__entrada" type="search" name="q" value="<%= busqueda %>" placeholder="Buscar por nombre, celular o correo" aria-label="Buscar clientes">
+    <button type="submit" class="boton boton--secundario">Buscar</button>
+  </form>
+  <% if (clientes.length === 0) { %><p class="seccion__texto">No se encontraron clientes.</p><% } %>
+  <ul class="lista">
+    <% clientes.forEach((c) => { const bloqueado = c.bloqueado_reservas_hasta && c.bloqueado_reservas_hasta > new Date(); %>
+      <li class="fila">
+        <div class="fila__info">
+          <strong class="fila__titulo"><%= c.nombres %> <%= c.apellidos %></strong>
+          <span class="fila__detalle"><%= c.correo %> · <a href="tel:+51<%= c.celular %>"><%= c.celular %></a></span>
+          <span class="fila__detalle">Inasistencias: <%= c.inasistencias %><% if (bloqueado) { %> · Sin reservar hasta el <%= formato.fecha(c.bloqueado_reservas_hasta) %><% } %></span>
+          <span class="insignia<%= c.estado === 'ACTIVO' ? ' insignia--ok' : '' %>"><%= estadoTexto[c.estado] %></span>
+        </div>
+        <div class="fila__acciones">
+          <% if (c.estado === 'ACTIVO' && !bloqueado) { formulario(`/admin/usuarios/${c.id}/suspender`, 'Suspender'); } else { formulario(`/admin/usuarios/${c.id}/reactivar`, 'Reactivar'); } %>
+          <% formulario(`/admin/usuarios/${c.id}/password`, 'Contraseña temporal') %>
+        </div>
+      </li>
+    <% }) %>
+  </ul>
+</section>
+
+<% if (usuario.rol === 'DUENO') { %>
+  <section class="seccion">
+    <h2 class="seccion__titulo">Encargados y dueños</h2>
+    <ul class="lista">
+      <% administradores.forEach((a) => { const yo = a.id === usuario.id; %>
+        <li class="fila<%= a.estado === 'INACTIVO' ? ' fila--inactiva' : '' %>">
+          <div class="fila__info">
+            <strong class="fila__titulo"><%= a.nombres %> <%= a.apellidos %><%= yo ? ' (tú)' : '' %></strong>
+            <span class="fila__detalle"><%= a.correo %> · <%= a.celular %></span>
+            <span class="insignia<%= a.estado === 'ACTIVO' ? ' insignia--ok' : '' %>"><%= a.rol === 'DUENO' ? 'Dueño' : 'Encargado' %> · <%= estadoTexto[a.estado] %></span>
+          </div>
+          <% if (!yo) { %>
+            <div class="fila__acciones">
+              <% formulario(`/admin/usuarios/${a.id}/estado`, a.estado === 'ACTIVO' ? 'Desactivar' : 'Reactivar', 'boton--secundario', `accion=${a.estado === 'ACTIVO' ? 'desactivar' : 'activar'}`) %>
+              <% formulario(`/admin/usuarios/${a.id}/rol`, a.rol === 'DUENO' ? 'Hacer Encargado' : 'Hacer Dueño', 'boton--secundario', `rol=${a.rol === 'DUENO' ? 'ENCARGADO' : 'DUENO'}`) %>
+              <% formulario(`/admin/usuarios/${a.id}/password`, 'Contraseña temporal') %>
+            </div>
+          <% } %>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+
+  <section class="tarjeta tarjeta--ancha">
+    <h2 class="tarjeta__titulo">Nuevo encargado o dueño</h2>
+    <p class="tarjeta__texto">Recibirá una contraseña temporal y deberá cambiarla al ingresar.</p>
+    <form method="post" action="/admin/usuarios" class="formulario formulario--dos" data-un-envio novalidate>
+      <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+      <%- include('../partials/campo', { nombre: 'nombres', etiqueta: 'Nombres', valor: valores.nombres, error: errores.nombres, maxlength: 50, ayuda: null }) %>
+      <%- include('../partials/campo', { nombre: 'apellidos', etiqueta: 'Apellidos', valor: valores.apellidos, error: errores.apellidos, maxlength: 50, ayuda: null }) %>
+      <%- include('../partials/campo', { nombre: 'celular', etiqueta: 'Celular', tipo: 'tel', valor: valores.celular, error: errores.celular, inputmode: 'numeric', maxlength: 9, ayuda: null }) %>
+      <%- include('../partials/campo', { nombre: 'correo', etiqueta: 'Correo', tipo: 'email', valor: valores.correo, error: errores.correo, maxlength: 100, ayuda: null }) %>
+      <%- include('../partials/selector', { nombre: 'rol', etiqueta: 'Rol', valor: valores.rol, error: errores.rol, opciones: [{ valor: 'ENCARGADO', texto: 'Encargado' }, { valor: 'DUENO', texto: 'Dueño' }] }) %>
+      <button type="submit" class="boton boton--principal boton--ancho">Crear usuario</button>
+    </form>
+  </section>
+<% } %>
+
+<%- include('../partials/pie') %>

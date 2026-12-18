@@ -1,0 +1,53 @@
+<%- include('../partials/cabecera') %>
+<%- include('_menu') %>
+<% const maximo = Math.max(1, ...reporte.porDia.map((d) => d.total)); %>
+
+<section class="seccion">
+  <h1 class="seccion__titulo">Reportes</h1>
+  <form method="get" action="/admin/reportes" class="buscador">
+    <input class="campo__entrada" type="month" name="mes" value="<%= reporte.mes %>" aria-label="Mes">
+    <button type="submit" class="boton boton--secundario">Ver mes</button>
+  </form>
+
+  <h2 class="seccion__titulo seccion__titulo--chico">Ingresos del mes</h2>
+  <div class="cifras">
+    <div class="cifra cifra--principal"><span class="cifra__valor"><%= formato.soles(reporte.ingresos.total) %></span><span class="cifra__texto">Ingresos</span></div>
+    <div class="cifra"><span class="cifra__valor"><%= formato.soles(reporte.ingresos.completadas) %></span><span class="cifra__texto">Reservas completadas (total)</span></div>
+    <div class="cifra"><span class="cifra__valor"><%= formato.soles(reporte.ingresos.adelantos) %></span><span class="cifra__texto">Adelantos conservados</span></div>
+    <div class="cifra"><span class="cifra__valor"><%= formato.soles(reporte.ingresos.porDevolver) %></span><span class="cifra__texto">Por devolver</span></div>
+  </div>
+  <p class="seccion__texto">Ingresos = total de reservas completadas + adelantos de reservas confirmadas, no asistidas o canceladas sin devolución. No incluye pagos aún en verificación.</p>
+
+  <h2 class="seccion__titulo seccion__titulo--chico">Ocupación por cancha</h2>
+  <table class="tabla">
+    <thead><tr><th scope="col">Cancha</th><th scope="col">Horas reservadas</th><th scope="col">Ocupación</th></tr></thead>
+    <tbody>
+      <% reporte.porCancha.forEach((c) => { %>
+        <tr>
+          <td><%= c.nombre %><%= c.activa ? '' : ' (inactiva)' %></td>
+          <td><%= c.horas %> de <%= c.horasAbiertas %> h</td>
+          <td><progress class="barra" max="100" value="<%= Math.min(100, c.porcentaje) %>" aria-hidden="true"></progress> <%= c.porcentaje %> %</td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <h2 class="seccion__titulo seccion__titulo--chico">Reservas por día</h2>
+  <% if (reporte.porDia.length === 0) { %><p class="seccion__texto">Sin reservas este mes.</p><% } else { %>
+    <table class="tabla">
+      <thead><tr><th scope="col">Día</th><th scope="col">Vigentes o realizadas</th><th scope="col">Caídas</th><th scope="col">Total</th></tr></thead>
+      <tbody>
+        <% reporte.porDia.forEach((d) => { %>
+          <tr>
+            <td><%= formato.fecha(formato.fechaISO(d.dia)) %></td>
+            <td><progress class="barra" max="<%= maximo %>" value="<%= d.vigentes %>" aria-hidden="true"></progress> <%= d.vigentes %></td>
+            <td><%= d.caidas %></td>
+            <td><%= d.total %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('../partials/pie') %>

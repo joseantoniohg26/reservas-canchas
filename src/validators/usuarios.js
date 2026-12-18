@@ -83,3 +83,12 @@ export const cambioPasswordEsquema = (correoActual) =>
       path: ['confirmacion'],
       message: 'Las contraseñas no coinciden',
     });
+
+// Alta de un Encargado o Dueño por otro Dueño (la contraseña la genera el sistema).
+export const nuevoAdminEsquema = z.object({
+  nombres: nombre('Nombres'),
+  apellidos: nombre('Apellidos'),
+  celular,
+  correo,
+  rol: z.enum(['ENCARGADO', 'DUENO'], { error: 'Elige el rol' }),
+});

@@ -5,17 +5,23 @@
   <p class="etiqueta-rol"><%= usuario.rol === 'DUENO' ? 'Dueño' : 'Encargado' %></p>
   <h1 class="seccion__titulo">Panel de administración</h1>
   <a class="acceso acceso--alerta<%= locals.pagosPendientes ? '' : ' acceso--tranquilo' %>" href="/admin/pagos">
-    <strong>Pagos por verificar: <%= locals.pagosPendientes || 0 %></strong>
-    <span><%= locals.pagosPendientes ? 'Hay clientes esperando que confirmes su Yape' : 'No hay pagos pendientes de revisión' %></span>
+    <strong>Pagos por verificar: <span data-contador-pagos><%= locals.pagosPendientes || 0 %></span></strong>
+    <span>Confirma los Yape recibidos o recházalos con motivo</span>
   </a>
-  <% if (usuario.rol === 'DUENO') { %>
-    <div class="accesos">
+  <div class="accesos">
+    <a class="acceso" href="/admin/hoy"><strong>Hoy</strong><span>Reservas del día: completada, no asistió o cancelar</span></a>
+    <a class="acceso" href="/admin/reservas/nueva"><strong>Reserva manual</strong><span>Para clientes que llaman o llegan al local</span></a>
+    <a class="acceso" href="/admin/devoluciones"><strong>Devoluciones</strong><span>Adelantos que hay que devolver</span></a>
+    <a class="acceso" href="/admin/usuarios"><strong>Usuarios</strong><span>Clientes<%= usuario.rol === 'DUENO' ? ', encargados y dueños' : '' %></span></a>
+    <% if (usuario.rol === 'DUENO') { %>
       <a class="acceso" href="/admin/canchas"><strong>Canchas</strong><span>Precios diurno y nocturno, activar o desactivar</span></a>
       <a class="acceso" href="/admin/horarios"><strong>Horarios</strong><span>Apertura y cierre de cada día</span></a>
-      <a class="acceso" href="/admin/bloqueos"><strong>Bloqueos</strong><span>Cerrar una cancha por mantenimiento, lluvia o evento</span></a>
-      <a class="acceso" href="/admin/configuracion"><strong>Configuración</strong><span>Datos del complejo, adelanto Yape y políticas</span></a>
-    </div>
-  <% } %>
+      <a class="acceso" href="/admin/bloqueos"><strong>Bloqueos</strong><span>Mantenimiento, lluvia o eventos</span></a>
+      <a class="acceso" href="/admin/configuracion"><strong>Configuración</strong><span>Datos del complejo, Yape y políticas</span></a>
+      <a class="acceso" href="/admin/reportes"><strong>Reportes</strong><span>Reservas, ingresos y ocupación del mes</span></a>
+      <a class="acceso" href="/admin/bitacora"><strong>Bitácora</strong><span>Quién hizo qué y cuándo</span></a>
+    <% } %>
+  </div>
 </section>
 
 <%- include('../partials/pie') %>

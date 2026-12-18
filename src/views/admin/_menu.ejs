@@ -1,14 +1,23 @@
+<% const pestana = (clave, url, texto) => { %>
+  <a class="submenu__enlace<%= seccion === clave ? ' submenu__enlace--activo' : '' %>" href="<%= url %>"><%= texto %></a>
+<% } %>
 <nav class="submenu" aria-label="Secciones del panel">
-  <a class="submenu__enlace<%= seccion === 'inicio' ? ' submenu__enlace--activo' : '' %>" href="/admin">Inicio</a>
+  <% pestana('inicio', '/admin', 'Inicio') %>
+  <% pestana('hoy', '/admin/hoy', 'Hoy') %>
   <a class="submenu__enlace<%= seccion === 'pagos' ? ' submenu__enlace--activo' : '' %>" href="/admin/pagos">Pagos
     <span class="contador" data-contador-pagos<%= locals.pagosPendientes ? '' : ' hidden' %>><%= locals.pagosPendientes || 0 %></span></a>
+  <% pestana('manual', '/admin/reservas/nueva', 'Reserva manual') %>
+  <% pestana('devoluciones', '/admin/devoluciones', 'Devoluciones') %>
+  <% pestana('usuarios', '/admin/usuarios', 'Usuarios') %>
   <% if (usuario.rol === 'DUENO') { %>
-    <a class="submenu__enlace<%= seccion === 'canchas' ? ' submenu__enlace--activo' : '' %>" href="/admin/canchas">Canchas</a>
-    <a class="submenu__enlace<%= seccion === 'horarios' ? ' submenu__enlace--activo' : '' %>" href="/admin/horarios">Horarios</a>
-    <a class="submenu__enlace<%= seccion === 'bloqueos' ? ' submenu__enlace--activo' : '' %>" href="/admin/bloqueos">Bloqueos</a>
-    <a class="submenu__enlace<%= seccion === 'configuracion' ? ' submenu__enlace--activo' : '' %>" href="/admin/configuracion">Configuración</a>
+    <% pestana('canchas', '/admin/canchas', 'Canchas') %>
+    <% pestana('horarios', '/admin/horarios', 'Horarios') %>
+    <% pestana('bloqueos', '/admin/bloqueos', 'Bloqueos') %>
+    <% pestana('configuracion', '/admin/configuracion', 'Configuración') %>
+    <% pestana('reportes', '/admin/reportes', 'Reportes') %>
+    <% pestana('bitacora', '/admin/bitacora', 'Bitácora') %>
   <% } %>
 </nav>
 <script src="/socket.io/socket.io.js" defer></script>
 <script src="/js/tiempo-real.js" defer></script>
-<p class="aviso" id="reserva-nueva" hidden>Llegó una reserva nueva.</p>
+<p class="aviso" id="reserva-nueva" hidden>Llegó una reserva nueva. <a href="/admin/hoy">Ver reservas</a></p>

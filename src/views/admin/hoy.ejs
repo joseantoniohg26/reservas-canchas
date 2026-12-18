@@ -1,0 +1,52 @@
+<%- include('../partials/cabecera') %>
+<%- include('_menu') %>
+<% const volver = `/admin/hoy?fecha=${fecha}`; const claseEstado = { PENDIENTE_PAGO: 'proceso', EN_VERIFICACION: 'proceso', CONFIRMADA: 'ok', COMPLETADA: 'ok' }; %>
+
+<section class="seccion">
+  <h1 class="seccion__titulo">Reservas del día</h1>
+  <nav class="navegar-dias" aria-label="Cambiar de día">
+    <a class="boton boton--secundario" href="/admin/hoy?fecha=<%= anterior %>">← Anterior</a>
+    <strong class="navegar-dias__fecha"><%= formato.fecha(formato.fechaISO(fecha)) %><%= esHoy ? ' · Hoy' : '' %></strong>
+    <a class="boton boton--secundario" href="/admin/hoy?fecha=<%= siguiente %>">Siguiente →</a>
+  </nav>
+
+  <% if (reservas.length === 0) { %><p class="seccion__texto">No hay reservas este día.</p><% } %>
+  <ul class="lista">
+    <% reservas.forEach((r) => { %>
+      <li class="fila fila--dia">
+        <div class="fila__info">
+          <strong class="fila__titulo"><%= formato.horaDe(r.inicio) %>–<%= formato.horaDe(r.fin) === '00:00' ? '24:00' : formato.horaDe(r.fin) %> · <%= r.cancha %></strong>
+          <span class="fila__detalle"><%= r.cliente_nombre %> · <a href="tel:+51<%= r.cliente_celular %>"><%= r.cliente_celular %></a><%= r.cliente_id ? '' : ' · sin cuenta' %></span>
+          <span class="fila__detalle">Total <%= formato.soles(r.precio_total) %><% if (Number(r.monto_adelanto) > 0) { %> · adelanto <%= formato.soles(r.monto_adelanto) %><% } %> · <%= r.metodo_pago === 'YAPE' ? 'Yape' : 'Efectivo' %> · #<%= r.id %></span>
+          <% if (r.motivo) { %><span class="fila__detalle">Motivo: <%= r.motivo %></span><% } %>
+          <span class="insignia insignia--<%= claseEstado[r.estado] ?? 'gris' %>"><%= nombresEstado[r.estado] %></span>
+        </div>
+        <% if (r.puedeCompletar || r.puedeNoAsistio || r.puedeCancelar) { %>
+          <div class="fila__acciones fila__acciones--columna">
+            <% if (r.puedeCompletar) { %>
+              <form method="post" action="/admin/reservas/<%= r.id %>/completar" data-un-envio>
+                <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>"><input type="hidden" name="volver" value="<%= volver %>">
+                <button type="submit" class="boton boton--principal">Completada</button>
+              </form>
+            <% } %>
+            <% if (r.puedeNoAsistio) { %>
+              <form method="post" action="/admin/reservas/<%= r.id %>/no-asistio" data-un-envio>
+                <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>"><input type="hidden" name="volver" value="<%= volver %>">
+                <button type="submit" class="boton boton--secundario">No asistió</button>
+              </form>
+            <% } %>
+            <% if (r.puedeCancelar) { %>
+              <form method="post" action="/admin/reservas/<%= r.id %>/cancelar" class="rechazo" data-un-envio>
+                <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>"><input type="hidden" name="volver" value="<%= volver %>">
+                <input class="campo__entrada" name="motivo" maxlength="200" placeholder="Motivo para cancelar" aria-label="Motivo para cancelar la reserva <%= r.id %>">
+                <button type="submit" class="boton boton--secundario">Cancelar</button>
+              </form>
+            <% } %>
+          </div>
+        <% } %>
+      </li>
+    <% }) %>
+  </ul>
+</section>
+
+<%- include('../partials/pie') %>
