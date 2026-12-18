@@ -30,6 +30,13 @@ export function proteccionCsrf(req, res, next) {
   if (sonIguales(enviado, req.session.csrf)) {
     return next();
   }
+  // La sesión venció mientras el cliente confirmaba una reserva: lo mandamos a iniciar sesión
+  // y, al volver, a la MISMA selección (sección 9). No se procesa nada del formulario.
+  const seleccion = req.body ?? {};
+  if (!req.session.usuarioId && req.path === '/reservar' && [seleccion.cancha, seleccion.fecha, seleccion.inicio].every((v) => /^[\d-]+$/.test(String(v ?? '')))) {
+    const volver = `/reservar?cancha=${seleccion.cancha}&fecha=${seleccion.fecha}&inicio=${seleccion.inicio}&horas=${/^[1-3]$/.test(String(seleccion.horas)) ? seleccion.horas : 1}`;
+    return res.redirect(`/login?siguiente=${encodeURIComponent(volver)}`);
+  }
   res.status(403).render('error', {
     titulo: 'La página expiró',
     mensaje: 'Por seguridad no pudimos procesar el formulario. Vuelve a cargar la página e inténtalo de nuevo.',

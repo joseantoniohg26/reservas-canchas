@@ -148,6 +148,7 @@ Si algo falla, mira los registros con `sudo journalctl -u reservas-canchas -n 50
 | `sudo systemctl restart reservas-canchas` | Reiniciar la app |
 | `sudo systemctl status caddy --no-pager` | ¿Está corriendo Caddy (HTTPS)? |
 | `sudo reservas seed:admin` | Crear el primer Dueño |
+| `sudo reservas admin:recuperar -- --email=correo@ejemplo.com` | Emergencia: el único Dueño olvidó su contraseña. Muestra una temporal una sola vez |
 
 ## Paso 8 — Despliegue automático con GitHub Actions (5 min)
 

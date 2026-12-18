@@ -167,7 +167,7 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 - **Prueba:** entrar como encargado y comprobar que no ve Reportes ni Configuración, ni escribiendo la URL a mano.
 - **Commit:** `F8: panel administrativo, reportes y bitácora`
 
-### F9 — Seguridad final y casos límite
+### F9 — Seguridad final y casos límite ✅
 - Recorrer la sección 12 y la lista de verificación completa; pruebas con `curl` sin interfaz (sin CSRF, rol ajeno, id ajeno).
 - Página de error amigable, logs sin contraseñas, `npm run admin:recuperar`, `README.md`, `.env.example`.
 - **Commit:** `F9: seguridad final y casos límite`

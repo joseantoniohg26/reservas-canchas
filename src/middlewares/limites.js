@@ -3,10 +3,16 @@
 import { rateLimit } from 'express-rate-limit';
 import { env } from '../config/env.js';
 
-function limitador(maximo) {
+export const VENTANA_MS = 15 * 60 * 1000;
+
+/**
+ * @param {number} maximo  envíos de formulario permitidos por IP cada 15 minutos
+ * (en las pruebas automáticas se sube a 10 000 para no frenarlas; la prueba del límite pasa su propio máximo).
+ */
+export function crearLimitador(maximo) {
   return rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: env.NODE_ENV === 'test' ? 10_000 : maximo,
+    windowMs: VENTANA_MS,
+    limit: maximo,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     // Solo cuentan los envíos de formulario, no abrir la página.
@@ -20,5 +26,6 @@ function limitador(maximo) {
   });
 }
 
-export const limiteLogin = limitador(20);
-export const limiteRegistro = limitador(10);
+const enPruebas = env.NODE_ENV === 'test';
+export const limiteLogin = crearLimitador(enPruebas ? 10_000 : 20);
+export const limiteRegistro = crearLimitador(enPruebas ? 10_000 : 10);

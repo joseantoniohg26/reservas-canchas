@@ -12,7 +12,8 @@
     "dev": "node --watch src/server.js",
     "migrate": "node src/db/migrar.js",
     "test": "vitest run",
-    "seed:admin": "node scripts/seed-admin.js"
+    "seed:admin": "node scripts/seed-admin.js",
+    "admin:recuperar": "node scripts/admin-recuperar.js"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
