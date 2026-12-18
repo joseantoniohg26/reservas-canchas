@@ -1,7 +1,7 @@
 <%- include('../partials/cabecera') %>
 <% const claseEstado = { PENDIENTE_PAGO: 'proceso', EN_VERIFICACION: 'proceso', CONFIRMADA: 'ok', COMPLETADA: 'ok' }; %>
 
-<section class="tarjeta tarjeta--ancha">
+<section class="tarjeta tarjeta--ancha" data-reserva-id="<%= reserva.id %>">
   <span class="insignia insignia--<%= claseEstado[reserva.estado] ?? 'gris' %>"><%= nombresEstado[reserva.estado] %></span>
   <h1 class="tarjeta__titulo"><%= reserva.cancha %></h1>
   <p class="resumen__cuando"><%= formato.rango(reserva.inicio, reserva.fin) %> · <%= reserva.horas %> h</p>
@@ -56,4 +56,6 @@
   <p class="tarjeta__pie"><a href="/mis-reservas">Ver todas mis reservas</a></p>
 </section>
 
+<script src="/socket.io/socket.io.js" defer></script>
+<script src="/js/tiempo-real.js" defer></script>
 <%- include('../partials/pie') %>

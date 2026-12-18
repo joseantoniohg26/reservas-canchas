@@ -1,7 +1,7 @@
 // Proceso en segundo plano: cada 60 s expira las reservas no pagadas y avisa en tiempo real.
 import { enTransaccion } from '../db/pool.js';
 import { expirarVencidas } from '../services/expiracion.js';
-import { avisarCambioHorario } from '../services/eventos.js';
+import { avisarCambioHorario, eventos } from '../services/eventos.js';
 
 export const INTERVALO_MS = 60_000;
 
@@ -10,6 +10,7 @@ export async function ejecutarExpiracion() {
   const { expiradas, bloqueados } = await enTransaccion(expirarVencidas);
   for (const r of expiradas) {
     avisarCambioHorario({ canchaId: r.cancha_id, inicio: r.inicio, fin: r.fin, motivo: 'reserva-expirada' });
+    eventos.emit('reserva:actualizada', { reservaId: r.id, clienteId: r.cliente_id, estado: 'EXPIRADA' });
   }
   if (expiradas.length) {
     console.log(`Expiración: ${expiradas.length} reserva(s) expirada(s), ${bloqueados.length} cliente(s) bloqueado(s).`);

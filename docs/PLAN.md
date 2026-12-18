@@ -155,7 +155,7 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 - **Prueba:** con `minutos_para_pagar = 10`, dejar expirar una reserva; registrar pago y verificarlo como encargado.
 - **Commit:** `F6: adelanto Yape, verificación, expiración y estados`
 
-### F7 — Tiempo real con Socket.IO
+### F7 — Tiempo real con Socket.IO ✅
 - Salas `cancha:<id>:<fecha>` y `admin` (la sesión de Express se comparte con Socket.IO para saber quién es admin).
 - Se emite **después del COMMIT**: reserva creada/expirada/cancelada/rechazada, bloqueo creado/eliminado, cancha desactivada.
 - El navegador solo pide la grilla de nuevo al servidor; nunca decide disponibilidad.

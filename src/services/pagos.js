@@ -83,6 +83,7 @@ export async function confirmarPago(id, adminId) {
   });
   if (reserva) {
     avisarCambioHorario({ canchaId: reserva.cancha_id, inicio: reserva.inicio, fin: reserva.fin, motivo: 'pago-confirmado' });
+    eventos.emit('reserva:actualizada', { reservaId: id, clienteId: reserva.cliente_id, estado: 'CONFIRMADA' });
   }
   return reserva;
 }
@@ -105,6 +106,7 @@ export async function rechazarPago(id, adminId, motivo) {
   });
   if (reserva) {
     avisarCambioHorario({ canchaId: reserva.cancha_id, inicio: reserva.inicio, fin: reserva.fin, motivo: 'pago-rechazado' });
+    eventos.emit('reserva:actualizada', { reservaId: id, clienteId: reserva.cliente_id, estado: 'RECHAZADA' });
   }
   return reserva;
 }
