@@ -1,5 +1,6 @@
 // Conexión a PostgreSQL. Un "pool" reutiliza conexiones abiertas en lugar de
 // abrir una nueva por cada consulta.
+import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import { env, esProduccion } from '../config/env.js';
 
@@ -7,11 +8,23 @@ import { env, esProduccion } from '../config/env.js';
 // Los BIGINT (ids) se convierten a número: nunca pasarán de 2^53.
 pg.types.setTypeParser(pg.types.builtins.INT8, (valor) => Number.parseInt(valor, 10));
 
+/**
+ * Amazon RDS exige conexión cifrada (TLS). Además se verifica el certificado del servidor
+ * con la autoridad de RDS: así nadie puede hacerse pasar por la base de datos.
+ * En local no hace falta cifrar.
+ */
+function opcionesSsl() {
+  if (!esProduccion) return false;
+  return {
+    rejectUnauthorized: true,
+    ...(env.DATABASE_CA_FILE ? { ca: readFileSync(env.DATABASE_CA_FILE, 'utf8') } : {}),
+  };
+}
+
 export function crearPool(connectionString = env.DATABASE_URL) {
   return new pg.Pool({
     connectionString,
-    // Amazon RDS exige conexión cifrada; en local no hace falta.
-    ssl: esProduccion ? { rejectUnauthorized: true } : false,
+    ssl: opcionesSsl(),
     max: 10,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,

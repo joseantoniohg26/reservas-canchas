@@ -57,6 +57,16 @@ src/
 ├── services/           reglas de negocio
 └── views/              plantillas EJS
 public/                 CSS e imágenes
-scripts/                seed:admin
+scripts/                seed:admin y scripts del servidor en AWS (scripts/aws)
+.github/workflows/      pruebas y despliegue automático con GitHub Actions
 tests/                  pruebas con vitest
 ```
+
+## Despliegue en AWS
+
+Paso a paso en [`docs/GUIA_AWS.md`](docs/GUIA_AWS.md). Resumen:
+
+- **EC2** (Ubuntu 24.04) con Node.js 22 como servicio systemd, detrás de **Caddy**, que obtiene el certificado HTTPS automáticamente y reenvía WebSocket.
+- **RDS for PostgreSQL** en red privada; la app se conecta por TLS verificando el certificado de RDS.
+- `scripts/aws/preparar-servidor.sh` deja el servidor listo con un solo comando.
+- **GitHub Actions** (`.github/workflows/desplegar.yml`): en cada push a `main` corre las pruebas y, si pasan, ejecuta `scripts/aws/actualizar.sh` en el servidor por SSH.

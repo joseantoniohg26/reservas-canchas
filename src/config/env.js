@@ -16,6 +16,8 @@ const esquema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL es obligatoria'),
   // Solo para las pruebas automáticas: una base distinta para no borrar datos reales.
   DATABASE_URL_TEST: z.string().optional(),
+  // Certificado de la autoridad de Amazon RDS, para verificar que hablamos con la base real.
+  DATABASE_CA_FILE: z.string().optional(),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET debe tener al menos 32 caracteres'),
 });
 
