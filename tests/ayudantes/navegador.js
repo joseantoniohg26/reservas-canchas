@@ -1,12 +1,24 @@
 // Un "navegador" mínimo para las pruebas: guarda cookies y lee el token CSRF de los formularios.
+import http from 'node:http';
+import { Server } from 'socket.io';
 import { crearApp } from '../../src/app.js';
+import { crearMiddlewareSesion } from '../../src/middlewares/sesion.js';
+import { configurarTiempoReal } from '../../src/sockets/index.js';
 
+/** Arranca la app completa (HTTP + Socket.IO) en un puerto libre, igual que server.js. */
 export async function iniciarServidor() {
-  const servidor = crearApp().listen(0);
+  const sesion = crearMiddlewareSesion();
+  const servidor = http.createServer(crearApp({ sesion }));
+  const io = new Server(servidor);
+  configurarTiempoReal(io, sesion);
+  servidor.listen(0);
   await new Promise((resolver) => servidor.once('listening', resolver));
   const base = `http://127.0.0.1:${servidor.address().port}`;
-  const cerrar = () => new Promise((resolver) => servidor.close(resolver));
-  return { base, cerrar };
+  const cerrar = () => new Promise((resolver) => {
+    io.close();
+    servidor.close(resolver);
+  });
+  return { base, cerrar, io };
 }
 
 export function crearNavegador(base) {

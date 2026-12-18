@@ -2,7 +2,8 @@
 <%- include('_menu') %>
 
 <section class="seccion">
-  <h1 class="seccion__titulo">Pagos por verificar <span class="contador contador--grande"><%= pagos.length %></span></h1>
+  <h1 class="seccion__titulo" data-pagos-total="<%= pagos.length %>">Pagos por verificar <span class="contador contador--grande"><%= pagos.length %></span></h1>
+  <p class="alerta alerta--info" id="pagos-cambiaron" hidden>La lista cambió. <a href="/admin/pagos">Actualizar</a></p>
   <p class="seccion__texto">Revisa en tu Yape que llegó el monto con ese número de operación. Estas reservas no expiran solas: el cliente ya pagó.</p>
 
   <% if (pagos.length === 0) { %>

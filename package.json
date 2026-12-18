@@ -26,9 +26,11 @@
     "helmet": "^9.0.0",
     "luxon": "^3.7.2",
     "pg": "^8.23.1",
+    "socket.io": "^4.8.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "socket.io-client": "^4.8.4",
     "vitest": "^5.1.2"
   }
 }

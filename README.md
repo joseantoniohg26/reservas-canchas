@@ -2,7 +2,7 @@
 
 Aplicación web para reservar canchas sintéticas por horas desde cualquier dispositivo, con protección contra reservas cruzadas en la base de datos y actualización en tiempo real. Proyecto del curso **Sistemas Distribuidos** (UNAMAD).
 
-**Estado:** en desarrollo, Fases 1 a 6 de 10 terminadas. Publicada en https://canchas-pem.duckdns.org Plan y fases en [`docs/PLAN.md`](docs/PLAN.md).
+**Estado:** en desarrollo, Fases 1 a 7 de 10 terminadas. Publicada en https://canchas-pem.duckdns.org Plan y fases en [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Documentos
 
@@ -54,7 +54,9 @@ src/
 ├── middlewares/        sesión, CSRF, roles, límites de peticiones y errores
 ├── routes/             rutas públicas, de autenticación, del cliente y del panel
 ├── validators/         reglas de cada formulario (zod)
-├── services/           reglas de negocio
+├── services/           reglas de negocio (reservas, disponibilidad, pagos, expiración)
+├── sockets/            tiempo real con Socket.IO
+├── jobs/               expiración automática cada 60 s
 └── views/              plantillas EJS
 public/                 CSS e imágenes
 scripts/                seed:admin y scripts del servidor en AWS (scripts/aws)

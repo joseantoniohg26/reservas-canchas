@@ -20,7 +20,11 @@ import { rutasCanchasPublicas } from './routes/canchas-publicas.js';
 
 const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-export function crearApp() {
+/**
+ * @param {object} [opciones]
+ * @param {Function} [opciones.sesion]  middleware de sesión (server.js lo comparte con Socket.IO)
+ */
+export function crearApp({ sesion = crearMiddlewareSesion() } = {}) {
   const app = express();
 
   app.set('views', path.join(raiz, 'src', 'views'));
@@ -41,7 +45,8 @@ export function crearApp() {
         styleSrc: ["'self'"],
         imgSrc: ["'self'", 'data:'],
         fontSrc: ["'self'"],
-        connectSrc: ["'self'"],
+        // Socket.IO abre un WebSocket al mismo servidor (ws:// en local, wss:// con HTTPS).
+        connectSrc: ["'self'", (req) => `${req.secure ? 'wss' : 'ws'}://${req.headers.host}`],
         formAction: ["'self'"],
         frameAncestors: ["'none'"],
         objectSrc: ["'none'"],
@@ -63,7 +68,7 @@ export function crearApp() {
   app.use(express.urlencoded({ extended: false, limit: '10kb' }));
   app.use(express.json({ limit: '10kb' }));
 
-  app.use(crearMiddlewareSesion());
+  app.use(sesion);
   app.use(avisos);
   app.use(proteccionCsrf);
   app.use(cargarUsuario);

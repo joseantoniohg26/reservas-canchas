@@ -606,6 +606,15 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .cuenta { font-size: 1.05rem; }
 .cuenta__tiempo { font-family: var(--fuente-titulo); font-size: 1.8rem; color: var(--proceso); font-variant-numeric: tabular-nums; }
 
+/* ---------- Tiempo real ---------- */
+.en-vivo { display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; color: var(--gris-tribuna); font-size: 0.9rem; }
+.en-vivo__punto { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--libre); animation: latido 2s infinite; }
+@keyframes latido { 50% { opacity: 0.3; } }
+.bloque--cambio { animation: destello 1.6s ease-out; }
+@keyframes destello { 0% { box-shadow: 0 0 0 3px var(--lima); transform: scale(1.02); } 100% { box-shadow: 0 0 0 0 transparent; transform: none; } }
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+[hidden] { display: none !important; }
+
 /* ---------- Pantallas más grandes ---------- */
 @media (min-width: 720px) {
   .portada { padding: 3.5rem 2.5rem 3rem; }
