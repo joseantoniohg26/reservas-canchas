@@ -8,8 +8,8 @@
   <ul class="canchas">
     <% canchas.forEach((c) => { const foto = imagen(fotoPorTipo[c.tipo]); %>
       <li>
-        <a class="cancha<%= foto ? ' cancha--con-foto' : '' %>" href="/canchas/<%= c.id %>">
-          <% if (foto) { %><img class="cancha__foto" src="<%= foto %>" alt="" loading="lazy"><% } %>
+        <a class="cancha cancha--con-foto" href="/canchas/<%= c.id %>">
+          <% if (foto) { %><img class="cancha__foto" src="<%= foto %>" alt="" loading="lazy"><% } else { %><span class="cancha__foto cancha__foto--vacia"><img src="<%= recurso('/img/icono.png') %>" alt=""></span><% } %>
           <span class="cancha__datos">
             <strong class="cancha__nombre"><%= c.nombre %></strong>
             <span class="cancha__tipo"><%= tipos[c.tipo] %></span>
