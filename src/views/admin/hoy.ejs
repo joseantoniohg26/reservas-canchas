@@ -5,9 +5,9 @@
 <section class="seccion">
   <h1 class="seccion__titulo">Reservas del día</h1>
   <nav class="navegar-dias" aria-label="Cambiar de día">
-    <a class="boton boton--secundario" href="/admin/hoy?fecha=<%= anterior %>">← Anterior</a>
+    <a class="boton boton--secundario" href="/admin/hoy?fecha=<%= anterior %>">Anterior</a>
     <strong class="navegar-dias__fecha"><%= formato.fecha(formato.fechaISO(fecha)) %><%= esHoy ? ' · Hoy' : '' %></strong>
-    <a class="boton boton--secundario" href="/admin/hoy?fecha=<%= siguiente %>">Siguiente →</a>
+    <a class="boton boton--secundario" href="/admin/hoy?fecha=<%= siguiente %>">Siguiente</a>
   </nav>
 
   <% if (reservas.length === 0) { %><p class="seccion__texto">No hay reservas este día.</p><% } %>

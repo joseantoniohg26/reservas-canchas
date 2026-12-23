@@ -1,10 +1,10 @@
 <%- include('../partials/cabecera') %>
 <%
   const textos = {
-    LIBRE: { icono: '✓', texto: 'Libre' },
-    EN_PROCESO: { icono: '◷', texto: 'En proceso' },
-    OCUPADO: { icono: '✕', texto: 'Ocupado' },
-    NO_DISPONIBLE: { icono: '—', texto: 'No disponible' },
+    LIBRE: { texto: 'Libre' },
+    EN_PROCESO: { texto: 'En proceso' },
+    OCUPADO: { texto: 'Ocupado' },
+    NO_DISPONIBLE: { texto: 'No disponible' },
   };
   const motivos = { pasado: 'Ya pasó', bloqueado: 'Bloqueado' };
   const clase = { LIBRE: 'libre', EN_PROCESO: 'proceso', OCUPADO: 'ocupado', NO_DISPONIBLE: 'no-disponible' };
@@ -40,7 +40,8 @@
             <span class="bloque__hora"><%= formato.hora(b.hora) %></span>
             <span class="bloque__detalle">
               <% if (b.estado === 'LIBRE') { %><span class="bloque__precio"><%= formato.soles(b.precio) %><%= b.nocturna ? ' · noche' : '' %></span><% } %>
-              <span class="bloque__estado"><span aria-hidden="true"><%= t.icono %></span> <%= b.motivo ? motivos[b.motivo] : t.texto %><%= enlace ? ' · Reservar' : '' %></span>
+              <span class="bloque__estado"><%= b.motivo ? motivos[b.motivo] : t.texto %></span>
+              <% if (enlace) { %><span class="bloque__accion">Reservar</span><% } %>
             </span>
           </<%= enlace ? 'a' : 'div' %>>
         </li>

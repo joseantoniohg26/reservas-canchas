@@ -22,6 +22,7 @@
       </p>
       <p>1. Yapea <strong class="pago__monto"><%= formato.soles(reserva.monto_adelanto) %></strong> al número
         <strong class="pago__numero"><%= config.yape_numero %></strong> (<%= config.yape_titular %>).</p>
+      <% if (imagen('yape-qr')) { %><img class="pago__qr" src="<%= imagen('yape-qr') %>" alt="Código QR de Yape de <%= config.yape_titular %>" width="220" height="220"><% } %>
       <p>2. Escribe el <strong>número de operación</strong> que aparece en tu constancia de Yape:</p>
       <form method="post" action="/mis-reservas/<%= reserva.id %>/pago" class="formulario" data-un-envio novalidate>
         <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">

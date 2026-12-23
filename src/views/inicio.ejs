@@ -1,31 +1,63 @@
 <%- include('partials/cabecera') %>
+<% const foto = imagen('portada'); %>
 
-<section class="portada">
-  <p class="portada__etiqueta">Grass sintético · Fútbol 5 · Fútbol 7 · Vóley</p>
-  <h1 class="portada__titulo">Tu cancha,<br>a la hora que quieras</h1>
-  <p class="portada__texto">Mira qué horarios están libres, reserva de 1 a 3 horas y paga tu adelanto con Yape desde el celular.</p>
-  <a class="boton boton--principal" href="/canchas">Ver canchas y horarios</a>
+<section class="portada<%= foto ? ' portada--foto' : '' %>">
+  <% if (foto) { %><img class="portada__imagen" src="<%= foto %>" alt="Cancha de grass sintético de <%= negocio.nombre_complejo %>"><% } %>
+  <div class="portada__texto">
+    <h1 class="portada__titulo">Alquiler de canchas</h1>
+    <p><%= negocio.direccion %></p>
+    <a class="boton boton--principal" href="/canchas">Ver horarios libres</a>
+  </div>
 </section>
 
-<section id="como-funciona" class="seccion">
-  <h2 class="seccion__titulo">Así se ve la disponibilidad</h2>
-  <p class="seccion__texto">Cada hora de la grilla muestra su estado en tiempo real. Si alguien reserva, lo ves al instante sin recargar.</p>
-
-  <ul class="leyenda" aria-label="Estados de un horario">
-    <li class="bloque bloque--libre"><span class="bloque__hora">18:00</span><span class="bloque__estado"><span aria-hidden="true">✓</span> Libre</span></li>
-    <li class="bloque bloque--proceso"><span class="bloque__hora">19:00</span><span class="bloque__estado"><span aria-hidden="true">◷</span> En proceso</span></li>
-    <li class="bloque bloque--ocupado"><span class="bloque__hora">20:00</span><span class="bloque__estado"><span aria-hidden="true">✕</span> Ocupado</span></li>
-    <li class="bloque bloque--no-disponible"><span class="bloque__hora">21:00</span><span class="bloque__estado"><span aria-hidden="true">—</span> No disponible</span></li>
-  </ul>
+<section class="seccion" aria-labelledby="t-precios">
+  <h2 id="t-precios" class="seccion__titulo">Precios por hora</h2>
+  <% if (canchas.length === 0) { %>
+    <p class="seccion__texto">Pronto publicaremos nuestras canchas.</p>
+  <% } else { %>
+    <table class="tabla tabla--precios">
+      <thead>
+        <tr><th scope="col">Cancha</th><th scope="col">Día</th><th scope="col">Desde las <%= formato.hora(negocio.hora_nocturna) %></th></tr>
+      </thead>
+      <tbody>
+        <% canchas.forEach((c) => { %>
+          <tr>
+            <th scope="row"><a href="/canchas/<%= c.id %>"><%= c.nombre %></a><small><%= tipos[c.tipo] %></small></th>
+            <td><%= formato.soles(c.precio_dia) %></td>
+            <td><%= formato.soles(c.precio_noche) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
 </section>
 
-<section class="seccion">
-  <h2 class="seccion__titulo">Reserva en 3 pasos</h2>
-  <ol class="pasos">
-    <li><span><strong>Elige</strong> cancha, fecha y de 1 a 3 horas seguidas.</span></li>
-    <li><span><strong>Confirma</strong> el resumen con el precio calculado al momento.</span></li>
-    <li><span><strong>Paga</strong> el adelanto con Yape y registra tu número de operación.</span></li>
-  </ol>
-</section>
+<div class="dos-columnas">
+  <section class="seccion" aria-labelledby="t-horario">
+    <h2 id="t-horario" class="seccion__titulo">Horario de atención</h2>
+    <table class="tabla">
+      <tbody>
+        <% horarios.forEach((h) => { %>
+          <tr>
+            <th scope="row"><%= nombresDias[h.dia_semana - 1] %></th>
+            <td><%= h.abierto ? `${formato.hora(h.apertura)} a ${formato.hora(h.cierre)}` : 'Cerrado' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-reservar">
+    <h2 id="t-reservar" class="seccion__titulo">Cómo se reserva</h2>
+    <p>Eliges la cancha, el día y de 1 a 3 horas seguidas. Puedes hacerlo hasta con <%= negocio.dias_ventana %> días de anticipación.</p>
+    <% if (negocio.exige_adelanto) { %>
+      <p>Para separar la hora se paga un adelanto del <%= negocio.porcentaje_adelanto %> % por Yape o Plin dentro de los <%= negocio.minutos_pago %> minutos siguientes. El resto se paga en la cancha.</p>
+    <% } else { %>
+      <p>No se pide adelanto: pagas en la cancha.</p>
+    <% } %>
+    <p>Puedes cancelar hasta <%= negocio.horas_cancelacion %> horas antes<% if (negocio.exige_adelanto) { %>; si avisas con <%= negocio.horas_devolucion %> horas o más, te devolvemos el adelanto<% } %>.</p>
+    <p>Consultas: <a href="tel:+51<%= negocio.telefono %>"><%= negocio.telefono %></a></p>
+  </section>
+</div>
 
 <%- include('partials/pie') %>
