@@ -15,10 +15,10 @@
     const fecha = grilla.dataset.fecha;
     const reservable = grilla.dataset.reservable === 'si';
     const textos = {
-      LIBRE: ['✓', 'Libre', 'libre'],
-      EN_PROCESO: ['◷', 'En proceso', 'proceso'],
-      OCUPADO: ['✕', 'Ocupado', 'ocupado'],
-      NO_DISPONIBLE: ['—', 'No disponible', 'no-disponible'],
+      LIBRE: ['Libre', 'libre'],
+      EN_PROCESO: ['En proceso', 'proceso'],
+      OCUPADO: ['Ocupado', 'ocupado'],
+      NO_DISPONIBLE: ['No disponible', 'no-disponible'],
     };
     const motivos = { pasado: 'Ya pasó', bloqueado: 'Bloqueado' };
     const hora = (h) => `${String(h).padStart(2, '0')}:00`;
@@ -30,7 +30,7 @@
     };
 
     const dibujarBloque = (b, anterior) => {
-      const [icono, texto, clase] = textos[b.estado];
+      const [texto, clase] = textos[b.estado];
       const enlace = b.estado === 'LIBRE' && reservable;
       const item = elemento('li', 'grilla__item');
       item.dataset.hora = b.hora;
@@ -43,11 +43,8 @@
       if (b.estado === 'LIBRE') {
         detalle.append(elemento('span', 'bloque__precio', `S/ ${b.precio}${b.nocturna ? ' · noche' : ''}`));
       }
-      const estado = elemento('span', 'bloque__estado');
-      estado.append(elemento('span', '', icono));
-      estado.setAttribute('aria-label', b.motivo ? motivos[b.motivo] : texto);
-      estado.append(` ${b.motivo ? motivos[b.motivo] : texto}${enlace ? ' · Reservar' : ''}`);
-      detalle.append(estado);
+      detalle.append(elemento('span', 'bloque__estado', b.motivo ? motivos[b.motivo] : texto));
+      if (enlace) detalle.append(elemento('span', 'bloque__accion', 'Reservar'));
       caja.append(detalle);
       item.append(caja);
       return item;

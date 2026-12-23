@@ -40,7 +40,7 @@ describe('páginas básicas', () => {
   });
 
   it('sirve las fuentes desde el propio servidor', async () => {
-    const respuesta = await fetch(`${base}/fuentes/barlow-condensed/barlow-condensed-latin-700-normal.woff2`);
+    const respuesta = await fetch(`${base}/fuentes/archivo-latin-wdth-normal.woff2`);
     expect(respuesta.status).toBe(200);
   });
 });

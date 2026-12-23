@@ -341,31 +341,11 @@ Datos iniciales (`002_datos_iniciales.sql`): la fila de `configuracion` con valo
 
 ---
 
-## 5. Identidad visual: "Cancha de noche"
+## 5. Identidad visual
 
-La idea: un complejo de grass sintético bajo los reflectores. Fondo verde oscuro, líneas blancas de cancha como decoración y un acento lima de chaleco de entrenamiento para lo que se puede tocar.
+Fondo blanco, texto casi negro, líneas finas y el verde del grass (`#14532d`) como único color de marca. Los colores de estado (libre, en proceso, ocupado) solo informan. Una sola familia tipográfica, **Archivo**, servida desde el propio servidor. La portada muestra datos reales (precios, horario, condiciones), sin frases de publicidad.
 
-| Uso | Color | Hex |
-|---|---|---|
-| Fondo principal | Verde noche | `#0D2A20` |
-| Superficies (tarjetas) | Verde césped oscuro | `#14392B` |
-| Marca / encabezados | Verde cancha | `#1E7A46` |
-| Acento, botones principales | Lima chaleco | `#C8F03C` (texto encima: `#0D2A20`) |
-| Texto y líneas | Blanco cal | `#F3F5EF` |
-| Texto secundario | Gris tribuna | `#A7B3AC` |
-| Grilla: Libre | Verde | `#2BB673` + ícono ✓ |
-| Grilla: En proceso | Ámbar | `#F2B705` + ícono reloj |
-| Grilla: Ocupado | Rojo tarjeta | `#E5484D` + ícono ✕ |
-| Grilla: No disponible | Gris | `#56625C` con rayado diagonal |
-
-Cada estado de la grilla lleva color, ícono y texto: se entiende aunque alguien no distinga colores o esté al sol mirando el celular.
-
-Tipografía (instalada con `@fontsource`, servida desde nuestro propio servidor: no rompe la CSP y no depende de Google):
-- **Barlow Condensed** (600/700) para títulos, horas de la grilla y montos: recuerda a un marcador de estadio.
-- **Barlow** (400/500) para el texto normal.
-- Números con `font-variant-numeric: tabular-nums` para que las horas y montos queden alineados.
-
-Mobile-first: diseño pensado para 360 px de ancho, la grilla en una columna con botones grandes (mínimo 44 px de alto), barra inferior fija con "Reservar" cuando hay horas seleccionadas.
+Imágenes opcionales en `public/img/`: `logo`, `portada`, `futbol5`, `futbol7`, `voley` y `yape-qr` (formatos svg, webp, jpg o png). Si no existen, la página se muestra sin ellas.
 
 ---
 

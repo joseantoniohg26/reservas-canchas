@@ -21,9 +21,9 @@
     </table>
   </div>
   <nav class="navegar-dias" aria-label="Páginas">
-    <% if (pagina > 1) { %><a class="boton boton--secundario" href="/admin/bitacora?pagina=<%= pagina - 1 %>">← Más recientes</a><% } else { %><span></span><% } %>
+    <% if (pagina > 1) { %><a class="boton boton--secundario" href="/admin/bitacora?pagina=<%= pagina - 1 %>">Más recientes</a><% } else { %><span></span><% } %>
     <span>Página <%= pagina %></span>
-    <% if (haySiguiente) { %><a class="boton boton--secundario" href="/admin/bitacora?pagina=<%= pagina + 1 %>">Anteriores →</a><% } else { %><span></span><% } %>
+    <% if (haySiguiente) { %><a class="boton boton--secundario" href="/admin/bitacora?pagina=<%= pagina + 1 %>">Anteriores</a><% } else { %><span></span><% } %>
   </nav>
 </section>
 

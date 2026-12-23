@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0D2A20">
+  <meta name="theme-color" content="#ffffff">
   <title><%= titulo %> · <%= locals.negocio ? negocio.nombre_complejo : 'Reservas de canchas' %></title>
   <link rel="icon" href="/img/icono.svg" type="image/svg+xml">
-  <link rel="preload" href="/fuentes/barlow-condensed/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fuentes/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/estilos.css">
   <script src="/js/un-envio.js" defer></script>
 </head>
@@ -14,8 +14,12 @@
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   <header class="cabecera">
     <a class="marca" href="/">
-      <img src="/img/icono.svg" alt="" width="32" height="32">
-      <span><%= locals.negocio ? negocio.nombre_complejo : 'Reservas de canchas' %></span>
+      <% const nombreSitio = locals.negocio ? negocio.nombre_complejo : 'Reservas de canchas'; %>
+      <% if (locals.imagen && imagen('logo')) { %>
+        <img class="marca__logo" src="<%= imagen('logo') %>" alt="<%= nombreSitio %>">
+      <% } else { %>
+        <span class="marca__nombre"><%= nombreSitio %></span>
+      <% } %>
     </a>
     <nav class="menu" aria-label="Principal">
       <a class="menu__enlace" href="/canchas">Canchas</a>
