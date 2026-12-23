@@ -9,6 +9,7 @@ import { iniciarServidor, crearNavegador } from './ayudantes/navegador.js';
 import { crearAdmin, crearCanchaDirecta, crearReservaDirecta } from './ayudantes/datos.js';
 import { ahora } from '../src/config/tiempo.js';
 import { crearLimitador } from '../src/middlewares/limites.js';
+import { imagen, recurso } from '../src/config/imagenes.js';
 import { manejadorErrores } from '../src/middlewares/errores.js';
 
 const ejecutar = promisify(execFile);
@@ -129,6 +130,8 @@ describe('límite de peticiones por IP', () => {
     const app = express();
     app.set('views', path.resolve('src/views'));
     app.set('view engine', 'ejs');
+    app.locals.imagen = imagen;
+    app.locals.recurso = recurso;
     app.post('/login', crearLimitador(3), (req, res) => res.send('ok'));
     const prueba = app.listen(0);
     const url = `http://127.0.0.1:${prueba.address().port}/login`;

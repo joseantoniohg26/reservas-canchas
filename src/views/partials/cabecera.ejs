@@ -5,17 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <title><%= titulo %> · <%= locals.negocio ? negocio.nombre_complejo : 'Reservas de canchas' %></title>
-  <link rel="icon" href="/img/icono.svg" type="image/svg+xml">
+  <link rel="icon" href="<%= recurso('/img/icono.png') %>" type="image/png">
+  <link rel="apple-touch-icon" href="<%= recurso('/img/icono.png') %>">
   <link rel="preload" href="/fuentes/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/estilos.css">
-  <script src="/js/un-envio.js" defer></script>
+  <link rel="stylesheet" href="<%= recurso('/css/estilos.css') %>">
+  <script src="<%= recurso('/js/un-envio.js') %>" defer></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   <header class="cabecera">
     <a class="marca" href="/">
       <% const nombreSitio = locals.negocio ? negocio.nombre_complejo : 'Reservas de canchas'; %>
-      <% if (locals.imagen && imagen('logo')) { %>
+      <% if (imagen('logo')) { %>
         <img class="marca__logo" src="<%= imagen('logo') %>" alt="<%= nombreSitio %>">
       <% } else { %>
         <span class="marca__nombre"><%= nombreSitio %></span>

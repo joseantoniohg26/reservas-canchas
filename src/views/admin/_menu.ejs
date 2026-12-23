@@ -19,5 +19,5 @@
   <% } %>
 </nav>
 <script src="/socket.io/socket.io.js" defer></script>
-<script src="/js/tiempo-real.js" defer></script>
+<script src="<%= recurso('/js/tiempo-real.js') %>" defer></script>
 <p class="aviso" id="reserva-nueva" hidden>Llegó una reserva nueva. <a href="/admin/hoy">Ver reservas</a></p>

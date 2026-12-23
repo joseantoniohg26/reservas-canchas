@@ -31,7 +31,7 @@
       </form>
       <p class="pago__nota">Si no registras el pago a tiempo, la reserva se libera para otros.</p>
     </div>
-    <script src="/js/cuenta-regresiva.js" defer></script>
+    <script src="<%= recurso('/js/cuenta-regresiva.js') %>" defer></script>
   <% } else if (vencida) { %>
     <p class="alerta">Se acabó el tiempo para pagar: la reserva se está liberando. Puedes hacer una nueva.</p>
   <% } else if (reserva.estado === 'EN_VERIFICACION') { %>
@@ -58,5 +58,5 @@
 </section>
 
 <script src="/socket.io/socket.io.js" defer></script>
-<script src="/js/tiempo-real.js" defer></script>
+<script src="<%= recurso('/js/tiempo-real.js') %>" defer></script>
 <%- include('../partials/pie') %>

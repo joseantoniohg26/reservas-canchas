@@ -51,7 +51,7 @@ img { max-width: 100%; }
 /* Cabecera y pie */
 .cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--linea); }
 .marca { display: flex; align-items: center; min-height: 44px; color: var(--tinta); text-decoration: none; }
-.marca__logo { height: 40px; width: auto; }
+.marca__logo { display: block; height: 38px; width: auto; }
 .marca__nombre { font-weight: 850; font-stretch: 125%; font-size: 1.1rem; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .menu { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.1rem; }
 .menu__salir { margin: 0; }
@@ -79,7 +79,10 @@ img { max-width: 100%; }
 .boton--ancho { width: 100%; margin-top: 0.5rem; }
 button:disabled { opacity: 0.55; cursor: wait; }
 
-/* Portada */
+/* Portada: la foto ocupa todo el ancho de la ventana */
+.contenido:has(.portada--foto) { max-width: none; padding: 0 0 3rem; }
+.contenido:has(.portada--foto) > :not(.portada), .portada--foto .portada__texto { width: 100%; max-width: 60rem; margin-inline: auto; padding-inline: 1rem; }
+.portada.portada--foto { margin-top: 0; }
 .portada { margin-top: 1.5rem; }
 .portada__imagen { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 1rem; }
 .portada__texto p { color: var(--gris); }
@@ -136,6 +139,8 @@ button:disabled { opacity: 0.55; cursor: wait; }
 .cancha { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--linea); color: var(--tinta); text-decoration: none; }
 .cancha--con-foto { grid-template-columns: 6rem 1fr; }
 .cancha__foto { grid-row: span 3; width: 6rem; height: 6rem; object-fit: cover; }
+.cancha__foto--vacia { display: grid; place-items: center; background: var(--suave); }
+.cancha__foto--vacia img { width: 2.5rem; opacity: 0.45; }
 .cancha__datos { display: grid; }
 .cancha__nombre { font-size: 1.2rem; font-stretch: 112%; }
 .cancha__tipo { margin: 0; color: var(--gris); font-size: 0.9rem; }
@@ -253,7 +258,8 @@ a.bloque--libre:hover { background: #edf6ef; }
 .barra { width: 5rem; height: 0.55rem; vertical-align: middle; accent-color: var(--verde); }
 
 @media (min-width: 720px) {
-  .portada--foto .portada__imagen { aspect-ratio: 21 / 9; }
+  .portada--foto .portada__imagen { aspect-ratio: auto; height: min(28rem, 55vh); object-position: 50% 60%; margin-bottom: 1.75rem; }
+  .cabecera { padding-inline: max(1rem, calc((100% - 60rem) / 2 + 1rem)); }
   .dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
   .formulario--dos { grid-template-columns: 1fr 1fr; }
   .formulario--dos .boton--ancho { grid-column: 1 / -1; }

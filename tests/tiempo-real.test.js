@@ -199,7 +199,7 @@ describe('páginas', () => {
     const nav = crearNavegador(servidor.base);
     const { html } = await nav.get(`/canchas/${cancha.id}?fecha=${fecha(3)}`);
     expect(html).toContain('/socket.io/socket.io.js');
-    expect(html).toContain('/js/tiempo-real.js');
+    expect(html).toMatch(/\/js\/tiempo-real\.js\?v=[0-9a-f]{8}/);
     expect(html).toContain('data-reservable="si"');
   });
 
