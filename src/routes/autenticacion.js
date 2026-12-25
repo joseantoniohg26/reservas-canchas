@@ -26,27 +26,31 @@ function destinoTrasLogin(usuario, siguiente) {
 
 // ---------- Registro (siempre crea un CLIENTE) ----------
 rutasAutenticacion.get('/registro', (req, res) => {
-  if (req.usuario) return res.redirect('/');
-  res.render('registro', { titulo: 'Crear cuenta', valores: {}, errores: {} });
+  const siguiente = rutaSegura(req.query.siguiente);
+  if (req.usuario) return res.redirect(siguiente ?? '/');
+  res.render('registro', { titulo: 'Crear cuenta', valores: {}, errores: {}, siguiente });
 });
 
 rutasAutenticacion.post('/registro', limiteRegistro, async (req, res) => {
-  if (req.usuario) return res.redirect('/');
+  // Adónde volver al terminar (por ejemplo, la hora que estaba reservando).
+  const siguiente = rutaSegura(req.body.siguiente);
+  if (req.usuario) return res.redirect(siguiente ?? '/');
   const { datos, errores } = validar(registroEsquema, req.body);
   if (errores) {
-    return res.status(422).render('registro', { titulo: 'Crear cuenta', valores: sinPasswords(req.body), errores });
+    return res.status(422).render('registro', { titulo: 'Crear cuenta', valores: sinPasswords(req.body), errores, siguiente });
   }
   try {
     const usuario = await registrarCliente(datos);
     await iniciarSesion(req, usuario);
     req.avisar(`¡Bienvenido, ${usuario.nombres}! Tu cuenta está lista.`);
-    res.redirect(rutaSegura(req.query.siguiente) ?? '/');
+    res.redirect(siguiente ?? '/');
   } catch (error) {
     if (error instanceof ErrorDuplicado) {
       return res.status(422).render('registro', {
         titulo: 'Crear cuenta',
         valores: sinPasswords(req.body),
         errores: { [error.campo]: error.message },
+        siguiente,
       });
     }
     throw error;

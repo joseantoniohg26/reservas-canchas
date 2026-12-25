@@ -17,7 +17,7 @@
 
   <p class="tarjeta__nota">Por seguridad, tras 5 intentos fallidos el acceso a esa cuenta se bloquea 15 minutos.
     ¿Olvidaste tu contraseña? Pide una temporal en el complejo<% if (locals.negocio) { %> (<a href="tel:+51<%= negocio.telefono %>"><%= negocio.telefono %></a>)<% } %>.</p>
-  <p class="tarjeta__pie">¿No tienes cuenta? <a href="/registro">Crea una aquí</a></p>
+  <p class="tarjeta__pie">¿No tienes cuenta? <a href="/registro<%= siguiente ? `?siguiente=${encodeURIComponent(siguiente)}` : '' %>">Crea una aquí</a></p>
 </section>
 
 <%- include('partials/pie') %>

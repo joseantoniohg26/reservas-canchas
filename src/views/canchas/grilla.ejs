@@ -29,6 +29,7 @@
   <% if (!abierto) { %>
     <p class="alerta alerta--info">El complejo no atiende este día. Elige otra fecha.</p>
   <% } else { %>
+    <p class="alerta alerta--info" id="sin-conexion" role="status" hidden>Se cortó tu internet. Estas horas pueden haber cambiado; se actualizarán solas cuando vuelva.</p>
     <ul class="grilla" id="grilla" data-cancha="<%= cancha.id %>" data-fecha="<%= fecha %>" data-reservable="<%= locals.esAdmin ? 'no' : 'si' %>" aria-label="Horarios del día">
       <% bloques.forEach((b) => {
            const t = textos[b.estado];
