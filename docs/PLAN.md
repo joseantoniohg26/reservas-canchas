@@ -347,7 +347,7 @@ La página gira alrededor de una idea: **la cancha vista desde arriba es el hora
 
 - **Colores:** los verdes del grass, tinta oscura (`#10241A`), blanco de las líneas, amarillo de los reflectores (`#FFD34A`) para lo elegido y lo que hay que mirar, y naranja de los petos (`#C93A0C`), que se usa solo para reservar y para avisos de error.
 - **Ambiente:** la foto de la cancha de noche abre las páginas de horas y su grass sigue en el horario. Ingresar, crear cuenta, cada reserva y los errores van sobre el grass. El inicio del panel muestra lo que hay hoy.
-- **Movimiento:** los jugadores de las horas ocupadas se mueven y se pasan la pelota (SVG animado, sin JavaScript). Si la persona pidió menos movimiento en su equipo, se quedan quietos.
+- **Movimiento:** al entrar se prenden los reflectores de la foto y luego la foto se acerca despacio. Una pelota cruza la cancha de arco a arco, haya o no reservas, y cae en la hora elegida. Los jugadores de las horas ocupadas se mueven. Todo es CSS y SVG, sin JavaScript. Si la persona pidió menos movimiento en su equipo, se queda quieto.
 - **Letra:** Sofia Sans Extra Condensed para horas y títulos, y Sofia Sans para el resto. Las dos se sirven desde el propio servidor.
 - **Formas:** esquinas rectas, sin sombras. Botones de 44 px o más y letra de 16 px o más.
 - **Textos:** como hablaría el dueño, con horas de 12 ("8:00 p. m."). El panel de administración conserva las horas de 24.

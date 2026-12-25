@@ -61,6 +61,7 @@
     <div class="grilla" id="grilla" data-cancha="<%= cancha.id %>" data-fecha="<%= fecha %>" data-dia="<%= dia %>" data-reservable="<%= locals.esAdmin ? 'no' : 'si' %>">
       <% mitad('dia', 'De día', bloques.filter((b) => !b.nocturna)) %>
       <% mitad('noche', 'De noche', bloques.filter((b) => b.nocturna)) %>
+      <span class="balon" aria-hidden="true"></span>
     </div>
   </section>
 <% } %>

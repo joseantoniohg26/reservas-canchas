@@ -136,8 +136,16 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .pasto { position: relative; background: var(--dia-3); color: #fff; scroll-margin-top: 0; }
 .pasto:focus { outline: none; }
 .pasto__paso { margin: 0; padding: 0.6rem 1.75rem 0; }
-.grilla { position: relative; padding: 34px 0; background: url('/img/arco.svg') center 12px no-repeat; }
-.grilla::after { content: ''; position: absolute; left: calc(50% - 70px); bottom: 12px; width: 140px; height: 22px; background: url('/img/arco.svg'); transform: scaleY(-1); }
+.grilla { position: relative; padding: 34px 0; overflow: hidden; overflow: clip; }
+.grilla::before, .grilla::after { content: ''; position: absolute; left: calc(50% - 70px); width: 140px; height: 22px; background: url('/img/arco.svg'); transform: rotate(var(--giro)); }
+.grilla::before { --giro: 0deg; top: 12px; }
+.grilla::after { --giro: 180deg; bottom: 12px; }
+/* La pelota: .balon mide lo que hay de arco a arco, así moverlo un 100 % la lleva de un arco al otro */
+.balon { position: absolute; z-index: 1; left: calc(50% - 13px); top: 12px; width: 26px; height: calc(100% - 50px); translate: 0 50%; pointer-events: none; transition: opacity 0.2s; }
+.balon::before, .balon::after, .bloque--elegida::after { content: ''; width: 26px; height: 26px; background: url('/img/pelota.svg') center/contain no-repeat; }
+.balon::before, .balon::after { position: absolute; left: 0; top: 0; }
+.balon::after { z-index: -1; left: 5px; top: 7px; border-radius: 50%; background: rgba(0, 0, 0, 0.3); }
+.grilla:has(.bloque--elegida) .balon { opacity: 0; }
 .grilla > .alerta { margin: 0 1.75rem; color: var(--tinta); }
 .tiempo { position: relative; list-style: none; margin: 0; padding: 0; overflow: hidden; }
 .tiempo:not(:has(.grilla__item:not(.grilla__item--paso))) { display: none; }
@@ -150,7 +158,7 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .tiempo--noche::after { top: -60px; }
 .grilla:not(:has(.tiempo--noche .grilla__item)) .tiempo--dia::before { border-bottom: 3px solid #fff; }
 .grilla:not(:has(.tiempo--noche .grilla__item)) .tiempo::after, .tiempo--dia:not(:has(.grilla__item:not(.grilla__item--paso))) + .tiempo::after { display: none; }
-.pasto--voley .grilla, .pasto--voley .grilla::after { background-image: none; }
+.pasto--voley .grilla::before, .pasto--voley .grilla::after, .pasto--voley .balon { display: none; }
 .pasto--voley .tiempo::after { display: none; }
 .pasto--voley .tiempo--noche::before { border-top: 8px dotted #fff; }
 .grilla__item--paso { display: none; }
@@ -171,6 +179,7 @@ a.bloque--libre:hover { color: #fff; box-shadow: inset 0 0 0 3px #fff; }
 .bloque--ocupado::before { content: ''; order: 1; flex: 0 1 162px; height: 48px; background: url('/img/jugadores-fila.svg') center/contain no-repeat; }
 .grilla__item:nth-child(odd) .bloque--ocupado::before { transform: scaleX(-1); }
 .grilla .tiempo .grilla__item .bloque.bloque--elegida { z-index: 2; background: var(--foco); color: var(--tinta); }
+.bloque--elegida::after { flex: none; }
 .bloque--elegida::before { content: 'Elegida'; order: 1; margin-left: auto; font-weight: 800; }
 .bloque--elegida:focus-visible { outline-color: var(--peto); }
 .bloque--cambio { animation: cambio 1.6s ease-out; }
@@ -196,7 +205,8 @@ a.bloque--libre:hover { color: #fff; box-shadow: inset 0 0 0 3px #fff; }
 .detalles__pago { background: var(--foco); }
 .detalles__pago .mitades { background: #fff; border-color: var(--tinta); }
 .detalles__pago .mitades div + div { border-color: var(--tinta); }
-.detalles__atencion { background: var(--rayas); color: #fff; }
+.detalles__atencion { background: url('/img/jugadores-fila.svg') 50% calc(100% - 1.5rem) / auto 84px no-repeat, var(--rayas); color: #fff; }
+.detalles > .detalles__atencion { padding-bottom: 8.5rem; }
 .detalles__horario { margin: 0 0 0.75rem; font-size: 1.35rem; font-weight: 800; }
 
 /* Varias canchas: cada una es su campo, una mitad de día y la otra de noche */
@@ -323,6 +333,7 @@ a.turno:hover::before { opacity: 1; border-width: 5px; }
 .turnos--panel { margin-top: 0; }
 .accesos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 .acceso { display: grid; align-content: start; gap: 0.15rem; padding: 0.9rem 1rem; background: #E0EEDD; color: var(--tinta); text-decoration: none; line-height: 1.3; }
+.acceso:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .acceso:hover { background: var(--foco); color: var(--tinta); }
 .acceso strong { font: 800 1.6rem/1 var(--letra-hora); }
 .acceso span { font-size: 1rem; }
@@ -379,7 +390,7 @@ a.turno:hover::before { opacity: 1; border-width: 5px; }
   .detalles { grid-template-columns: 1.15fr 1fr; }
   .detalles > section { padding-block: 3rem; }
   .detalles__pago { padding-right: clamp(1.75rem, 4vw, 4rem); }
-  .detalles__atencion { padding-left: clamp(1.75rem, 4vw, 4rem); background: repeating-linear-gradient(90deg, var(--dia) 0 6rem, var(--dia-2) 6rem 12rem); }
+  .detalles > .detalles__atencion { padding: 3rem calc(var(--lado) + 11rem) 3rem clamp(1.75rem, 4vw, 4rem); background: url('/img/jugadores-columna.svg') right calc(var(--lado) + 1rem) center / auto min(78%, 17rem) no-repeat, repeating-linear-gradient(90deg, var(--dia) 0 6rem, var(--dia-2) 6rem 12rem); }
   .canchas { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
   .elegir .cancha { max-width: 40rem; }
   .contenido--cancha { --rayas: repeating-linear-gradient(90deg, var(--dia) 0 7rem, var(--dia-2) 7rem 14rem); padding-block: 3.75rem 4.5rem; }
@@ -392,6 +403,7 @@ a.turno:hover::before { opacity: 1; border-width: 5px; }
   .fila { grid-template-columns: 1fr auto; align-items: center; }
   .fila--pago, .fila--dia { grid-template-columns: 1fr 16rem; align-items: start; }
   .accesos { grid-template-columns: repeat(4, 1fr); }
+  .acceso:last-child:nth-child(4n + 3) { grid-column: span 2; }
   .cifras { grid-template-columns: repeat(4, 1fr); }
   .cifra--principal { grid-column: auto; }
 }
@@ -409,9 +421,10 @@ a.turno:hover::before { opacity: 1; border-width: 5px; }
   .opciones--canchas .opcion--activa { background: var(--foco); }
   .opciones { gap: 0.3rem; }
   .opcion--dia { flex-basis: 4.55rem; min-width: 4.55rem; padding: 0; font-size: 1rem; }
-  .grilla { display: flex; height: clamp(19rem, 64vh - 12rem, 27rem); padding: 0 40px; background: none; }
-  .grilla::before { content: ''; position: absolute; left: -41px; top: calc(50% - 11px); width: 140px; height: 22px; background: url('/img/arco.svg'); transform: rotate(-90deg); }
-  .grilla::after { left: auto; right: -41px; bottom: auto; top: calc(50% - 11px); transform: rotate(90deg); }
+  .grilla { display: flex; height: clamp(19rem, 64vh - 12rem, 27rem); padding: 0 40px; }
+  .grilla::before { --giro: -90deg; left: -41px; top: calc(50% - 11px); }
+  .grilla::after { --giro: 90deg; left: auto; right: -41px; bottom: auto; top: calc(50% - 11px); }
+  .balon { left: 14px; top: calc(50% - 13px); width: calc(100% - 54px); height: 26px; translate: 50% 0; }
   .grilla > .alerta { align-self: center; margin: auto; }
   .tiempo { flex: 1 1 0; display: flex; }
   .grilla__item { flex: 1 1 0; min-width: 0; display: flex; }
@@ -425,7 +438,6 @@ a.turno:hover::before { opacity: 1; border-width: 5px; }
   .tiempo--noche::after { left: -87px; top: calc(50% - 85px); }
   .tiempo--noche { border-left: 3px solid #fff; }
   .pasto--voley .tiempo--noche::before { border-top: 3px solid #fff; }
-  .pasto--voley .grilla::before { display: none; }
   .pasto--voley .tiempo--noche { border-left: 8px dotted #fff; }
   .bloque { flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0.6rem; padding: 2rem 0 2rem clamp(0.4rem, 12%, 1.3rem); }
   .bloque__hora { font-size: clamp(1.6rem, 2.15vw, 1.95rem); }
@@ -435,7 +447,7 @@ a.turno:hover::before { opacity: 1; border-width: 5px; }
   .bloque__estado { font: 700 1.2rem/1 var(--letra-hora); }
   .tiempo--noche .bloque__estado { font-size: 1.6rem; }
   .bloque--ocupado::before { position: absolute; left: 5px; right: 5px; top: 6.6rem; bottom: 4.6rem; flex: none; height: auto; background: url('/img/jugadores-columna.svg') center/contain no-repeat; }
-  .bloque--elegida::before { margin: auto 0 -0.4rem; }
+  .bloque--elegida::before { margin: auto 0 -0.4rem; font: 700 1.25rem/1 var(--letra-hora); }
   .bloque--elegida .bloque__precio { margin-top: 0; }
 }
 
@@ -445,15 +457,43 @@ a.turno:hover::before { opacity: 1; border-width: 5px; }
   .contenido--cancha:has(> .fuera) { background: var(--rayas); }
 }
 
-/* Los jugadores se mueven y se pasan la pelota, salvo que la persona haya pedido menos movimiento */
+/* Movimiento, salvo que la persona haya pedido menos en su equipo */
 @media (prefers-reduced-motion: no-preference) {
+  /* Al entrar a la portada se prenden los reflectores; después la foto se acerca despacio */
+  .portada__foto { animation: acercar 18s ease-in-out infinite alternate; }
+  .portada:has(~ .detalles) .portada__foto { animation: luces 1.5s linear, acercar 18s ease-in-out infinite alternate; }
+  /* La pelota va de arco a arco con pases, y cada red se infla cuando llega */
+  .balon { animation: pases-abajo 17s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
+  .balon::before { animation: desvio-lado 17s cubic-bezier(0.2, 0.6, 0.35, 1) infinite, girar 17s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
+  .balon::after { animation: desvio-lado 17s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
+  .grilla::before { animation: gol 17s -8.5s infinite; }
+  .grilla::after { animation: gol 17s infinite; }
+  .bloque--elegida::after { animation: bote 0.75s linear; }
+  .boton:active { translate: 0 2px; }
   .bloque--ocupado::before { background-image: url('/img/jugadores-fila-en-juego.svg'); }
+  .detalles__atencion { background-image: url('/img/jugadores-fila-en-juego.svg'), var(--rayas); }
   .tablero--hoy { background-image: url('/img/jugadores-columna-en-juego.svg'), linear-gradient(90deg, var(--dia) 50%, var(--dia-2) 50%); }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 720px) {
+  .detalles > .detalles__atencion { background-image: url('/img/jugadores-columna-en-juego.svg'), repeating-linear-gradient(90deg, var(--dia) 0 6rem, var(--dia-2) 6rem 12rem); }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 1000px) {
   .contenido--cancha:not(:has(> .fuera)) { background-image: url('/img/jugadores-columna-en-juego.svg'), url('/img/jugadores-columna-en-juego.svg'), var(--rayas); }
 }
+@keyframes luces { 0%, 16% { filter: brightness(0.25); } 19% { filter: brightness(0.8); } 25%, 36% { filter: brightness(0.35); } 40% { filter: brightness(1.25); } 100% { filter: brightness(1); } }
+@keyframes acercar { to { scale: 1.12; translate: -1.5% 1%; } }
+/* En celular la cancha es más larga que la pantalla: la pelota juega más rato en la parte de arriba */
+@keyframes pases-abajo { 0%, 3% { translate: 0 0; } 13%, 17% { translate: 0 25%; } 26%, 30% { translate: 0 11%; } 41%, 47% { translate: 0 100%; } 57%, 60% { translate: 0 28%; } 72%, 78% { translate: 0 14%; } 91%, 100% { translate: 0 0; } }
+@keyframes pases-derecha { 0%, 3% { translate: 0 0; } 13%, 17% { translate: 34% 0; } 26%, 30% { translate: 61% 0; } 41%, 53% { translate: 100% 0; } 63%, 67% { translate: 58% 0; } 76%, 80% { translate: 27% 0; } 91%, 100% { translate: 0 0; } }
+@keyframes desvio-lado { 0%, 3%, 41%, 53%, 91%, 100% { translate: 0 0; } 13%, 17%, 76%, 80% { translate: 30px 0; } 26%, 30%, 63%, 67% { translate: -26px 0; } }
+@keyframes desvio-alto { 0%, 3%, 41%, 53%, 91%, 100% { translate: 0 0; } 13%, 17%, 76%, 80% { translate: 0 22px; } 26%, 30%, 63%, 67% { translate: 0 -5px; } }
+@keyframes girar { 0%, 3% { rotate: 0deg; } 13%, 17% { rotate: 400deg; } 26%, 30% { rotate: 730deg; } 41%, 53% { rotate: 1200deg; } 63%, 67% { rotate: 700deg; } 76%, 80% { rotate: 330deg; } 91%, 100% { rotate: 0deg; } }
+@keyframes gol { 0%, 34%, 45%, 100% { transform: rotate(var(--giro)); } 36.5% { transform: rotate(var(--giro)) translateY(-5px) scaleY(1.4); } 39% { transform: rotate(var(--giro)) translateY(1px) scaleY(0.92); } 41.5% { transform: rotate(var(--giro)) translateY(-1px) scaleY(1.1); } }
+@keyframes bote { 0% { translate: 0 -5rem; rotate: -300deg; } 45% { translate: 0 0; } 64% { translate: 0 -0.9rem; } 80% { translate: 0 0; } 90% { translate: 0 -0.25rem; } }
 @media (prefers-reduced-motion: no-preference) and (min-width: 1200px) {
+  .balon { animation-name: pases-derecha; }
+  .balon::before { animation-name: desvio-alto, girar; }
+  .balon::after { animation-name: desvio-alto; }
   .bloque--ocupado::before { background-image: url('/img/jugadores-columna-en-juego.svg'); }
 }
 /* Laptop de pantalla baja: menos jugadores, para que se vean */
