@@ -74,6 +74,7 @@ Requisitos: Node.js 22 y PostgreSQL 16 (incluye `btree_gist`).
 | `npm start` | Aplica las migraciones pendientes y arranca el servidor |
 | `npm run dev` | Arranca y se reinicia solo al guardar cambios |
 | `npm run migrate` | Solo aplica migraciones |
+| `npm run cancha-3d` | Vuelve a empaquetar la cancha en 3D (solo si cambias `src/navegador/cancha-3d/`) |
 | `npm test` | Todas las pruebas automáticas (usan `DATABASE_URL_TEST`, una base aparte) |
 | `npm run seed:admin` | Crea el primer Dueño (no hace nada si ya existe) |
 | `npm run admin:recuperar -- --email=…` | Emergencia: contraseña temporal para un Dueño que la olvidó (solo desde el servidor) |
@@ -94,6 +95,7 @@ src/
 ├── routes/             rutas públicas, de autenticación, del cliente y del panel
 ├── sockets/            tiempo real con Socket.IO
 ├── jobs/               expiración automática cada 60 s
+├── navegador/          la cancha en 3D (three.js), que se empaqueta en public/js/cancha-3d.js
 └── views/              plantillas EJS
 public/                 CSS, JavaScript del navegador e imágenes
 scripts/                seed:admin, admin:recuperar y scripts del servidor (scripts/aws)
