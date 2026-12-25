@@ -144,11 +144,31 @@
   // ---------- Detalle de una reserva del cliente ----------
   const detalle = document.querySelector('[data-reserva-id]');
   if (detalle) {
-    socket.on('reserva:actualizada', ({ reservaId }) => {
-      if (String(reservaId) !== detalle.dataset.reservaId) return;
+    const url = `/mis-reservas/${detalle.dataset.reservaId}`;
+    const mostrarCambio = () => {
       anunciar('Tu reserva cambió de estado.');
-      setTimeout(() => window.location.reload(), 800);
+      setTimeout(() => window.location.assign(url), 800);
+    };
+    socket.on('reserva:actualizada', ({ reservaId }) => {
+      if (String(reservaId) === detalle.dataset.reservaId) mostrarCambio();
     });
+
+    // Los avisos que salieron sin conexión se pierden: se compara con el estado que tiene el servidor.
+    // Si no cambió, no se toca la página (el cliente puede estar escribiendo su número de operación).
+    const ponerAlDia = async () => {
+      try {
+        const respuesta = await fetch(url, { cache: 'no-store' });
+        if (!respuesta.ok) return;
+        const pagina = new DOMParser().parseFromString(await respuesta.text(), 'text/html');
+        const estado = pagina.querySelector('[data-reserva-id]')?.dataset.reservaEstado;
+        if (estado && estado !== detalle.dataset.reservaEstado) mostrarCambio();
+      } catch {
+        // Sin internet: se reintenta solo al reconectar.
+      }
+    };
+    socket.on('connect', ponerAlDia);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) ponerAlDia(); });
+    setInterval(() => { if (!document.hidden) ponerAlDia(); }, 60_000);
   }
 
   // ---------- Panel: contador de pagos por verificar ----------

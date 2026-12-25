@@ -189,6 +189,8 @@ describe('panel en vivo', () => {
     const aviso = esperar(socketCliente, 'reserva:actualizada');
     await confirmarPago(id, duenoId);
     expect(await aviso).toEqual({ reservaId: id, estado: 'CONFIRMADA' });
+    // Con este dato la página se pone al día si el aviso salió mientras no tenía internet.
+    expect((await cliente.nav.get(`/mis-reservas/${id}`)).html).toContain(`data-reserva-id="${id}" data-reserva-estado="CONFIRMADA"`);
   });
 });
 

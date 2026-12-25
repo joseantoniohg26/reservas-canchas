@@ -14,7 +14,7 @@
   const adelanto = Number(reserva.monto_adelanto);
 %>
 
-<section class="tarjeta tarjeta--ancha" data-reserva-id="<%= reserva.id %>">
+<section class="tarjeta tarjeta--ancha" data-reserva-id="<%= reserva.id %>" data-reserva-estado="<%= vencida ? 'VENCIDA' : reserva.estado %>">
   <h1 class="titulo"><%= TITULOS[reserva.estado] %></h1>
   <%- include('../partials/_turno', { desde: formato.horaNumero(reserva.inicio), hasta: formato.horaNumero(reserva.fin), fecha: reserva.inicio, estado: reserva.cancha }) %>
 
@@ -37,7 +37,7 @@
     <p class="alerta">La hora vuelve a quedar libre. Si todavía la quieres, resérvala de nuevo.</p>
     <a class="boton boton--reservar" href="/">Ver horas libres</a>
   <% } else if (reserva.estado === 'EN_VERIFICACION') { %>
-    <p>Recibimos tu número de operación <strong><%= reserva.numero_operacion %></strong>. La hora sigue siendo tuya mientras lo revisamos. Esta página cambia sola cuando terminemos; si no cambia, vuelve a cargarla.</p>
+    <p>Recibimos tu número de operación <strong><%= reserva.numero_operacion %></strong>. La hora sigue siendo tuya mientras lo revisamos. Esta página cambia sola cuando terminemos.</p>
     <p>¿Está demorando? Llámanos al <a href="tel:+51<%= config.telefono %>"><%= config.telefono %></a>.</p>
   <% } else if (reserva.estado === 'CONFIRMADA') { %>
     <p>Te esperamos en <strong><%= config.direccion %></strong>.</p>
