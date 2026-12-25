@@ -60,6 +60,10 @@ describe('reservas del día', () => {
     const { html } = await encargado.get(`/admin/hoy?fecha=${ahora().minus({ minutes: 30 }).toISODate()}`);
     expect(html).toContain('Cliente Hoy');
     expect(html).toContain(`#${id}`);
+    // El inicio del panel la cuenta y la muestra entre las que siguen.
+    const inicio = (await encargado.get('/admin')).html;
+    expect(inicio).toMatch(/tablero__numero">1<\/b>\s*<strong>reserva para hoy/);
+    expect(inicio).toContain('Cliente Hoy, Cancha Prueba');
     const cliente = crearNavegador(servidor.base);
     await cliente.post('/registro', { nombres: 'Ana', apellidos: 'Cliente', celular: '981234567', correo: 'ana@ejemplo.com', password: 'Cancha2026', confirmacion: 'Cancha2026' });
     expect((await cliente.get('/admin/hoy')).estado).toBe(403);

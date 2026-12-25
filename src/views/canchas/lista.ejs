@@ -1,7 +1,7 @@
-<%- include('../partials/cabecera') %>
+<%- include('../partials/cabecera', { completo: true }) %>
+<%- include('../partials/_portada', { encabezado: 'Elige tu cancha' }) %>
 
-<section class="seccion">
-  <h1 class="titulo">Elige tu cancha</h1>
+<section class="elegir">
   <% if (canchas.length === 0) { %>
     <p>Todavía no hay canchas para reservar por aquí. Llámanos al <a href="tel:+51<%= negocio.telefono %>"><%= negocio.telefono %></a>.</p>
   <% } %>
@@ -9,9 +9,11 @@
     <% canchas.forEach((c) => { %>
       <li>
         <a class="cancha" href="/canchas/<%= c.id %>">
-          <strong class="cancha__nombre"><%= c.nombre %></strong>
-          <span class="cancha__tipo"><%= tipos[c.tipo] %></span>
-          <span class="cancha__precios"><%= formato.soles(c.precio_dia) %> de día, <%= formato.soles(c.precio_noche) %> de noche</span>
+          <span class="cancha__nombre"><strong><%= c.nombre %></strong> <%= tipos[c.tipo] %></span>
+          <span class="cancha__campo">
+            <span class="cancha__precio"><b><%= formato.solesCorto(c.precio_dia) %></b> de día</span>
+            <span class="cancha__precio"><b><%= formato.solesCorto(c.precio_noche) %></b> de noche</span>
+          </span>
           <span class="cancha__accion">Ver horas libres</span>
         </a>
       </li>

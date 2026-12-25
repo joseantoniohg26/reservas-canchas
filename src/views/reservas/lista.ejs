@@ -1,9 +1,9 @@
-<%- include('../partials/cabecera') %>
+<%- include('../partials/cabecera', { enCancha: true }) %>
 <% const item = (r) => { %>
   <li><%- include('../partials/_turno', { desde: formato.horaNumero(r.inicio), hasta: formato.horaNumero(r.fin), fecha: r.inicio, estado: nombresEstado[r.estado], enlace: `/mis-reservas/${r.id}` }) %></li>
 <% } %>
 
-<section class="seccion">
+<section class="tarjeta tarjeta--ancha">
   <h1 class="titulo">Mis reservas</h1>
   <% if (proximas.length === 0) { %>
     <p>No tienes ninguna hora separada.</p>

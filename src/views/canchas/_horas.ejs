@@ -12,15 +12,14 @@
   const clase = { LIBRE: 'libre', EN_PROCESO: 'proceso', OCUPADO: 'ocupado', NO_DISPONIBLE: 'no-disponible' };
   const pasadas = bloques.filter((b) => b.motivo === 'pasado');
   const dia = formato.fechaLarga(formato.fechaISO(fecha));
-  const mismoPrecio = cancha.precio_dia === cancha.precio_noche;
+  const precios = cancha.precio_dia === cancha.precio_noche
+    ? `${formato.solesCorto(cancha.precio_dia)} la hora.`
+    : `${formato.solesCorto(cancha.precio_dia)} la hora de día y ${formato.solesCorto(cancha.precio_noche)} desde ${formato.laHora(negocio.hora_nocturna)}`;
 %>
-<header class="presentacion">
-  <h1 class="titulo"><%= TITULOS[cancha.tipo] %></h1>
-  <p class="presentacion__dato"><% if (mismoPrecio) { %><%= formato.solesCorto(cancha.precio_dia) %> la hora.<% } else { %><%= formato.solesCorto(cancha.precio_dia) %> la hora de día y <%= formato.solesCorto(cancha.precio_noche) %> desde <%= formato.laHora(negocio.hora_nocturna) %><% } %> Estamos en <%= negocio.direccion %>.</p>
-</header>
+<%- include('../partials/_portada', { encabezado: TITULOS[cancha.tipo], dato: `${precios} Estamos en ${negocio.direccion}.` }) %>
 
 <% if (canchas.length > 1) { %>
-  <nav class="opciones" aria-label="Elegir cancha">
+  <nav class="opciones opciones--canchas" aria-label="Elegir cancha">
     <% canchas.forEach((c) => { %>
       <a class="opcion<%= c.id === cancha.id ? ' opcion--activa' : '' %>" href="/canchas/<%= c.id %>?fecha=<%= fecha %>"<%= c.id === cancha.id ? ' aria-current=true' : '' %>><%= c.nombre %></a>
     <% }) %>

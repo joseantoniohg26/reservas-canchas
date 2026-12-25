@@ -1,0 +1,6 @@
+<%# Foto de la cancha de noche con el título encima. Parámetros: encabezado y, opcional, dato. %>
+<header class="portada">
+  <% if (imagen('cancha-noche')) { %><img class="portada__foto" src="<%= imagen('cancha-noche') %>" alt="Partido de noche en una cancha de grass sintético, con las luces prendidas" width="1344" height="756" fetchpriority="high"><% } %>
+  <h1 class="titulo"><%= encabezado %></h1>
+  <% if (locals.dato) { %><p class="portada__dato"><%= dato %></p><% } %>
+</header>

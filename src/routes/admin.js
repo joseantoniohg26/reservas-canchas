@@ -61,8 +61,12 @@ async function intentar(accion) {
   }
 }
 
-rutasAdmin.get('/admin', (req, res) => {
-  res.render('admin/inicio', { titulo: 'Panel', seccion: 'inicio' });
+rutasAdmin.get('/admin', async (req, res) => {
+  const activas = (await reservasDelDia(hoyISO())).filter((r) => ESTADOS_ACTIVOS.includes(r.estado) || r.estado === 'COMPLETADA');
+  res.render('admin/inicio', {
+    titulo: 'Panel', seccion: 'inicio', nombresEstado: NOMBRES_ESTADO, deHoy: activas.length,
+    siguientes: activas.filter((r) => r.estado !== 'COMPLETADA' && r.fin > new Date()).sort((a, b) => a.inicio - b.inicio).slice(0, 4),
+  });
 });
 
 // ---------- Canchas ----------

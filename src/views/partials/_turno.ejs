@@ -1,6 +1,6 @@
-<%# Franja de grass con la hora pintada. Parámetros: desde y hasta (0 a 24), fecha (momento), y opcionales estado y enlace. %>
+<%# Franja de grass con la hora pintada. Parámetros: desde y hasta (0 a 24), fecha (momento), y opcionales estado, enlace y texto (reemplaza a la fecha). %>
 <<%= locals.enlace ? 'a' : 'div' %> class="turno<%= desde >= negocio.hora_nocturna ? ' turno--noche' : '' %>"<% if (locals.enlace) { %> href="<%= enlace %>"<% } %>>
   <strong class="turno__hora"><%= formato.tramo(desde, hasta) %></strong>
-  <span class="turno__fecha"><%= formato.fechaLarga(fecha) %></span>
+  <span class="turno__fecha"><%= locals.texto ?? formato.fechaLarga(fecha) %></span>
   <% if (locals.estado) { %><span class="turno__estado"><%= estado %></span><% } %>
 </<%= locals.enlace ? 'a' : 'div' %>>

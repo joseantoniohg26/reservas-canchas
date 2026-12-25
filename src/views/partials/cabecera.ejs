@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#10241A">
   <title><%= titulo %> · <%= locals.negocio ? negocio.nombre_complejo : 'Reservas de canchas' %></title>
   <link rel="icon" href="<%= recurso('/img/icono.png') %>" type="image/png">
   <link rel="apple-touch-icon" href="<%= recurso('/img/icono.png') %>">
@@ -41,7 +41,7 @@
       <% } %>
     </nav>
   </header>
-  <main id="contenido" class="contenido<%= locals.completo ? ' contenido--completo' : '' %>">
+  <main id="contenido" class="contenido<%= locals.completo ? ' contenido--completo' : '' %><%= locals.enCancha ? ' contenido--cancha' : '' %>">
     <% if (locals.aviso) { %>
       <p class="aviso" role="status"><%= aviso %></p>
     <% } %>

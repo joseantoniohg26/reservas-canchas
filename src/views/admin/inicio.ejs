@@ -2,15 +2,32 @@
 <%- include('_menu') %>
 
 <section class="seccion">
-  <p class="etiqueta-rol"><%= usuario.rol === 'DUENO' ? 'Dueño' : 'Encargado' %></p>
   <h1 class="seccion__titulo">Panel de administración</h1>
-  <a class="acceso acceso--alerta<%= locals.pagosPendientes ? '' : ' acceso--tranquilo' %>" href="/admin/pagos">
-    <strong>Pagos por verificar: <span data-contador-pagos><%= locals.pagosPendientes || 0 %></span></strong>
-    <span>Confirma los Yape recibidos o recházalos con motivo</span>
-  </a>
+  <div class="tableros">
+    <a class="tablero tablero--hoy" href="/admin/hoy">
+      <b class="tablero__numero"><%= deHoy %></b>
+      <strong><%= deHoy === 1 ? 'reserva para hoy' : 'reservas para hoy' %></strong>
+    </a>
+    <a class="tablero tablero--pagos" href="/admin/pagos">
+      <b class="tablero__numero" data-contador-pagos="siempre"><%= pagosPendientes %></b>
+      <strong>pagos por verificar</strong>
+    </a>
+    <a class="tablero tablero--manual" href="/admin/reservas/nueva">
+      <strong>Apuntar una reserva</strong>
+      <span>Para quien llama o llega al local</span>
+    </a>
+  </div>
+
+  <h2 class="titulo titulo--medio">Lo que sigue hoy</h2>
+  <% if (siguientes.length === 0) { %><p class="seccion__texto">No hay más reservas por jugar hoy.</p><% } %>
+  <ul class="turnos turnos--panel">
+    <% siguientes.forEach((r) => { %>
+      <li><%- include('../partials/_turno', { desde: formato.horaNumero(r.inicio), hasta: formato.horaNumero(r.fin), fecha: r.inicio, texto: `${r.cliente_nombre}, ${r.cancha}`, estado: nombresEstado[r.estado], enlace: '/admin/hoy' }) %></li>
+    <% }) %>
+  </ul>
+
+  <h2 class="titulo titulo--medio">Administrar</h2>
   <div class="accesos">
-    <a class="acceso" href="/admin/hoy"><strong>Hoy</strong><span>Reservas del día: completada, no asistió o cancelar</span></a>
-    <a class="acceso" href="/admin/reservas/nueva"><strong>Reserva manual</strong><span>Para clientes que llaman o llegan al local</span></a>
     <a class="acceso" href="/admin/devoluciones"><strong>Devoluciones</strong><span>Adelantos que hay que devolver</span></a>
     <a class="acceso" href="/admin/usuarios"><strong>Usuarios</strong><span>Clientes<%= usuario.rol === 'DUENO' ? ', encargados y dueños' : '' %></span></a>
     <% if (usuario.rol === 'DUENO') { %>

@@ -15,7 +15,7 @@
     <% reservas.forEach((r) => { %>
       <li class="fila fila--dia">
         <div class="fila__info">
-          <strong class="fila__titulo"><%= formato.horaDe(r.inicio) %>–<%= formato.horaDe(r.fin) === '00:00' ? '24:00' : formato.horaDe(r.fin) %> · <%= r.cancha %></strong>
+          <strong class="fila__titulo<%= formato.horaNumero(r.inicio) >= negocio.hora_nocturna ? ' fila__titulo--noche' : '' %>"><%= formato.horaDe(r.inicio) %>–<%= formato.horaDe(r.fin) === '00:00' ? '24:00' : formato.horaDe(r.fin) %> · <%= r.cancha %></strong>
           <span class="fila__detalle"><%= r.cliente_nombre %> · <a href="tel:+51<%= r.cliente_celular %>"><%= r.cliente_celular %></a><%= r.cliente_id ? '' : ' · sin cuenta' %></span>
           <span class="fila__detalle">Total <%= formato.soles(r.precio_total) %><% if (Number(r.monto_adelanto) > 0) { %> · adelanto <%= formato.soles(r.monto_adelanto) %><% } %> · <%= r.metodo_pago === 'YAPE' ? 'Yape' : 'Efectivo' %> · #<%= r.id %></span>
           <% if (r.motivo) { %><span class="fila__detalle">Motivo: <%= r.motivo %></span><% } %>
