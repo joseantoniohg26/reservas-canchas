@@ -1,27 +1,19 @@
 <%- include('../partials/cabecera') %>
 <% const item = (r) => { %>
-  <li>
-    <a class="fila fila--enlace" href="/mis-reservas/<%= r.id %>">
-      <span class="fila__info">
-        <strong class="fila__titulo"><%= r.cancha %></strong>
-        <span class="fila__detalle"><%= formato.rango(r.inicio, r.fin) %></span>
-        <span class="insignia"><%= nombresEstado[r.estado] %></span>
-      </span>
-      <span class="fila__precio"><%= formato.soles(r.precio_total) %></span>
-    </a>
-  </li>
+  <li><%- include('../partials/_turno', { desde: formato.horaNumero(r.inicio), hasta: formato.horaNumero(r.fin), fecha: r.inicio, estado: nombresEstado[r.estado], enlace: `/mis-reservas/${r.id}` }) %></li>
 <% } %>
 
 <section class="seccion">
-  <h1 class="seccion__titulo">Mis reservas</h1>
+  <h1 class="titulo">Mis reservas</h1>
   <% if (proximas.length === 0) { %>
-    <p class="seccion__texto">No tienes reservas próximas. <a href="/canchas">Reserva una cancha</a>.</p>
+    <p>No tienes ninguna hora separada.</p>
+    <a class="boton boton--reservar" href="/">Ver horas libres</a>
   <% } %>
-  <ul class="lista"><% proximas.forEach(item) %></ul>
+  <ul class="turnos"><% proximas.forEach(item) %></ul>
 
   <% if (anteriores.length) { %>
-    <h2 class="seccion__titulo seccion__titulo--chico">Historial</h2>
-    <ul class="lista"><% anteriores.forEach(item) %></ul>
+    <h2 class="titulo titulo--medio">Anteriores</h2>
+    <ul class="turnos turnos--anteriores"><% anteriores.forEach(item) %></ul>
   <% } %>
 </section>
 

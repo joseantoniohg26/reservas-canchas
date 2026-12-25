@@ -343,9 +343,17 @@ Datos iniciales (`002_datos_iniciales.sql`): la fila de `configuracion` con valo
 
 ## 5. Identidad visual
 
-Fondo blanco, texto casi negro, líneas finas y el verde del grass (`#14532d`) como único color de marca. Los colores de estado (libre, en proceso, ocupado) solo informan. Una sola familia tipográfica, **Archivo**, servida desde el propio servidor. La portada muestra datos reales (precios, horario, condiciones), sin frases de publicidad.
+La página gira alrededor de una idea: **la cancha vista desde arriba es el horario**. Cada franja de grass es una hora, la línea del medio cae donde empieza la tarifa de noche y esa mitad se ve de noche, con las luces prendidas. Una hora ocupada tiene jugadores encima. En celular la cancha va de arriba abajo; en computadora, de izquierda a derecha.
 
-Imágenes opcionales en `public/img/`: `logo`, `portada`, `futbol5`, `futbol7`, `voley` y `yape-qr` (formatos svg, webp, jpg o png). Si no existen, la página se muestra sin ellas.
+- **Colores:** los verdes del grass, tinta oscura (`#10241A`), blanco de las líneas y naranja de los petos (`#C93A0C`), que se usa solo para reservar y para avisos de error.
+- **Letra:** Sofia Sans Extra Condensed para horas y títulos, y Sofia Sans para el resto. Las dos se sirven desde el propio servidor.
+- **Formas:** esquinas rectas, sin sombras. Botones de 44 px o más y letra de 16 px o más.
+- **Textos:** como hablaría el dueño, con horas de 12 ("8:00 p. m."). El panel de administración conserva las horas de 24.
+- **Fotos:** solo fotos reales del local. Si falta una, la página deja el espacio marcado.
+
+Imágenes opcionales en `public/img/`: `logo`, `cancha-noche` (la cancha de noche con las luces prendidas) y `yape-qr`, en formato svg, webp, jpg o png.
+
+La franja de cada hora se dibuja en dos lugares que deben coincidir: `src/views/canchas/_horas.ejs` (servidor) y `public/js/tiempo-real.js` (cambios en vivo).
 
 ---
 

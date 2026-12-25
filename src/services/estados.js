@@ -4,10 +4,10 @@
 export const ESTADOS_ACTIVOS = ['PENDIENTE_PAGO', 'EN_VERIFICACION', 'CONFIRMADA'];
 
 export const NOMBRES_ESTADO = {
-  PENDIENTE_PAGO: 'Pendiente de pago',
-  EN_VERIFICACION: 'En verificación',
+  PENDIENTE_PAGO: 'Falta pagar',
+  EN_VERIFICACION: 'Pago en revisión',
   CONFIRMADA: 'Confirmada',
-  EXPIRADA: 'Expirada',
+  EXPIRADA: 'Se venció el plazo',
   RECHAZADA: 'Rechazada',
   COMPLETADA: 'Completada',
   NO_ASISTIO: 'No asistió',

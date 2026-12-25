@@ -1,10 +1,14 @@
-    <p class="solo-lectores" id="anuncio-tiempo-real" aria-live="polite"></p>
   </main>
   <footer class="pie">
     <% if (locals.negocio) { %>
-      <p class="pie__nombre"><%= negocio.nombre_complejo %></p>
-      <p><%= negocio.direccion %></p>
-      <p>Contacto: <a href="tel:+51<%= negocio.telefono %>"><%= negocio.telefono %></a></p>
+      <div>
+        <p class="titulo titulo--medio"><%= negocio.direccion %></p>
+        <p><%= negocio.nombre_complejo %></p>
+      </div>
+      <p class="pie__enlaces">
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=<%= encodeURIComponent(`${negocio.nombre_complejo}, ${negocio.direccion}`) %>" target="_blank" rel="noopener">Ver en el mapa</a>
+        <a href="tel:+51<%= negocio.telefono %>">Llamar al <%= negocio.telefono %></a>
+      </p>
     <% } %>
   </footer>
 </body>

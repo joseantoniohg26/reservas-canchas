@@ -1,63 +1,44 @@
-<%- include('partials/cabecera') %>
-<% const foto = imagen('portada'); %>
+<%- include('partials/cabecera', { completo: true }) %>
+<% const foto = imagen('cancha-noche'); const adelanto = negocio.porcentaje_adelanto === 50 ? 'la mitad' : `el ${negocio.porcentaje_adelanto} %`; %>
 
-<section class="portada<%= foto ? ' portada--foto' : '' %>">
-  <% if (foto) { %><img class="portada__imagen" src="<%= foto %>" alt="Cancha de grass sintético de <%= negocio.nombre_complejo %>"><% } %>
-  <div class="portada__texto">
-    <h1 class="portada__titulo">Alquiler de canchas</h1>
-    <p><%= negocio.direccion %></p>
-    <a class="boton boton--principal" href="/canchas">Ver horarios libres</a>
-  </div>
-</section>
+<% if (cancha) { %>
+  <%- include('canchas/_horas') %>
+<% } else { %>
+  <header class="presentacion">
+    <h1 class="titulo"><%= negocio.nombre_complejo %></h1>
+    <p class="presentacion__dato">Todavía no hay canchas para reservar por aquí. Llámanos al <a href="tel:+51<%= negocio.telefono %>"><%= negocio.telefono %></a>.</p>
+  </header>
+<% } %>
 
-<section class="seccion" aria-labelledby="t-precios">
-  <h2 id="t-precios" class="seccion__titulo">Precios por hora</h2>
-  <% if (canchas.length === 0) { %>
-    <p class="seccion__texto">Pronto publicaremos nuestras canchas.</p>
+<div class="detalles">
+  <% if (foto) { %>
+    <img class="detalles__foto" src="<%= foto %>" alt="La cancha de <%= negocio.nombre_complejo %> de noche, con las luces prendidas" loading="lazy">
   <% } else { %>
-    <table class="tabla tabla--precios">
-      <thead>
-        <tr><th scope="col">Cancha</th><th scope="col">Día</th><th scope="col">Desde las <%= formato.hora(negocio.hora_nocturna) %></th></tr>
-      </thead>
-      <tbody>
-        <% canchas.forEach((c) => { %>
-          <tr>
-            <th scope="row"><a href="/canchas/<%= c.id %>"><%= c.nombre %></a><small><%= tipos[c.tipo] %></small></th>
-            <td><%= formato.soles(c.precio_dia) %></td>
-            <td><%= formato.soles(c.precio_noche) %></td>
-          </tr>
-        <% }) %>
-      </tbody>
-    </table>
+    <p class="detalles__foto detalles__foto--falta">Falta esta foto: la cancha de noche, con las luces prendidas</p>
   <% } %>
-</section>
-
-<div class="dos-columnas">
-  <section class="seccion" aria-labelledby="t-horario">
-    <h2 id="t-horario" class="seccion__titulo">Horario de atención</h2>
-    <table class="tabla">
-      <tbody>
-        <% horarios.forEach((h) => { %>
-          <tr>
-            <th scope="row"><%= nombresDias[h.dia_semana - 1] %></th>
-            <td><%= h.abierto ? `${formato.hora(h.apertura)} a ${formato.hora(h.cierre)}` : 'Cerrado' %></td>
-          </tr>
-        <% }) %>
-      </tbody>
-    </table>
-  </section>
-
-  <section class="seccion" aria-labelledby="t-reservar">
-    <h2 id="t-reservar" class="seccion__titulo">Cómo se reserva</h2>
-    <p>Eliges la cancha, el día y de 1 a 3 horas seguidas. Puedes hacerlo hasta con <%= negocio.dias_ventana %> días de anticipación.</p>
-    <% if (negocio.exige_adelanto) { %>
-      <p>Para separar la hora se paga un adelanto del <%= negocio.porcentaje_adelanto %> % por Yape o Plin dentro de los <%= negocio.minutos_pago %> minutos siguientes. El resto se paga en la cancha.</p>
-    <% } else { %>
-      <p>No se pide adelanto: pagas en la cancha.</p>
-    <% } %>
-    <p>Puedes cancelar hasta <%= negocio.horas_cancelacion %> horas antes<% if (negocio.exige_adelanto) { %>; si avisas con <%= negocio.horas_devolucion %> horas o más, te devolvemos el adelanto<% } %>.</p>
-    <p>Consultas: <a href="tel:+51<%= negocio.telefono %>"><%= negocio.telefono %></a></p>
-  </section>
+  <div class="detalles__texto">
+    <section aria-labelledby="t-pago">
+      <% if (negocio.exige_adelanto) { %>
+        <h2 id="t-pago" class="titulo titulo--medio">Separas con <%= adelanto %> por Yape o Plin</h2>
+        <p>El resto lo pagas en la cancha. Tienes <%= negocio.minutos_pago %> minutos para yapear; si no llega el pago, la hora vuelve a quedar libre.</p>
+        <p>Puedes cancelar hasta <%= negocio.horas_cancelacion %> horas antes. Si avisas con <%= negocio.horas_devolucion %> horas o más, te devolvemos el adelanto.</p>
+      <% } else { %>
+        <h2 id="t-pago" class="titulo titulo--medio">Pagas en la cancha, sin adelanto</h2>
+        <p>Puedes cancelar hasta <%= negocio.horas_cancelacion %> horas antes.</p>
+      <% } %>
+    </section>
+    <section aria-labelledby="t-horario">
+      <h2 id="t-horario" class="titulo titulo--medio">Atendemos</h2>
+      <% formato.resumenHorario(horarios, nombresDias).forEach((frase) => { %><p class="detalles__horario"><%= frase %></p><% }) %>
+      <p>Puedes reservar hasta con <%= negocio.dias_ventana %> días de anticipación.</p>
+    </section>
+  </div>
 </div>
 
+<% if (cancha) { %>
+  <%- include('canchas/_barra') %>
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="<%= recurso('/js/tiempo-real.js') %>" defer></script>
+  <script src="<%= recurso('/js/elegir-hora.js') %>" defer></script>
+<% } %>
 <%- include('partials/pie') %>

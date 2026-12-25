@@ -141,7 +141,7 @@ describe('reserva manual', () => {
   it('tiene la misma protección contra cruce', async () => {
     const respuesta = await encargado.post('/admin/reservas', manual({ nombre: 'otro cliente', inicio: '20', horas: '1' }), { desde: '/admin/reservas/nueva' });
     expect(respuesta.estado).toBe(409);
-    expect(respuesta.html).toContain('acaba de ser reservado');
+    expect(respuesta.html).toContain('Esa hora se acaba de ocupar');
   });
 
   it('con Yape exige número de operación y guarda el adelanto', async () => {

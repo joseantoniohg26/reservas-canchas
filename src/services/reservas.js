@@ -10,10 +10,11 @@ import { transicionPermitida } from './transiciones.js';
 import { registrarEnBitacora } from './bitacora.js';
 import { avisarCambioHorario } from './eventos.js';
 import { ErrorReserva, ErrorPrecioCambiado } from './errores.js';
+import { horaCorta } from '../config/formato.js';
 import { expirarVencidas } from './expiracion.js';
 
 export const MAX_RESERVAS_ACTIVAS = 2;
-export const MENSAJE_CRUCE = 'Este horario acaba de ser reservado por otra persona';
+export const MENSAJE_CRUCE = 'Esa hora se acaba de ocupar. Elige otra.';
 
 const COLUMNAS = `r.id, r.cancha_id, c.nombre AS cancha, c.tipo, lower(r.rango) AS inicio, upper(r.rango) AS fin,
                   r.horas, r.precio_total, r.monto_adelanto, r.estado, r.numero_operacion, r.metodo_pago,
@@ -41,11 +42,11 @@ export async function prepararReserva({ canchaId, fecha, inicio, horas }, db = p
 
   const horario = (await db.query('SELECT abierto, apertura, cierre FROM horarios_atencion WHERE dia_semana = $1', [dia.weekday])).rows[0];
   if (!horario.abierto) {
-    throw new ErrorReserva('El complejo no atiende ese día.');
+    throw new ErrorReserva('Ese día no atendemos. Elige otro.');
   }
   if (inicio < horario.apertura || inicio + horas > horario.cierre) {
     // Incluye una reserva que cruzaría la hora de cierre.
-    throw new ErrorReserva(`Ese día atendemos de ${horario.apertura}:00 a ${horario.cierre}:00. Elige horas dentro de ese horario.`);
+    throw new ErrorReserva(`Ese día atendemos de ${horaCorta(horario.apertura)} a ${horaCorta(horario.cierre)}. Elige otra hora.`);
   }
 
   const desde = momentoDeHora(dia.toISODate(), inicio);
@@ -65,7 +66,7 @@ export async function verificarRangoLibre(db, canchaId, desde, hasta) {
     [canchaId, desde.toISO(), hasta.toISO()],
   );
   if (bloqueado.rows.length) {
-    throw new ErrorReserva('Una de esas horas está bloqueada por el complejo. Elige otro horario.', 409);
+    throw new ErrorReserva('Una de esas horas no se alquila. Elige otra.', 409);
   }
   const ocupado = await db.query(
     `SELECT 1 FROM reservas WHERE cancha_id = $1 AND estado = ANY($2)
@@ -138,7 +139,7 @@ export async function crearReserva({ usuarioId, canchaId, fecha, inicio, horas, 
       [usuarioId, ESTADOS_ACTIVOS],
     )).rows[0];
     if (limites.pendientes >= 1) {
-      throw new ErrorReserva('Ya tienes una reserva pendiente de pago. Págala o cancélala antes de hacer otra.');
+      throw new ErrorReserva('Tienes una reserva sin pagar. Págala o cancélala antes de separar otra hora.');
     }
     if (limites.activas >= MAX_RESERVAS_ACTIVAS) {
       throw new ErrorReserva(`Puedes tener como máximo ${MAX_RESERVAS_ACTIVAS} reservas activas a la vez.`);

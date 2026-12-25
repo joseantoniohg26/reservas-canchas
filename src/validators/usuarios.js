@@ -18,7 +18,7 @@ const texto = (campo) => z.string({ error: `${campo} es obligatorio` });
 export const nombre = (campo) =>
   texto(campo)
     .trim()
-    .min(2, `${campo}: mínimo 2 caracteres`)
+    .min(2, `Escribe tus ${campo.toLowerCase()}`)
     .max(50, `${campo}: máximo 50 caracteres`)
     .regex(REGEX_NOMBRE, `${campo}: solo letras, con un espacio entre palabras`)
     .transform(mayusculaInicial);

@@ -6,7 +6,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { esProduccion } from './config/env.js';
 import * as formato from './config/formato.js';
-import { imagen, recurso, FOTO_POR_TIPO } from './config/imagenes.js';
+import { imagen, recurso } from './config/imagenes.js';
 import { obtenerConfiguracion } from './services/configuracion.js';
 import { crearMiddlewareSesion } from './middlewares/sesion.js';
 import { proteccionCsrf } from './middlewares/csrf.js';
@@ -35,7 +35,6 @@ export function crearApp({ sesion = crearMiddlewareSesion() } = {}) {
   app.locals.formato = formato;
   app.locals.imagen = imagen;
   app.locals.recurso = recurso;
-  app.locals.fotoPorTipo = FOTO_POR_TIPO;
   // Caddy (el proxy con HTTPS) va delante: así Express conoce la IP real y que la conexión es HTTPS.
   app.set('trust proxy', 1);
 
@@ -63,7 +62,9 @@ export function crearApp({ sesion = crearMiddlewareSesion() } = {}) {
 
   app.use(express.static(path.join(raiz, 'public'), { maxAge: '1h' }));
   // Fuentes servidas desde nuestro propio servidor (sin depender de Google Fonts).
-  app.use('/fuentes', express.static(path.join(raiz, 'node_modules/@fontsource-variable/archivo/files'), { maxAge: '30d' }));
+  for (const fuente of ['sofia-sans', 'sofia-sans-extra-condensed']) {
+    app.use('/fuentes', express.static(path.join(raiz, `node_modules/@fontsource-variable/${fuente}/files`), { maxAge: '30d' }));
+  }
 
   app.get('/salud', salud);
 

@@ -3,18 +3,21 @@ import { Router } from 'express';
 import { pool } from '../db/pool.js';
 import { listarCanchas } from '../services/canchas.js';
 import { listarHorarios } from '../services/horarios.js';
-import { TIPOS_CANCHA, NOMBRES_DIAS } from '../validators/negocio.js';
-import { ahora } from '../config/tiempo.js';
+import { obtenerDisponibilidad } from '../services/disponibilidad.js';
+import { NOMBRES_DIAS } from '../validators/negocio.js';
+import { ahora, hoyISO } from '../config/tiempo.js';
+import { datosDeGrilla } from './canchas-publicas.js';
 
 export const rutasPublicas = Router();
 
-// La portada muestra datos reales: canchas con su precio y el horario de atención.
+// La portada muestra las horas de hoy de la primera cancha, listas para reservar.
 rutasPublicas.get('/', async (req, res) => {
+  const [primera] = await listarCanchas({ soloActivas: true });
+  const disponibilidad = primera && await obtenerDisponibilidad(primera.id, hoyISO());
   res.render('inicio', {
-    titulo: 'Inicio',
-    canchas: await listarCanchas({ soloActivas: true }),
+    ...(disponibilidad ? await datosDeGrilla(disponibilidad) : { cancha: null }),
+    titulo: 'Horas libres',
     horarios: await listarHorarios(),
-    tipos: TIPOS_CANCHA,
     nombresDias: NOMBRES_DIAS,
   });
 });

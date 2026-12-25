@@ -39,6 +39,15 @@ describe('lista de canchas', () => {
   });
 });
 
+describe('portada', () => {
+  it('muestra las horas de hoy de la primera cancha, sin pasar por la lista', async () => {
+    const { estado, html } = await visitante.get('/');
+    expect(estado).toBe(200);
+    expect(html).toContain(`data-cancha="${activa.id}" data-fecha="${ahora().toISODate()}"`);
+    expect(html).not.toContain('Cancha Cerrada');
+  });
+});
+
 describe('grilla de una cancha', () => {
   it('muestra cada hora con su estado, sin datos de quien reservó', async () => {
     const { estado, html } = await visitante.get(`/canchas/${activa.id}?fecha=${fecha}`);
@@ -71,7 +80,7 @@ describe('grilla de una cancha', () => {
   it('un día cerrado lo indica', async () => {
     await pool.query('UPDATE horarios_atencion SET abierto = false WHERE dia_semana = $1', [dentroDe3.weekday]);
     const { html } = await visitante.get(`/canchas/${activa.id}?fecha=${fecha}`);
-    expect(html).toContain('no atiende este día');
+    expect(html).toContain('no atendemos');
     await pool.query('UPDATE horarios_atencion SET abierto = true WHERE dia_semana = $1', [dentroDe3.weekday]);
   });
 });
