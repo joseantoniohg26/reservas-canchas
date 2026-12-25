@@ -247,6 +247,12 @@ describe('reportes y bitácora (solo Dueño)', () => {
     expect((await dueno.get('/admin/reportes?mes=2026-13')).ubicacion).toBe('/admin/reportes');
   });
 
+  it('la bitácora no está en el menú, pero el dueño la abre por su dirección; sin ingresar no se ve', async () => {
+    expect((await dueno.get('/admin')).html).not.toContain('/admin/bitacora');
+    expect((await dueno.get('/admin/bitacora')).estado).toBe(200);
+    expect((await crearNavegador(servidor.base).get('/admin/bitacora')).ubicacion).toBe('/login?siguiente=%2Fadmin%2Fbitacora');
+  });
+
   it('la bitácora muestra las acciones con su autor', async () => {
     const { html } = await dueno.get('/admin/bitacora');
     expect(html).toContain('CANCELAR_RESERVA_ADMIN');

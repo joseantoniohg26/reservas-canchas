@@ -96,7 +96,7 @@ Leyenda: ✅ comprobado por prueba automática · 👁 comprobado a mano en el n
 |---|---|---|
 | Hoy, pagos por verificar (contador en vivo), reserva manual, devoluciones, usuarios | `routes/admin.js` | ✅ `panel-admin`, `pagos`, `tiempo-real` |
 | Reportes del Dueño: reservas por día, ingresos del mes, ocupación | `services/reportes.js` | ✅ `panel-admin` › reportes |
-| Bitácora de solo inserción (la base impide UPDATE y DELETE) | trigger en `001_esquema.sql` | ✅ `esquema` |
+| Bitácora de solo inserción (la base impide UPDATE y DELETE). Solo la ve el Dueño, en `/admin/bitacora`; no está en el menú | trigger en `001_esquema.sql` | ✅ `esquema`, `panel-admin` |
 | Se registran logins de admins, usuarios, contraseñas, pagos, cancelaciones, devoluciones, precios, horarios, bloqueos, configuración y emergencia | `registrarEnBitacora` en cada servicio | ✅ en las pruebas de cada fase |
 
 ## §12 Casos límite
