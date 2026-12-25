@@ -345,11 +345,13 @@ Datos iniciales (`002_datos_iniciales.sql`): la fila de `configuracion` con valo
 
 La página gira alrededor de una idea: **la cancha vista desde arriba es el horario**. Cada franja de grass es una hora, la línea del medio cae donde empieza la tarifa de noche y esa mitad se ve de noche, con las luces prendidas. Una hora ocupada tiene jugadores encima. En celular la cancha va de arriba abajo; en computadora, de izquierda a derecha.
 
-- **Colores:** los verdes del grass, tinta oscura (`#10241A`), blanco de las líneas y naranja de los petos (`#C93A0C`), que se usa solo para reservar y para avisos de error.
+- **Colores:** los verdes del grass, tinta oscura (`#10241A`), blanco de las líneas, amarillo de los reflectores (`#FFD34A`) para lo elegido y lo que hay que mirar, y naranja de los petos (`#C93A0C`), que se usa solo para reservar y para avisos de error.
+- **Ambiente:** la foto de la cancha de noche abre las páginas de horas y su grass sigue en el horario. Ingresar, crear cuenta, cada reserva y los errores van sobre el grass. El inicio del panel muestra lo que hay hoy.
+- **Movimiento:** los jugadores de las horas ocupadas se mueven y se pasan la pelota (SVG animado, sin JavaScript). Si la persona pidió menos movimiento en su equipo, se quedan quietos.
 - **Letra:** Sofia Sans Extra Condensed para horas y títulos, y Sofia Sans para el resto. Las dos se sirven desde el propio servidor.
 - **Formas:** esquinas rectas, sin sombras. Botones de 44 px o más y letra de 16 px o más.
 - **Textos:** como hablaría el dueño, con horas de 12 ("8:00 p. m."). El panel de administración conserva las horas de 24.
-- **Fotos:** solo fotos reales del local. Si falta una, la página deja el espacio marcado.
+- **Fotos:** solo fotos reales del local. Si falta una, se ve el fondo oscuro sin foto.
 
 Imágenes opcionales en `public/img/`: `logo`, `cancha-noche` (la cancha de noche con las luces prendidas) y `yape-qr`, en formato svg, webp, jpg o png.
 

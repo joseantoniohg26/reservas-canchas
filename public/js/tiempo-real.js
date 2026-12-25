@@ -175,7 +175,7 @@
   socket.on('pagos:pendientes', ({ total }) => {
     for (const contador of document.querySelectorAll('[data-contador-pagos]')) {
       contador.textContent = total;
-      contador.hidden = total === 0;
+      contador.hidden = total === 0 && contador.dataset.contadorPagos !== 'siempre'; // en el inicio del panel se ve el 0
     }
     const lista = document.querySelector('[data-pagos-total]');
     if (lista && Number(lista.dataset.pagosTotal) !== total) {

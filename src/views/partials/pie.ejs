@@ -1,5 +1,6 @@
   </main>
   <footer class="pie">
+    <% if (imagen('cancha-noche')) { %><img class="pie__foto" src="<%= imagen('cancha-noche') %>" alt="" loading="lazy"><% } %>
     <% if (locals.negocio) { %>
       <div>
         <p class="titulo titulo--medio"><%= negocio.direccion %></p>

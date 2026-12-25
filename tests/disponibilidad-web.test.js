@@ -34,7 +34,7 @@ describe('lista de canchas', () => {
     const { estado, html } = await visitante.get('/canchas');
     expect(estado).toBe(200);
     expect(html).toContain('Cancha Uno');
-    expect(html).toContain('S/ 60.00');
+    expect(html).toContain('S/\u00a060<');
     expect(html).not.toContain('Cancha Cerrada');
   });
 });
