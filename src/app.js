@@ -61,10 +61,8 @@ export function crearApp({ sesion = crearMiddlewareSesion() } = {}) {
   }));
 
   app.use(express.static(path.join(raiz, 'public'), { maxAge: '1h' }));
-  // Fuentes servidas desde nuestro propio servidor (sin depender de Google Fonts).
-  for (const fuente of ['sofia-sans', 'sofia-sans-extra-condensed']) {
-    app.use('/fuentes', express.static(path.join(raiz, `node_modules/@fontsource-variable/${fuente}/files`), { maxAge: '30d' }));
-  }
+  // Letra servida desde nuestro propio servidor (sin depender de Google Fonts).
+  app.use('/fuentes', express.static(path.join(raiz, 'node_modules/@fontsource-variable/mona-sans/files'), { maxAge: '30d' }));
 
   app.get('/salud', salud);
 

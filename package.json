@@ -13,11 +13,11 @@
     "migrate": "node src/db/migrar.js",
     "test": "vitest run",
     "seed:admin": "node scripts/seed-admin.js",
-    "admin:recuperar": "node scripts/admin-recuperar.js"
+    "admin:recuperar": "node scripts/admin-recuperar.js",
+    "cancha-3d": "esbuild src/navegador/cancha-3d/index.js --bundle --minify --format=esm --target=es2022 --legal-comments=eof --outfile=public/js/cancha-3d.js"
   },
   "dependencies": {
-    "@fontsource-variable/sofia-sans": "^5.3.1",
-    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1",
+    "@fontsource-variable/mona-sans": "^6.0.0",
     "bcrypt": "^6.0.0",
     "connect-pg-simple": "^10.0.0",
     "ejs": "^7.0.2",
@@ -31,7 +31,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "socket.io-client": "^4.8.4",
+    "three": "^0.188.0",
     "vitest": "^5.1.2"
   }
 }
