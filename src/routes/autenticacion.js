@@ -21,7 +21,10 @@ function sinPasswords({ password, confirmacion, actual, ...resto } = {}) {
 
 function destinoTrasLogin(usuario, siguiente) {
   if (usuario.debe_cambiar_password) return '/cambiar-password';
-  return rutaSegura(siguiente) ?? (ROLES_ADMIN.includes(usuario.rol) ? '/admin' : '/');
+  const ruta = rutaSegura(siguiente);
+  // El dueño y el encargado no pueden abrir las páginas del cliente (reservar, mis reservas): van a su panel.
+  if (ROLES_ADMIN.includes(usuario.rol)) return ruta?.startsWith('/admin') ? ruta : '/admin';
+  return ruta ?? '/';
 }
 
 // ---------- Registro (siempre crea un CLIENTE) ----------

@@ -194,6 +194,13 @@ describe('acceso por rol', () => {
     expect(rows.map((f) => f.accion)).toEqual(['CREAR_USUARIO_ADMIN', 'INICIO_SESION_ADMIN']);
   });
 
+  it('el dueño que venía de una página de clientes entra a su panel, no a "Acceso no permitido"', async () => {
+    const entrar = async (siguiente) => (await ingresar(nuevo(), 'dueno@ejemplo.com', 'NuevaClave2026', siguiente)).ubicacion;
+    expect(await entrar('/mis-reservas')).toBe('/admin');
+    expect(await entrar('/reservar?cancha=1&fecha=2030-01-10&inicio=20&horas=1')).toBe('/admin');
+    expect(await entrar('/admin/pagos')).toBe('/admin/pagos');
+  });
+
   it('cerrar sesión exige POST con CSRF y luego las páginas privadas piden login', async () => {
     const nav = nuevo();
     await ingresar(nav, 'ana@ejemplo.com', 'Cancha2026');
