@@ -69,7 +69,7 @@ describe('el cliente registra su pago', () => {
     const { rows } = await pool.query('SELECT estado, numero_operacion FROM reservas WHERE id = $1', [reservaId]);
     expect(rows[0]).toEqual({ estado: 'EN_VERIFICACION', numero_operacion: '12345678' });
     expect(avisos).toContainEqual(expect.objectContaining({ motivo: 'pago-registrado', reservaId }));
-    expect((await nav.get(`/mis-reservas/${reservaId}`)).html).toContain('está verificando tu pago');
+    expect((await nav.get(`/mis-reservas/${reservaId}`)).html).toContain('Estamos revisando tu pago');
   });
 
   // Cada caso usa otro día para no chocar con la reserva del caso anterior.
@@ -139,7 +139,7 @@ describe('verificación por el encargado', () => {
     expect(rows[0]).toEqual({ estado: 'RECHAZADA', motivo: 'No llegó ningún Yape' });
     const grilla = await crearNavegador(servidor.base).get(`/canchas/${cancha.id}?fecha=${fecha(4)}`);
     expect(grilla.html).toMatch(/data-hora="17" data-estado="LIBRE"/);
-    expect((await nav.get(`/mis-reservas/${reservaId}`)).html).toContain('no encontró tu pago');
+    expect((await nav.get(`/mis-reservas/${reservaId}`)).html).toContain('No encontramos tu pago');
   });
 
   it('si dos encargados procesan el mismo pago, el segundo recibe un aviso y nada cambia', async () => {

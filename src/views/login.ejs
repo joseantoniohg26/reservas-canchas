@@ -1,7 +1,8 @@
 <%- include('partials/cabecera') %>
 
 <section class="tarjeta">
-  <h1 class="tarjeta__titulo">Ingresar</h1>
+  <h1 class="titulo">Ingresa a tu cuenta</h1>
+  <% if (siguiente?.startsWith('/reservar')) { %><p>Al ingresar vuelves a la hora que elegiste.</p><% } %>
 
   <% if (error) { %>
     <p class="alerta" role="alert"><%= error %></p>
@@ -15,9 +16,8 @@
     <button type="submit" class="boton boton--principal boton--ancho">Ingresar</button>
   </form>
 
-  <p class="tarjeta__nota">Por seguridad, tras 5 intentos fallidos el acceso a esa cuenta se bloquea 15 minutos.
-    ¿Olvidaste tu contraseña? Pide una temporal en el complejo<% if (locals.negocio) { %> (<a href="tel:+51<%= negocio.telefono %>"><%= negocio.telefono %></a>)<% } %>.</p>
   <p class="tarjeta__pie">¿No tienes cuenta? <a href="/registro<%= siguiente ? `?siguiente=${encodeURIComponent(siguiente)}` : '' %>">Crea una aquí</a></p>
+  <p class="tarjeta__nota">¿Olvidaste tu contraseña? Llámanos<% if (locals.negocio) { %> al <a href="tel:+51<%= negocio.telefono %>"><%= negocio.telefono %></a><% } %> y te damos una temporal. Después de 5 intentos errados, la cuenta se bloquea 15 minutos.</p>
 </section>
 
 <%- include('partials/pie') %>

@@ -25,7 +25,7 @@ export const confirmarEsquema = z.object({
 export const pagoEsquema = z.object({
   numero_operacion: z.string({ error: 'Escribe el número de operación' })
     .trim()
-    .regex(/^\d{6,12}$/, 'El número de operación tiene solo dígitos (entre 6 y 12)'),
+    .regex(/^\d{6,12}$/, 'Escribe los números de tu operación. Son de 6 a 12, sin letras.'),
 });
 
 export const motivoEsquema = z.object({

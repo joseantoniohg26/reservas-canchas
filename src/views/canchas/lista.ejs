@@ -1,24 +1,18 @@
 <%- include('../partials/cabecera') %>
 
 <section class="seccion">
-  <h1 class="seccion__titulo">Canchas</h1>
+  <h1 class="titulo">Elige tu cancha</h1>
   <% if (canchas.length === 0) { %>
-    <p class="seccion__texto">Pronto publicaremos nuestras canchas.</p>
+    <p>Todavía no hay canchas para reservar por aquí. Llámanos al <a href="tel:+51<%= negocio.telefono %>"><%= negocio.telefono %></a>.</p>
   <% } %>
   <ul class="canchas">
-    <% canchas.forEach((c) => { const foto = imagen(fotoPorTipo[c.tipo]); %>
+    <% canchas.forEach((c) => { %>
       <li>
-        <a class="cancha cancha--con-foto" href="/canchas/<%= c.id %>">
-          <% if (foto) { %><img class="cancha__foto" src="<%= foto %>" alt="" loading="lazy"><% } else { %><span class="cancha__foto cancha__foto--vacia"><img src="<%= recurso('/img/icono.png') %>" alt=""></span><% } %>
-          <span class="cancha__datos">
-            <strong class="cancha__nombre"><%= c.nombre %></strong>
-            <span class="cancha__tipo"><%= tipos[c.tipo] %></span>
-          </span>
-          <span class="cancha__precios">
-            <span><small>Día</small> <%= formato.soles(c.precio_dia) %></span>
-            <span><small>Noche</small> <%= formato.soles(c.precio_noche) %></span>
-          </span>
-          <span class="cancha__accion">Ver horarios</span>
+        <a class="cancha" href="/canchas/<%= c.id %>">
+          <strong class="cancha__nombre"><%= c.nombre %></strong>
+          <span class="cancha__tipo"><%= tipos[c.tipo] %></span>
+          <span class="cancha__precios"><%= formato.soles(c.precio_dia) %> de día, <%= formato.soles(c.precio_noche) %> de noche</span>
+          <span class="cancha__accion">Ver horas libres</span>
         </a>
       </li>
     <% }) %>

@@ -17,10 +17,21 @@ export function fechasElegibles({ desde, hasta }) {
     const diferencia = Math.round(dia.diff(desde, 'days').days);
     fechas.push({
       iso: dia.toISODate(),
-      etiqueta: diferencia === 0 ? 'Hoy' : diferencia === 1 ? 'Mañana' : dia.setLocale('es-PE').toFormat('ccc dd'),
+      nombre: diferencia === 0 ? 'Hoy' : diferencia === 1 ? 'Mañana' : dia.setLocale('es-PE').toFormat('cccc'),
+      numero: dia.setLocale('es-PE').toFormat('d LLL').toLowerCase().replace('.', ''),
     });
   }
   return fechas;
+}
+
+/** Lo que necesitan las vistas que muestran las horas de una cancha (portada, grilla y grilla tras un cruce). */
+export async function datosDeGrilla(disponibilidad) {
+  return {
+    titulo: disponibilidad.cancha.nombre,
+    canchas: await listarCanchas({ soloActivas: true }),
+    ...disponibilidad,
+    fechas: fechasElegibles(disponibilidad.ventana),
+  };
 }
 
 rutasCanchasPublicas.get('/canchas', async (req, res) => {
@@ -40,12 +51,7 @@ rutasCanchasPublicas.get('/canchas/:id', async (req, res, next) => {
     return res.redirect(`/canchas/${id}?fecha=${desde.toISODate()}`);
   }
 
-  res.render('canchas/grilla', {
-    titulo: disponibilidad.cancha.nombre,
-    tipos: TIPOS_CANCHA,
-    ...disponibilidad,
-    fechas: fechasElegibles(disponibilidad.ventana),
-  });
+  res.render('canchas/grilla', await datosDeGrilla(disponibilidad));
 });
 
 // Versión JSON de la grilla. La usará el navegador para refrescarse en tiempo real (Fase 7).

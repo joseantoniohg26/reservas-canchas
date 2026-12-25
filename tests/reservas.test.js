@@ -98,7 +98,7 @@ describe('flujo completo de reserva', () => {
     // Se sigue el enlace real de la grilla, no una dirección armada en la prueba.
     const enlace = grilla.html.match(/href="(\/reservar\?[^"]*inicio=10)"/)[1].replaceAll('&amp;', '&');
     const { html } = await nav.get(enlace);
-    expect(html).toContain('10:00–11:00');
+    expect(html).toContain('10:00 a 11:00\u00a0a.\u00a0m.');
     expect(html).toMatch(/name="horas" value="1"/);
     expect(html).toMatch(/name="total_visto" value="60\.00"/);
 
@@ -131,7 +131,7 @@ describe('flujo completo de reserva', () => {
 
     const listo = await nav.post('/registro', datos, { desde: aRegistro });
     expect(listo.ubicacion).toBe(eleccion);
-    expect((await nav.get(listo.ubicacion)).html).toContain('15:00–16:00');
+    expect((await nav.get(listo.ubicacion)).html).toContain('3:00 a 4:00\u00a0p.\u00a0m.');
   });
 
   it('el registro no redirige a otro sitio', async () => {
@@ -213,7 +213,7 @@ describe('reglas al reservar', () => {
   it('rechaza una reserva que cruza la hora de cierre (cierre 23:00)', async () => {
     const c = await crearClienteDirecto(500);
     await expect(crearReserva({ usuarioId: c.id, canchaId: cancha.id, fecha: fecha(), inicio: 22, horas: 2, clave: randomUUID(), totalVisto: '160.00' }))
-      .rejects.toThrow(/atendemos de 8:00 a 23:00/);
+      .rejects.toThrow(/atendemos de 8\u00a0a\.\u00a0m\. a 11\u00a0p\.\u00a0m\./);
   });
 
   it('rechaza si una hora intermedia está ocupada (responde 409 y muestra la grilla)', async () => {
@@ -237,7 +237,7 @@ describe('reglas al reservar', () => {
     const c = await crearClienteDirecto(503);
     const base = { usuarioId: c.id, canchaId: cancha.id, fecha: fecha(5), horas: 1, totalVisto: '60.00' };
     const primera = await crearReserva({ ...base, inicio: 8, clave: randomUUID() });
-    await expect(crearReserva({ ...base, inicio: 9, clave: randomUUID() })).rejects.toThrow(/pendiente de pago/);
+    await expect(crearReserva({ ...base, inicio: 9, clave: randomUUID() })).rejects.toThrow(/sin pagar/);
     await pool.query("UPDATE reservas SET estado = 'CONFIRMADA' WHERE id = $1", [primera.id]);
     await crearReserva({ ...base, inicio: 9, clave: randomUUID() });
     await pool.query("UPDATE reservas SET estado = 'CONFIRMADA' WHERE cliente_id = $1", [c.id]);

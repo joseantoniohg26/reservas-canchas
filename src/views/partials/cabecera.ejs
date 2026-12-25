@@ -7,7 +7,8 @@
   <title><%= titulo %> · <%= locals.negocio ? negocio.nombre_complejo : 'Reservas de canchas' %></title>
   <link rel="icon" href="<%= recurso('/img/icono.png') %>" type="image/png">
   <link rel="apple-touch-icon" href="<%= recurso('/img/icono.png') %>">
-  <link rel="preload" href="/fuentes/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fuentes/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fuentes/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="<%= recurso('/css/estilos.css') %>">
   <script src="<%= recurso('/js/un-envio.js') %>" defer></script>
 </head>
@@ -23,7 +24,6 @@
       <% } %>
     </a>
     <nav class="menu" aria-label="Principal">
-      <a class="menu__enlace" href="/canchas">Canchas</a>
       <% if (locals.usuario) { %>
         <% if (locals.esAdmin) { %>
           <a class="menu__enlace" href="/admin">Panel</a>
@@ -37,11 +37,11 @@
         </form>
       <% } else { %>
         <a class="menu__enlace" href="/login">Ingresar</a>
-        <a class="menu__enlace menu__enlace--destacado" href="/registro">Crear cuenta</a>
+        <a class="menu__enlace menu__enlace--crear" href="/registro">Crear cuenta</a>
       <% } %>
     </nav>
   </header>
-  <main id="contenido" class="contenido">
+  <main id="contenido" class="contenido<%= locals.completo ? ' contenido--completo' : '' %>">
     <% if (locals.aviso) { %>
       <p class="aviso" role="status"><%= aviso %></p>
     <% } %>

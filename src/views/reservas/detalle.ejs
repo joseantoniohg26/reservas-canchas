@@ -1,52 +1,64 @@
 <%- include('../partials/cabecera') %>
-<% const claseEstado = { PENDIENTE_PAGO: 'proceso', EN_VERIFICACION: 'proceso', CONFIRMADA: 'ok', COMPLETADA: 'ok' }; %>
+<%
+  const TITULOS = {
+    PENDIENTE_PAGO: vencida ? 'Se acabó el tiempo para pagar' : 'Paga el adelanto',
+    EN_VERIFICACION: 'Estamos revisando tu pago',
+    CONFIRMADA: 'Tu cancha está separada',
+    RECHAZADA: 'No encontramos tu pago',
+    EXPIRADA: 'Se acabó el tiempo para pagar',
+    COMPLETADA: 'Ya jugaste esta hora',
+    NO_ASISTIO: 'No viniste a esta hora',
+    CANCELADA_CLIENTE: 'Cancelaste esta reserva',
+    CANCELADA_ADMIN: 'Tuvimos que cancelar tu reserva',
+  };
+  const adelanto = Number(reserva.monto_adelanto);
+%>
 
 <section class="tarjeta tarjeta--ancha" data-reserva-id="<%= reserva.id %>">
-  <span class="insignia insignia--<%= claseEstado[reserva.estado] ?? 'gris' %>"><%= nombresEstado[reserva.estado] %></span>
-  <h1 class="tarjeta__titulo"><%= reserva.cancha %></h1>
-  <p class="resumen__cuando"><%= formato.rango(reserva.inicio, reserva.fin) %> · <%= reserva.horas %> h</p>
-
-  <dl class="datos">
-    <dt>Total</dt><dd><%= formato.soles(reserva.precio_total) %></dd>
-    <% if (Number(reserva.monto_adelanto) > 0) { %><dt>Adelanto</dt><dd><%= formato.soles(reserva.monto_adelanto) %></dd><% } %>
-    <% if (reserva.devolucion === 'PENDIENTE') { %><dt>Devolución</dt><dd>Pendiente: el complejo te devolverá el adelanto</dd><% } %>
-    <% if (reserva.devolucion === 'DEVUELTA') { %><dt>Devolución</dt><dd>Adelanto devuelto</dd><% } %>
-    <% if (reserva.motivo) { %><dt>Motivo</dt><dd><%= reserva.motivo %></dd><% } %>
-  </dl>
+  <h1 class="titulo"><%= TITULOS[reserva.estado] %></h1>
+  <%- include('../partials/_turno', { desde: formato.horaNumero(reserva.inicio), hasta: formato.horaNumero(reserva.fin), fecha: reserva.inicio, estado: reserva.cancha }) %>
 
   <% if (reserva.estado === 'PENDIENTE_PAGO' && !vencida) { %>
     <div class="pago" id="pago">
-      <h2 class="resumen__subtitulo">Paga el adelanto</h2>
       <p class="cuenta" data-expira="<%= reserva.expira_en.toISOString() %>">
-        Te quedan <strong class="cuenta__tiempo">--:--</strong> minutos (hasta las <%= formato.horaDe(reserva.expira_en) %>)
+        <strong class="cuenta__tiempo">--:--</strong> minutos para pagar, hasta <%= formato.laHoraConMinutos(reserva.expira_en) %>
       </p>
-      <p>1. Yapea <strong class="pago__monto"><%= formato.soles(reserva.monto_adelanto) %></strong> al número
-        <strong class="pago__numero"><%= config.yape_numero %></strong> (<%= config.yape_titular %>).</p>
+      <p>Yapea <strong class="pago__monto"><%= formato.soles(reserva.monto_adelanto) %></strong> al
+        <strong class="pago__numero"><%= config.yape_numero %></strong>, a nombre de <%= config.yape_titular %>.</p>
       <% if (imagen('yape-qr')) { %><img class="pago__qr" src="<%= imagen('yape-qr') %>" alt="Código QR de Yape de <%= config.yape_titular %>" width="220" height="220"><% } %>
-      <p>2. Escribe el <strong>número de operación</strong> que aparece en tu constancia de Yape:</p>
       <form method="post" action="/mis-reservas/<%= reserva.id %>/pago" class="formulario" data-un-envio novalidate>
         <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
-        <%- include('../partials/campo', { nombre: 'numero_operacion', etiqueta: 'Número de operación', tipo: 'text', valor: valorPago, error: errorPago, inputmode: 'numeric', maxlength: 12, pattern: '[0-9]{6,12}', ayuda: 'Solo números' }) %>
-        <button type="submit" class="boton boton--principal boton--ancho" data-enviando="Enviando…">Ya pagué</button>
+        <%- include('../partials/campo', { nombre: 'numero_operacion', etiqueta: 'Número de operación', tipo: 'text', valor: valorPago, error: errorPago, inputmode: 'numeric', maxlength: 12, pattern: '[0-9]{6,12}', ayuda: 'Sale en tu constancia de Yape. Son de 6 a 12 números.' }) %>
+        <button type="submit" class="boton boton--reservar boton--ancho" data-enviando="Enviando…">Enviar número de operación</button>
       </form>
-      <p class="pago__nota">Si no registras el pago a tiempo, la reserva se libera para otros.</p>
     </div>
     <script src="<%= recurso('/js/cuenta-regresiva.js') %>" defer></script>
-  <% } else if (vencida) { %>
-    <p class="alerta">Se acabó el tiempo para pagar: la reserva se está liberando. Puedes hacer una nueva.</p>
+  <% } else if (vencida || reserva.estado === 'EXPIRADA') { %>
+    <p class="alerta">La hora vuelve a quedar libre. Si todavía la quieres, resérvala de nuevo.</p>
+    <a class="boton boton--reservar" href="/">Ver horas libres</a>
   <% } else if (reserva.estado === 'EN_VERIFICACION') { %>
-    <p class="aviso">Recibimos tu número de operación <strong><%= reserva.numero_operacion %></strong>. El complejo está verificando tu pago; la reserva ya no expira.</p>
+    <p>Recibimos tu número de operación <strong><%= reserva.numero_operacion %></strong>. La hora sigue siendo tuya mientras lo revisamos. Esta página cambia sola cuando terminemos; si no cambia, vuelve a cargarla.</p>
+    <p>¿Está demorando? Llámanos al <a href="tel:+51<%= config.telefono %>"><%= config.telefono %></a>.</p>
   <% } else if (reserva.estado === 'CONFIRMADA') { %>
-    <p class="aviso">Tu cancha está separada. ¡Nos vemos en el complejo!</p>
+    <p>Te esperamos en <strong><%= config.direccion %></strong>.</p>
   <% } else if (reserva.estado === 'RECHAZADA') { %>
-    <p class="alerta">El complejo no encontró tu pago, así que la reserva se anuló. Si crees que es un error, comunícate al <a href="tel:+51<%= config.telefono %>"><%= config.telefono %></a>.</p>
+    <p class="alerta">Anulamos la reserva porque no nos llegó ese pago. Si ya yapeaste, llámanos al <a href="tel:+51<%= config.telefono %>"><%= config.telefono %></a> con tu constancia.</p>
   <% } %>
+
+  <dl class="datos">
+    <dt>Total</dt><dd><%= formato.soles(reserva.precio_total) %></dd>
+    <% if (adelanto > 0) { %><dt>Adelanto</dt><dd><%= formato.soles(reserva.monto_adelanto) %></dd><% } %>
+    <% if (reserva.estado === 'CONFIRMADA') { %><dt>Pagas en la cancha</dt><dd><%= formato.soles((Number(reserva.precio_total) - adelanto).toFixed(2)) %></dd><% } %>
+    <% if (reserva.devolucion === 'PENDIENTE') { %><dt>Devolución</dt><dd>Te debemos el adelanto</dd><% } %>
+    <% if (reserva.devolucion === 'DEVUELTA') { %><dt>Devolución</dt><dd>Ya te devolvimos el adelanto</dd><% } %>
+    <% if (reserva.motivo) { %><dt>Motivo</dt><dd><%= reserva.motivo %></dd><% } %>
+  </dl>
 
   <% if (politica.puede && !vencida) { %>
     <form method="post" action="/mis-reservas/<%= reserva.id %>/cancelar" class="formulario" data-un-envio>
       <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
-      <% const nota = politica.devolucion === 'PENDIENTE' ? 'Si cancelas ahora, se te devuelve el adelanto.'
-           : (reserva.estado === 'CONFIRMADA' && Number(reserva.monto_adelanto) > 0 ? 'Si cancelas ahora, no hay devolución del adelanto.' : null); %>
+      <% const nota = politica.devolucion === 'PENDIENTE' ? 'Si cancelas ahora, te devolvemos el adelanto.'
+           : (reserva.estado === 'CONFIRMADA' && adelanto > 0 ? 'Si cancelas ahora, no te devolvemos el adelanto.' : null); %>
       <% if (nota) { %><p class="tarjeta__nota"><%= nota %></p><% } %>
       <button type="submit" class="boton boton--secundario" data-enviando="Cancelando…">Cancelar reserva</button>
     </form>

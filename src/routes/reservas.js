@@ -14,8 +14,7 @@ import {
 import { obtenerConfiguracion } from '../services/configuracion.js';
 import { ErrorReserva, ErrorPrecioCambiado } from '../services/errores.js';
 import { NOMBRES_ESTADO, ESTADOS_ACTIVOS } from '../services/estados.js';
-import { TIPOS_CANCHA } from '../validators/negocio.js';
-import { fechasElegibles } from './canchas-publicas.js';
+import { datosDeGrilla } from './canchas-publicas.js';
 
 export const rutasReservas = Router();
 const soloCliente = requiereRol('CLIENTE');
@@ -34,10 +33,10 @@ async function horasPosibles(canchaId, fecha, inicio) {
 /**
  * Muestra el resumen. Si el horario ya no se puede reservar, vuelve a la grilla con el motivo.
  */
-async function mostrarResumen(req, res, { params, estado = 200, errores = {}, alerta = null, clave = randomUUID() }) {
+async function mostrarResumen(req, res, { params, estado = 200, errores = {}, alerta = null, verReservas = false, clave = randomUUID() }) {
   const posibles = await horasPosibles(params.cancha, params.fecha, params.inicio);
   if (!posibles.length) {
-    req.avisar('Ese horario ya no está libre. Elige otro.');
+    req.avisar('Esa hora ya no está libre. Elige otra.');
     return res.redirect(urlGrilla(params.cancha, params.fecha));
   }
   const horas = posibles.includes(params.horas) ? params.horas : posibles.at(-1);
@@ -50,14 +49,14 @@ async function mostrarResumen(req, res, { params, estado = 200, errores = {}, al
     return res.redirect(urlGrilla(params.cancha, params.fecha));
   }
   res.status(estado).render('reservas/resumen', {
-    titulo: 'Confirmar reserva', ...datos, params: { ...params, horas }, posibles, tipos: TIPOS_CANCHA, errores, alerta, clave,
+    titulo: 'Confirmar reserva', ...datos, params: { ...params, horas }, posibles, errores, alerta, verReservas, clave,
   });
 }
 
 rutasReservas.get('/reservar', soloCliente, async (req, res) => {
   const { datos, errores } = validar(resumenEsquema, req.query);
   if (errores) {
-    req.avisar('Elige un horario en la grilla de la cancha.');
+    req.avisar('Elige primero una hora libre.');
     return res.redirect('/canchas');
   }
   await mostrarResumen(req, res, { params: datos });
@@ -75,7 +74,7 @@ rutasReservas.post('/reservar', soloCliente, async (req, res, next) => {
       usuarioId: req.usuario.id, canchaId: datos.cancha, fecha: datos.fecha, inicio: datos.inicio,
       horas: datos.horas, clave: datos.clave, totalVisto: datos.total_visto,
     });
-    if (!repetida) req.avisar('¡Reserva creada!');
+    if (!repetida) req.avisar('Listo, tu hora está apartada.');
     return res.redirect(`/mis-reservas/${id}`);
   } catch (error) {
     if (error instanceof ErrorPrecioCambiado) {
@@ -87,12 +86,9 @@ rutasReservas.post('/reservar', soloCliente, async (req, res, next) => {
       // Alguien ganó el horario: se responde 409 y se muestra la grilla actualizada.
       const disponibilidad = await obtenerDisponibilidad(datos.cancha, datos.fecha);
       if (!disponibilidad || disponibilidad.fechaInvalida) return res.redirect('/canchas');
-      return res.status(409).render('canchas/grilla', {
-        titulo: disponibilidad.cancha.nombre, tipos: TIPOS_CANCHA, ...disponibilidad,
-        fechas: fechasElegibles(disponibilidad.ventana), alerta: error.message,
-      });
+      return res.status(409).render('canchas/grilla', { ...await datosDeGrilla(disponibilidad), alerta: error.message });
     }
-    return mostrarResumen(req, res, { params: datos, estado: error.estado, alerta: error.message, clave: datos.clave });
+    return mostrarResumen(req, res, { params: datos, estado: error.estado, alerta: error.message, verReservas: true, clave: datos.clave });
   }
 });
 
@@ -115,8 +111,8 @@ async function mostrarDetalle(req, res, next, estado = 200, extra = {}) {
   if (!reserva) return next(); // ajena o inexistente: 404, sin revelar cuál de las dos
   const config = await obtenerConfiguracion();
   res.status(estado).render('reservas/detalle', {
-    titulo: `Reserva #${reserva.id}`, reserva, config, nombresEstado: NOMBRES_ESTADO,
-    politica: politicaCancelacion(reserva, config), tipos: TIPOS_CANCHA,
+    titulo: `Reserva #${reserva.id}`, reserva, config,
+    politica: politicaCancelacion(reserva, config),
     vencida: reserva.estado === 'PENDIENTE_PAGO' && reserva.expira_en <= new Date(),
     errorPago: null, valorPago: '', ...extra,
   });
@@ -135,7 +131,6 @@ rutasReservas.post('/mis-reservas/:id/pago', soloCliente, async (req, res, next)
   try {
     const reserva = await registrarPago(id, req.usuario.id, datos.numero_operacion);
     if (!reserva) return next();
-    req.avisar('¡Gracias! Registramos tu pago. El complejo lo verificará en breve.');
     res.redirect(`/mis-reservas/${id}`);
   } catch (error) {
     if (!(error instanceof ErrorReserva)) throw error;
@@ -150,8 +145,8 @@ rutasReservas.post('/mis-reservas/:id/cancelar', soloCliente, async (req, res, n
     const cancelada = await cancelarReservaCliente(id, req.usuario.id);
     if (!cancelada) return next();
     req.avisar(cancelada.devolucion === 'PENDIENTE'
-      ? 'Reserva cancelada. El complejo te devolverá el adelanto.'
-      : 'Reserva cancelada.');
+      ? 'Listo, la cancelamos. Te vamos a devolver el adelanto.'
+      : 'Listo, la cancelamos.');
   } catch (error) {
     if (!(error instanceof ErrorReserva)) throw error;
     req.avisar(error.message);

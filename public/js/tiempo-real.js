@@ -16,12 +16,11 @@
     const reservable = grilla.dataset.reservable === 'si';
     const textos = {
       LIBRE: ['Libre', 'libre'],
-      EN_PROCESO: ['En proceso', 'proceso'],
-      OCUPADO: ['Ocupado', 'ocupado'],
-      NO_DISPONIBLE: ['No disponible', 'no-disponible'],
+      EN_PROCESO: ['La están pagando', 'proceso'],
+      OCUPADO: ['Ocupada', 'ocupado'],
+      NO_DISPONIBLE: ['No se alquila', 'no-disponible'],
     };
-    const motivos = { pasado: 'Ya pasó', bloqueado: 'Bloqueado' };
-    const hora = (h) => `${String(h).padStart(2, '0')}:00`;
+    const mitad = (h) => (h % 24 < 12 ? 'a.\u00a0m.' : 'p.\u00a0m.');
     const elemento = (etiqueta, clase, texto) => {
       const nodo = document.createElement(etiqueta);
       if (clase) nodo.className = clase;
@@ -32,39 +31,61 @@
     const dibujarBloque = (b, anterior) => {
       const [texto, clase] = textos[b.estado];
       const enlace = b.estado === 'LIBRE' && reservable;
-      const item = elemento('li', 'grilla__item');
+      const item = elemento('li', `grilla__item${b.motivo === 'pasado' ? ' grilla__item--paso' : ''}`);
       item.dataset.hora = b.hora;
       item.dataset.estado = b.estado;
       const caja = elemento(enlace ? 'a' : 'div', `bloque bloque--${clase}`);
       if (enlace) caja.href = `/reservar?cancha=${canchaId}&fecha=${fecha}&inicio=${b.hora}`;
       if (anterior && anterior !== b.estado) caja.classList.add('bloque--cambio');
-      caja.append(elemento('span', 'bloque__hora', hora(b.hora)));
-      const detalle = elemento('span', 'bloque__detalle');
+      const hora = elemento('span', 'bloque__hora', `${b.hora % 12 || 12}:00 `);
+      hora.append(elemento('small', '', mitad(b.hora)));
+      caja.append(hora, elemento('span', 'bloque__estado', b.motivo === 'pasado' ? 'Ya pasó' : texto));
       if (b.estado === 'LIBRE') {
-        detalle.append(elemento('span', 'bloque__precio', `S/ ${b.precio}${b.nocturna ? ' · noche' : ''}`));
+        caja.append(elemento('span', 'bloque__precio', `S/\u00a0${b.precio.replace(/\.00$/, '')}`));
       }
-      detalle.append(elemento('span', 'bloque__estado', b.motivo ? motivos[b.motivo] : texto));
-      if (enlace) detalle.append(elemento('span', 'bloque__accion', 'Reservar'));
-      caja.append(detalle);
       item.append(caja);
       return item;
+    };
+
+    /** Las horas de día van en una mitad de la cancha y las de noche en la otra. */
+    const dibujarTodo = (bloques) => {
+      for (const lista of grilla.querySelectorAll('[data-mitad]')) {
+        lista.replaceChildren(...bloques
+          .filter((b) => b.nocturna === (lista.dataset.mitad === 'noche'))
+          .map((b) => dibujarBloque(b)));
+      }
+    };
+
+    const dibujarPasadas = (bloques) => {
+      const ultima = bloques.findLast((b) => b.motivo === 'pasado');
+      const aviso = document.getElementById('ya-paso');
+      aviso.hidden = !ultima;
+      if (!ultima) return;
+      const desde = (ultima.hora + 1) % 12 || 12;
+      const texto = ultima.hora === 23 ? 'la medianoche' : `${desde === 1 ? 'la' : 'las'} ${desde}\u00a0${mitad(ultima.hora + 1)}`;
+      aviso.querySelector('span').textContent = texto;
     };
 
     const sinEspacios = (nodo) => nodo.textContent.replace(/\s/g, '');
 
     const dibujar = (datos) => {
       if (datos.inactiva || !datos.abierto) {
-        grilla.replaceChildren(elemento('li', 'alerta alerta--info',
-          datos.inactiva ? 'Esta cancha ya no está disponible.' : 'El complejo no atiende este día.'));
-        anunciar('La disponibilidad cambió.');
+        grilla.replaceChildren(elemento('p', 'alerta alerta--info',
+          datos.inactiva ? 'Esta cancha ya no se alquila.' : 'Este día no atendemos. Elige otro.'));
+        anunciar('Este día ya no hay horas para reservar.');
+        grilla.dispatchEvent(new CustomEvent('grilla:cambio'));
         return;
       }
       const actuales = [...grilla.querySelectorAll('[data-hora]')];
       const mismasHoras = actuales.length === datos.bloques.length
         && actuales.every((li, i) => Number(li.dataset.hora) === datos.bloques[i].hora);
+      dibujarPasadas(datos.bloques);
       if (!mismasHoras) {
-        grilla.replaceChildren(...datos.bloques.map((b) => dibujarBloque(b)));
-        anunciar('Los horarios se actualizaron.');
+        // Cambió el horario de atención, o el día estaba cerrado y ahora abre.
+        if (!grilla.querySelector('[data-mitad]')) return window.location.reload();
+        dibujarTodo(datos.bloques);
+        anunciar('Las horas se actualizaron.');
+        grilla.dispatchEvent(new CustomEvent('grilla:cambio'));
         return;
       }
       // Solo se reemplazan las horas que cambiaron: así no se pierde el foco ni un toque a medias.
@@ -75,7 +96,10 @@
         actuales[i].replaceWith(nuevo);
         cambios += 1;
       });
-      if (cambios) anunciar('Los horarios se actualizaron.');
+      if (cambios) {
+        anunciar('Las horas se actualizaron.');
+        grilla.dispatchEvent(new CustomEvent('grilla:cambio'));
+      }
     };
 
     // Pide la grilla actual al servidor. Hace falta porque los avisos que salieron mientras no había

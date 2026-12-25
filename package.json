@@ -16,7 +16,8 @@
     "admin:recuperar": "node scripts/admin-recuperar.js"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/sofia-sans": "^5.3.1",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1",
     "bcrypt": "^6.0.0",
     "connect-pg-simple": "^10.0.0",
     "ejs": "^7.0.2",

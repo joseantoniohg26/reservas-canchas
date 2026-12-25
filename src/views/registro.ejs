@@ -1,8 +1,8 @@
 <%- include('partials/cabecera') %>
 
 <section class="tarjeta">
-  <h1 class="tarjeta__titulo">Crear cuenta</h1>
-  <p class="tarjeta__texto">Con tu cuenta podrás reservar canchas y ver tus reservas.</p>
+  <h1 class="titulo">Crea tu cuenta</h1>
+  <p>Se hace una sola vez. <%= siguiente?.startsWith('/reservar') ? 'Al terminar vuelves a la hora que elegiste.' : 'Con ella reservas y ves tus horas.' %></p>
 
   <form method="post" action="/registro" class="formulario" novalidate>
     <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
