@@ -10,7 +10,9 @@ const base = {
   horas: entero('La cantidad de horas', 1, 3),
 };
 
-export const resumenEsquema = z.object({ ...base, horas: base.horas.default('1') });
+// Al tocar una hora en la grilla no viene la duración: se empieza en 1 hora.
+// Va como número porque default() entrega el valor ya convertido, sin pasar por entero().
+export const resumenEsquema = z.object({ ...base, horas: base.horas.default(1) });
 
 export const confirmarEsquema = z.object({
   ...base,

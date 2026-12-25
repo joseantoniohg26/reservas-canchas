@@ -92,6 +92,58 @@ describe('flujo completo de reserva', () => {
     expect(grilla.html).toMatch(/data-hora="18" data-estado="EN_PROCESO"/);
   });
 
+  it('al tocar una hora en la grilla el resumen empieza en 1 hora, con el precio de esa hora', async () => {
+    const { nav, id } = await nuevoCliente();
+    const grilla = await nav.get(`/canchas/${cancha.id}?fecha=${fecha(12)}`);
+    // Se sigue el enlace real de la grilla, no una dirección armada en la prueba.
+    const enlace = grilla.html.match(/href="(\/reservar\?[^"]*inicio=10)"/)[1].replaceAll('&amp;', '&');
+    const { html } = await nav.get(enlace);
+    expect(html).toContain('10:00–11:00');
+    expect(html).toMatch(/name="horas" value="1"/);
+    expect(html).toMatch(/name="total_visto" value="60\.00"/);
+
+    const campo = (nombre) => html.match(new RegExp(`name="${nombre}" value="([^"]+)"`))[1];
+    await nav.post('/reservar', {
+      cancha: campo('cancha'), fecha: campo('fecha'), inicio: campo('inicio'), horas: campo('horas'),
+      clave: campo('clave'), total_visto: campo('total_visto'), acepto: 'on',
+    }, { desde: enlace });
+    const { rows } = await pool.query('SELECT horas, precio_total FROM reservas WHERE cliente_id = $1', [id]);
+    expect(rows).toEqual([{ horas: 1, precio_total: '60.00' }]);
+  });
+
+  it('un cliente nuevo elige su hora, crea su cuenta y vuelve a esa misma hora', async () => {
+    const nav = crearNavegador(servidor.base);
+    const eleccion = `/reservar?cancha=${cancha.id}&fecha=${fecha(12)}&inicio=15`;
+    const login = await nav.get((await nav.get(eleccion)).ubicacion);
+    const aRegistro = login.html.match(/href="(\/registro[^"]*)"[^>]*>Crea una aquí/)[1].replaceAll('&amp;', '&');
+    const registro = await nav.get(aRegistro);
+    const siguiente = registro.html.match(/name="siguiente" value="([^"]+)"/)[1].replaceAll('&amp;', '&');
+    expect(siguiente).toBe(eleccion);
+
+    n += 1;
+    const datos = {
+      nombres: 'Nuevo', apellidos: 'Cliente', celular: `98${String(n).padStart(7, '0')}`, correo: `nuevo${n}@ejemplo.com`,
+      password: 'Cancha2026', confirmacion: 'Cancha2026', siguiente,
+    };
+    // Si se equivoca en un dato, la hora elegida tampoco se pierde.
+    const conError = await nav.post('/registro', { ...datos, confirmacion: 'otra' }, { desde: aRegistro });
+    expect(conError.html).toMatch(/name="siguiente" value="\/reservar/);
+
+    const listo = await nav.post('/registro', datos, { desde: aRegistro });
+    expect(listo.ubicacion).toBe(eleccion);
+    expect((await nav.get(listo.ubicacion)).html).toContain('15:00–16:00');
+  });
+
+  it('el registro no redirige a otro sitio', async () => {
+    const nav = crearNavegador(servidor.base);
+    n += 1;
+    const respuesta = await nav.post('/registro', {
+      nombres: 'Nuevo', apellidos: 'Cliente', celular: `98${String(n).padStart(7, '0')}`, correo: `nuevo${n}@ejemplo.com`,
+      password: 'Cancha2026', confirmacion: 'Cancha2026', siguiente: '//sitio-malicioso.com',
+    });
+    expect(respuesta.ubicacion).toBe('/');
+  });
+
   it('sin marcar "Acepto las condiciones" no se reserva', async () => {
     const { nav, id } = await nuevoCliente();
     const { respuesta } = await reservar(nav, { inicio: 9, horas: 1, acepto: false });

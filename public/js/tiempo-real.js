@@ -50,19 +50,71 @@
       return item;
     };
 
-    socket.on('connect', () => socket.emit('grilla:unirse', { canchaId, fecha }));
-    socket.on('horario:actualizado', (datos) => {
-      if (datos.canchaId !== canchaId || datos.fecha !== fecha) return;
+    const sinEspacios = (nodo) => nodo.textContent.replace(/\s/g, '');
+
+    const dibujar = (datos) => {
       if (datos.inactiva || !datos.abierto) {
         grilla.replaceChildren(elemento('li', 'alerta alerta--info',
           datos.inactiva ? 'Esta cancha ya no está disponible.' : 'El complejo no atiende este día.'));
         anunciar('La disponibilidad cambió.');
         return;
       }
-      const anteriores = new Map([...grilla.querySelectorAll('[data-hora]')].map((li) => [Number(li.dataset.hora), li.dataset.estado]));
-      grilla.replaceChildren(...datos.bloques.map((b) => dibujarBloque(b, anteriores.get(b.hora))));
-      anunciar('Los horarios se actualizaron.');
+      const actuales = [...grilla.querySelectorAll('[data-hora]')];
+      const mismasHoras = actuales.length === datos.bloques.length
+        && actuales.every((li, i) => Number(li.dataset.hora) === datos.bloques[i].hora);
+      if (!mismasHoras) {
+        grilla.replaceChildren(...datos.bloques.map((b) => dibujarBloque(b)));
+        anunciar('Los horarios se actualizaron.');
+        return;
+      }
+      // Solo se reemplazan las horas que cambiaron: así no se pierde el foco ni un toque a medias.
+      let cambios = 0;
+      datos.bloques.forEach((b, i) => {
+        const nuevo = dibujarBloque(b, actuales[i].dataset.estado);
+        if (actuales[i].dataset.estado === b.estado && sinEspacios(actuales[i]) === sinEspacios(nuevo)) return;
+        actuales[i].replaceWith(nuevo);
+        cambios += 1;
+      });
+      if (cambios) anunciar('Los horarios se actualizaron.');
+    };
+
+    // Pide la grilla actual al servidor. Hace falta porque los avisos que salieron mientras no había
+    // conexión se pierden, y porque el paso de la hora (una hora que ya venció) no genera ningún aviso.
+    let version = 0;
+    const ponerAlDia = async () => {
+      version += 1;
+      const pedida = version;
+      try {
+        const respuesta = await fetch(`/api/canchas/${canchaId}/disponibilidad?fecha=${fecha}`, { cache: 'no-store' });
+        const datos = respuesta.ok ? await respuesta.json() : null;
+        if (pedida !== version) return; // mientras tanto llegó un aviso más nuevo
+        if (datos) dibujar(datos);
+        else if (respuesta.status === 404) dibujar({ inactiva: true });
+        else if (respuesta.status === 400) window.location.assign(`/canchas/${canchaId}`); // ese día ya pasó
+      } catch {
+        // Sin internet: el aviso de la página ya lo dice, y se reintenta solo.
+      }
+    };
+
+    const sinConexion = document.getElementById('sin-conexion');
+    let esperaAviso;
+    socket.on('connect', () => {
+      clearTimeout(esperaAviso);
+      if (sinConexion) sinConexion.hidden = true;
+      socket.emit('grilla:unirse', { canchaId, fecha });
+      ponerAlDia();
     });
+    socket.on('disconnect', () => {
+      // Un corte de un par de segundos no merece asustar a nadie.
+      esperaAviso = setTimeout(() => { if (sinConexion) sinConexion.hidden = false; }, 3000);
+    });
+    socket.on('horario:actualizado', (datos) => {
+      if (datos.canchaId !== canchaId || datos.fecha !== fecha) return;
+      version += 1;
+      dibujar(datos);
+    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) ponerAlDia(); });
+    setInterval(() => { if (!document.hidden) ponerAlDia(); }, 60_000);
   }
 
   // ---------- Detalle de una reserva del cliente ----------

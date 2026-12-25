@@ -6,6 +6,7 @@
 
   <form method="post" action="/registro" class="formulario" novalidate>
     <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
+    <% if (siguiente) { %><input type="hidden" name="siguiente" value="<%= siguiente %>"><% } %>
     <%- include('partials/campo', { nombre: 'nombres', etiqueta: 'Nombres', valor: valores.nombres, error: errores.nombres, autocomplete: 'given-name', maxlength: 50 }) %>
     <%- include('partials/campo', { nombre: 'apellidos', etiqueta: 'Apellidos', valor: valores.apellidos, error: errores.apellidos, autocomplete: 'family-name', maxlength: 50 }) %>
     <%- include('partials/campo', { nombre: 'celular', etiqueta: 'Celular', tipo: 'tel', valor: valores.celular, error: errores.celular, autocomplete: 'tel-national', inputmode: 'numeric', maxlength: 9, pattern: '9[0-9]{8}', ayuda: '9 dígitos, empieza con 9' }) %>
@@ -15,7 +16,7 @@
     <button type="submit" class="boton boton--principal boton--ancho">Crear cuenta</button>
   </form>
 
-  <p class="tarjeta__pie">¿Ya tienes cuenta? <a href="/login">Ingresa aquí</a></p>
+  <p class="tarjeta__pie">¿Ya tienes cuenta? <a href="/login<%= siguiente ? `?siguiente=${encodeURIComponent(siguiente)}` : '' %>">Ingresa aquí</a></p>
 </section>
 
 <%- include('partials/pie') %>
