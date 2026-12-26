@@ -93,9 +93,12 @@ async function buscarPorClave(db, clave) {
  * `clave` es la clave de idempotencia del formulario: si el mismo formulario llega dos veces
  * (doble clic, dos pestañas, botón atrás), se devuelve la reserva ya creada en vez de otra.
  *
+ * `pagaTodo`: el cliente yapea el total en vez del adelanto. `monto_adelanto` guarda siempre lo que
+ * se paga por Yape, así la verificación, la devolución y los reportes no cambian.
+ *
  * @returns {{ id: number, repetida: boolean }}
  */
-export async function crearReserva({ usuarioId, canchaId, fecha, inicio, horas, clave, totalVisto }) {
+export async function crearReserva({ usuarioId, canchaId, fecha, inicio, horas, clave, totalVisto, pagaTodo = false }) {
   const resultado = await enTransaccion(async (cliente) => {
     const previa = await buscarPorClave(cliente, clave);
     if (previa) return { previa };
@@ -153,6 +156,7 @@ export async function crearReserva({ usuarioId, canchaId, fecha, inicio, horas, 
     }
 
     const exigeAdelanto = datos.config.exige_adelanto;
+    const pagaAhora = exigeAdelanto && pagaTodo ? datos.precio.total : datos.precio.adelanto;
     try {
       const { rows } = await cliente.query(
         `INSERT INTO reservas (cancha_id, cliente_id, cliente_nombre, cliente_celular, rango, horas,
@@ -163,7 +167,7 @@ export async function crearReserva({ usuarioId, canchaId, fecha, inicio, horas, 
          RETURNING id`,
         [
           canchaId, usuarioId, `${usuario.nombres} ${usuario.apellidos}`, usuario.celular,
-          datos.desde.toISO(), datos.hasta.toISO(), horas, datos.precio.total, datos.precio.adelanto,
+          datos.desde.toISO(), datos.hasta.toISO(), horas, datos.precio.total, pagaAhora,
           exigeAdelanto ? 'PENDIENTE_PAGO' : 'CONFIRMADA', exigeAdelanto ? 'YAPE' : 'EFECTIVO',
           datos.config.minutos_pago, clave,
         ],

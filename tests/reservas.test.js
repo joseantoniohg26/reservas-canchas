@@ -27,7 +27,7 @@ async function registrar(nav, i) {
 }
 
 /** Abre el resumen y lo confirma, como haría el cliente en el navegador. */
-async function reservar(nav, { inicio = 18, horas = 2, dia = fecha(), acepto = true, total, canchaId = cancha.id } = {}) {
+async function reservar(nav, { inicio = 18, horas = 2, dia = fecha(), acepto = true, total, canchaId = cancha.id, pago } = {}) {
   const url = `/reservar?cancha=${canchaId}&fecha=${dia}&inicio=${inicio}&horas=${horas}`;
   const resumen = await nav.get(url);
   const campo = (nombre) => resumen.html.match(new RegExp(`name="${nombre}" value="([^"]+)"`))?.[1];
@@ -36,6 +36,7 @@ async function reservar(nav, { inicio = 18, horas = 2, dia = fecha(), acepto = t
     clave: campo('clave'), total_visto: total ?? campo('total_visto'),
   };
   if (acepto) formulario.acepto = 'on';
+  if (pago) formulario.pago = pago;
   const respuesta = await nav.post('/reservar', formulario, { desde: url });
   return { resumen, formulario, respuesta, url };
 }
@@ -159,6 +160,61 @@ describe('flujo completo de reserva', () => {
     await pool.query('UPDATE configuracion SET exige_adelanto = true');
     const { rows } = await pool.query('SELECT estado, monto_adelanto, metodo_pago, expira_en FROM reservas WHERE cliente_id = $1', [id]);
     expect(rows[0]).toEqual({ estado: 'CONFIRMADA', monto_adelanto: '0.00', metodo_pago: 'EFECTIVO', expira_en: null });
+  });
+
+  it('pagar todo: se yapea el total y en la cancha ya no debe nada', async () => {
+    const { nav } = await nuevoCliente();
+    const { resumen, respuesta } = await reservar(nav, { inicio: 17, horas: 2, dia: fecha(13), pago: 'COMPLETO' });
+    expect(resumen.html).toMatch(/value="ADELANTO" checked/); // si no elige nada, paga el adelanto
+    const id = Number(respuesta.ubicacion.split('/').pop());
+    const guardada = async () => (await pool.query('SELECT estado, precio_total, monto_adelanto, devolucion FROM reservas WHERE id = $1', [id])).rows[0];
+    expect(await guardada()).toMatchObject({ estado: 'PENDIENTE_PAGO', precio_total: '140.00', monto_adelanto: '140.00' });
+    const porPagar = (await nav.get(respuesta.ubicacion)).html;
+    expect(porPagar).toContain('Paga tu reserva');
+    expect(porPagar).toContain('<strong class="pago__monto">S/ 140.00</strong>');
+
+    await pool.query("UPDATE reservas SET estado = 'CONFIRMADA', expira_en = NULL WHERE id = $1", [id]);
+    const confirmada = (await nav.get(respuesta.ubicacion)).html;
+    expect(confirmada).toContain('Nada, ya pagaste todo');
+    expect(confirmada).toContain('Si cancelas ahora, te devolvemos lo que pagaste.');
+    await nav.post(`${respuesta.ubicacion}/cancelar`, {}, { desde: respuesta.ubicacion });
+    expect(await guardada()).toMatchObject({ estado: 'CANCELADA_CLIENTE', monto_adelanto: '140.00', devolucion: 'PENDIENTE' });
+  });
+
+  it('una opción de pago inventada se rechaza y no crea la reserva', async () => {
+    const { nav, id } = await nuevoCliente();
+    const { respuesta } = await reservar(nav, { inicio: 10, horas: 1, dia: fecha(13), pago: '1.00' });
+    expect(respuesta.estado).toBe(422);
+    expect(respuesta.html).toContain('Elige cuánto pagas ahora');
+    expect((await pool.query('SELECT 1 FROM reservas WHERE cliente_id = $1', [id])).rows).toHaveLength(0);
+  });
+
+  it('si falta aceptar las condiciones, se conserva la opción de pagar todo', async () => {
+    const { nav } = await nuevoCliente();
+    const { respuesta } = await reservar(nav, { inicio: 10, horas: 1, dia: fecha(13), pago: 'COMPLETO', acepto: false });
+    expect(respuesta.estado).toBe(422);
+    expect(respuesta.html).toMatch(/value="COMPLETO" checked/);
+  });
+
+  it('sin adelanto exigido, pedir pagar todo no cobra nada por Yape', async () => {
+    await pool.query('UPDATE configuracion SET exige_adelanto = false');
+    const { nav, id } = await nuevoCliente();
+    const { resumen } = await reservar(nav, { inicio: 11, horas: 1, dia: fecha(13), pago: 'COMPLETO' });
+    await pool.query('UPDATE configuracion SET exige_adelanto = true');
+    expect(resumen.html).not.toContain('name="pago"');
+    const { rows } = await pool.query('SELECT estado, monto_adelanto, metodo_pago FROM reservas WHERE cliente_id = $1', [id]);
+    expect(rows[0]).toEqual({ estado: 'CONFIRMADA', monto_adelanto: '0.00', metodo_pago: 'EFECTIVO' });
+  });
+
+  it('con adelanto del 100 % no hay nada que elegir: se paga el total', async () => {
+    await pool.query('UPDATE configuracion SET porcentaje_adelanto = 100');
+    const { nav, id } = await nuevoCliente();
+    const { resumen } = await reservar(nav, { inicio: 12, horas: 1, dia: fecha(13) });
+    await pool.query('UPDATE configuracion SET porcentaje_adelanto = 50');
+    expect(resumen.html).not.toContain('name="pago"');
+    expect(resumen.html).toContain('Pagas todo ahora, por Yape o Plin.');
+    const { rows } = await pool.query('SELECT precio_total, monto_adelanto FROM reservas WHERE cliente_id = $1', [id]);
+    expect(rows[0]).toEqual({ precio_total: '60.00', monto_adelanto: '60.00' });
   });
 
   it('un visitante va al login y vuelve al resumen que eligió', async () => {

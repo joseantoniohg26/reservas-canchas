@@ -373,6 +373,10 @@ La especificación dejaba estos puntos abiertos. Las 8 propuestas fueron **aprob
 7. **Ingresos del mes.** Propuesta: adelantos de reservas `CONFIRMADA`, `NO_ASISTIO` y canceladas sin devolución (el negocio se quedó con ese dinero) + precio total de las `COMPLETADA` (pagaron el resto en el local). Se restan las devoluciones `DEVUELTA`.
 8. **Node 22.** En diciembre de 2026 Node 22 sigue con soporte (hasta abril de 2027). Lo mantengo como dice la especificación.
 
+**Agregada el 26/12/2026**
+
+9. **Pagar todo por adelantado.** Si se exige adelanto, el cliente elige en el resumen entre pagar el adelanto o el total. El navegador manda solo la opción; el monto lo calcula el servidor. `monto_adelanto` guarda lo que se paga por Yape (con pago completo es igual a `precio_total`), así que la base de datos no cambia. La devolución sigue la misma regla: con `horas_devolucion` o más se devuelve lo pagado; con menos, no.
+
 ---
 
 ## 7. Lista de verificación al final de cada fase

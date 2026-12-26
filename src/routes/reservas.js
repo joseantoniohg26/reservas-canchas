@@ -33,7 +33,7 @@ async function horasPosibles(canchaId, fecha, inicio) {
 /**
  * Muestra el resumen. Si el horario ya no se puede reservar, vuelve a la grilla con el motivo.
  */
-async function mostrarResumen(req, res, { params, estado = 200, errores = {}, alerta = null, verReservas = false, clave = randomUUID() }) {
+async function mostrarResumen(req, res, { params, estado = 200, errores = {}, alerta = null, verReservas = false, clave = randomUUID(), pago = 'ADELANTO' }) {
   const posibles = await horasPosibles(params.cancha, params.fecha, params.inicio);
   if (!posibles.length) {
     req.avisar('Esa hora ya no está libre. Elige otra.');
@@ -49,7 +49,7 @@ async function mostrarResumen(req, res, { params, estado = 200, errores = {}, al
     return res.redirect(urlGrilla(params.cancha, params.fecha));
   }
   res.status(estado).render('reservas/resumen', {
-    titulo: 'Confirmar reserva', ...datos, params: { ...params, horas }, posibles, errores, alerta, verReservas, clave,
+    titulo: 'Confirmar reserva', ...datos, params: { ...params, horas }, posibles, errores, alerta, verReservas, clave, pago,
   });
 }
 
@@ -67,18 +67,19 @@ rutasReservas.post('/reservar', soloCliente, async (req, res, next) => {
   if (errores) {
     const params = validar(resumenEsquema, req.body).datos;
     if (!params) return res.redirect('/canchas');
-    return mostrarResumen(req, res, { params, estado: 422, errores, clave: req.body.clave });
+    return mostrarResumen(req, res, { params, estado: 422, errores, clave: req.body.clave, pago: req.body.pago });
   }
   try {
     const { id, repetida } = await crearReserva({
       usuarioId: req.usuario.id, canchaId: datos.cancha, fecha: datos.fecha, inicio: datos.inicio,
       horas: datos.horas, clave: datos.clave, totalVisto: datos.total_visto,
+      pagaTodo: datos.pago === 'COMPLETO',
     });
     if (!repetida) req.avisar('Listo, tu hora está apartada.');
     return res.redirect(`/mis-reservas/${id}`);
   } catch (error) {
     if (error instanceof ErrorPrecioCambiado) {
-      return mostrarResumen(req, res, { params: datos, estado: 409, alerta: error.message, clave: datos.clave });
+      return mostrarResumen(req, res, { params: datos, estado: 409, alerta: error.message, clave: datos.clave, pago: datos.pago });
     }
     if (!(error instanceof ErrorReserva)) throw error;
     if (error.estado === 404) return next();
@@ -88,7 +89,7 @@ rutasReservas.post('/reservar', soloCliente, async (req, res, next) => {
       if (!disponibilidad || disponibilidad.fechaInvalida) return res.redirect('/canchas');
       return res.status(409).render('canchas/grilla', { ...await datosDeGrilla(disponibilidad), alerta: error.message });
     }
-    return mostrarResumen(req, res, { params: datos, estado: error.estado, alerta: error.message, verReservas: true, clave: datos.clave });
+    return mostrarResumen(req, res, { params: datos, estado: error.estado, alerta: error.message, verReservas: true, clave: datos.clave, pago: datos.pago });
   }
 });
 
@@ -145,7 +146,7 @@ rutasReservas.post('/mis-reservas/:id/cancelar', soloCliente, async (req, res, n
     const cancelada = await cancelarReservaCliente(id, req.usuario.id);
     if (!cancelada) return next();
     req.avisar(cancelada.devolucion === 'PENDIENTE'
-      ? 'Listo, la cancelamos. Te vamos a devolver el adelanto.'
+      ? 'Listo, la cancelamos. Te vamos a devolver lo que pagaste.'
       : 'Listo, la cancelamos.');
   } catch (error) {
     if (!(error instanceof ErrorReserva)) throw error;

@@ -9,7 +9,7 @@ Aplicación web para reservar canchas sintéticas por horas desde cualquier disp
 | Rol | Puede |
 |---|---|
 | **Visitante** | Ver canchas, precios y la grilla de disponibilidad en vivo |
-| **Cliente** | Registrarse, reservar de 1 a 3 horas, pagar el adelanto con Yape (número de operación), ver y cancelar sus reservas |
+| **Cliente** | Registrarse, reservar de 1 a 3 horas, pagar el adelanto o el total con Yape (número de operación), ver y cancelar sus reservas |
 | **Encargado** | Reservas del día (completada, no asistió, cancelar), verificar pagos, reserva manual, devoluciones, gestionar clientes |
 | **Dueño** | Todo lo anterior + canchas, precios, horarios, bloqueos, configuración, encargados y dueños, reportes y bitácora |
 

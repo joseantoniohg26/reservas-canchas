@@ -31,17 +31,6 @@
     </tfoot>
   </table>
 
-  <% if (config.exige_adelanto) { %>
-    <dl class="mitades">
-      <div><dt>Ahora, por Yape o Plin</dt><dd><%= formato.soles(precio.adelanto) %></dd></div>
-      <div><dt>En la cancha</dt><dd><%= formato.soles(precio.resto) %></dd></div>
-    </dl>
-    <p>Tienes <%= config.minutos_pago %> minutos para yapear. Si no, la hora vuelve a quedar libre.</p>
-    <p>Puedes cancelar hasta <%= config.horas_cancelacion %> horas antes. Si avisas con <%= config.horas_devolucion %> horas o más, te devolvemos el adelanto; con menos, no. Si no vienes, tampoco hay devolución.</p>
-  <% } else { %>
-    <p>Pagas todo en la cancha. Puedes cancelar hasta <%= config.horas_cancelacion %> horas antes.</p>
-  <% } %>
-
   <form method="post" action="/reservar" class="formulario" data-un-envio novalidate>
     <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
     <input type="hidden" name="cancha" value="<%= params.cancha %>">
@@ -50,6 +39,28 @@
     <input type="hidden" name="horas" value="<%= params.horas %>">
     <input type="hidden" name="clave" value="<%= clave %>">
     <input type="hidden" name="total_visto" value="<%= precio.total %>">
+    <% if (config.exige_adelanto) { %>
+      <% if (Number(precio.resto) > 0) { %>
+        <fieldset class="cuanto">
+          <legend class="resumen__subtitulo">¿Cuánto pagas ahora, por Yape o Plin?</legend>
+          <label class="cuanto__opcion">
+            <input type="radio" name="pago" value="ADELANTO"<%= pago === 'COMPLETO' ? '' : ' checked' %>>
+            <span><%= config.porcentaje_adelanto === 50 ? 'La mitad' : 'El adelanto' %> <b><%= formato.soles(precio.adelanto) %></b> <small>y <%= formato.soles(precio.resto) %> en la cancha</small></span>
+          </label>
+          <label class="cuanto__opcion">
+            <input type="radio" name="pago" value="COMPLETO"<%= pago === 'COMPLETO' ? ' checked' : '' %>>
+            <span>Todo <b><%= formato.soles(precio.total) %></b> <small>y en la cancha ya no pagas</small></span>
+          </label>
+          <% if (errores.pago) { %><p class="campo__error"><%= errores.pago %></p><% } %>
+        </fieldset>
+      <% } else { %>
+        <p>Pagas todo ahora, por Yape o Plin.</p>
+      <% } %>
+      <p>Tienes <%= config.minutos_pago %> minutos para yapear. Si no, la hora vuelve a quedar libre.</p>
+      <p>Puedes cancelar hasta <%= config.horas_cancelacion %> horas antes. Si avisas con <%= config.horas_devolucion %> horas o más, te devolvemos lo que pagaste; con menos, no, aunque hayas pagado todo. Si no vienes, tampoco hay devolución.</p>
+    <% } else { %>
+      <p>Pagas todo en la cancha. Puedes cancelar hasta <%= config.horas_cancelacion %> horas antes.</p>
+    <% } %>
     <label class="casilla<%= errores.acepto ? ' campo--error' : '' %>">
       <input type="checkbox" name="acepto" required<% if (errores.acepto) { %> aria-invalid="true" aria-describedby="error-acepto"<% } %>> Acepto estas condiciones
     </label>

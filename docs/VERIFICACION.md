@@ -49,6 +49,7 @@ Leyenda: ✅ comprobado por prueba automática · 👁 comprobado a mano en el n
 |---|---|---|
 | 1 a 3 horas consecutivas, dentro del horario (no cruza el cierre) | `prepararReserva` | ✅ `reservas` › reglas |
 | Total y adelanto calculados por el servidor (día/noche por hora, redondeo al céntimo) | `services/precios.js` | ✅ `precios-transiciones` |
+| El cliente elige pagar el adelanto o todo; el monto sale del servidor y se devuelve con la misma regla | `crearReserva`, `confirmarEsquema` | ✅ `reservas` › flujo |
 | "Acepto las condiciones" obligatorio | `confirmarEsquema` | ✅ `reservas` › flujo |
 | Clave de idempotencia; botón desactivado | `crearReserva`, `public/js/un-envio.js` | ✅ `reservas` › idempotencia y concurrencia |
 | Con adelanto → `PENDIENTE_PAGO` con `expira_en`; sin adelanto → `CONFIRMADA` | `crearReserva` | ✅ `reservas` › flujo |
