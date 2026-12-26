@@ -352,9 +352,9 @@ La página gira alrededor de una idea: **la cancha en 3D es el horario**. Cada f
 - **Letra:** Mona Sans, ancha en los títulos. Se sirve desde el propio servidor.
 - **Formas:** esquinas redondeadas, y un panel de vidrio sobre la cancha con los días y las horas. Cada reserva se ve como una entrada. Botones de 44 px o más y letra de 15 px o más.
 - **Textos:** como hablaría el dueño, con horas de 12 ("8:00 p. m."). El panel de administración conserva las horas de 24.
-- **Fotos:** solo la de la cancha de noche, en el horario de atención. Si falta, se ve el fondo oscuro sin foto.
+- **Fotos:** la cancha de día y la cancha de noche, juntas en el horario de atención. Si falta una, ese lugar no aparece.
 
-Imágenes opcionales en `public/img/`: `logo`, `cancha-noche` (la cancha de noche con las luces prendidas) y `yape-qr`, en formato svg, webp, jpg o png.
+Imágenes opcionales en `public/img/`: `logo`, `cancha-dia` y `cancha-noche` (la cancha de día, y de noche con las luces prendidas) y `yape-qr`, en formato svg, webp, jpg o png.
 
 La franja de cada hora se dibuja en dos lugares que deben coincidir: `src/views/canchas/_horas.ejs` (servidor) y `public/js/tiempo-real.js` (cambios en vivo).
 
