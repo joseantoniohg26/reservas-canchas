@@ -15,24 +15,38 @@
     <% if (negocio.exige_adelanto) { %>
       <h2 id="t-pago" class="titulo">Separas con <%= adelanto %> por Yape o Plin</h2>
       <% if (ejemplo) { %>
-        <p>Por ejemplo, la hora de <%= ejemplo.hora %> cuesta <%= formato.solesCorto(ejemplo.total) %>:</p>
-        <dl class="mitades">
-          <div><dt>Ahora, por Yape o Plin</dt><dd><%= formato.solesCorto(ejemplo.adelanto) %></dd></div>
-          <div><dt>Ese día, en la cancha</dt><dd><%= formato.solesCorto(ejemplo.resto) %></dd></div>
-        </dl>
+        <div class="detalles__ejemplo">
+          <p>Por ejemplo, la hora de <%= ejemplo.hora %> cuesta <%= formato.solesCorto(ejemplo.total) %>:</p>
+          <dl class="mitades">
+            <div><dt>Ahora, por Yape o Plin</dt><dd><%= formato.solesCorto(ejemplo.adelanto) %></dd></div>
+            <div><dt>Ese día, en la cancha</dt><dd><%= formato.solesCorto(ejemplo.resto) %></dd></div>
+          </dl>
+        </div>
       <% } %>
-      <p>Tienes <%= negocio.minutos_pago %> minutos para yapear; si no llega el pago, la hora vuelve a quedar libre.</p>
-      <p>Puedes cancelar hasta <%= negocio.horas_cancelacion %> horas antes. Si avisas con <%= negocio.horas_devolucion %> horas o más, te devolvemos el adelanto.</p>
+      <div class="detalles__notas">
+        <p>Tienes <%= negocio.minutos_pago %> minutos para yapear; si no llega el pago, la hora vuelve a quedar libre.</p>
+        <p>Puedes cancelar hasta <%= negocio.horas_cancelacion %> horas antes. Si avisas con <%= negocio.horas_devolucion %> horas o más, te devolvemos el adelanto.</p>
+      </div>
     <% } else { %>
       <h2 id="t-pago" class="titulo">Pagas en la cancha, sin adelanto</h2>
       <p>Puedes cancelar hasta <%= negocio.horas_cancelacion %> horas antes.</p>
     <% } %>
   </section>
   <section class="detalles__atencion" aria-labelledby="t-horario">
-    <% if (imagen('cancha-noche')) { %><img class="detalles__foto" src="<%= imagen('cancha-noche') %>" alt="Partido de noche en una cancha de grass sintético, con las luces prendidas" width="1344" height="756" loading="lazy"><% } %>
     <h2 id="t-horario" class="titulo">Atendemos</h2>
-    <% formato.resumenHorario(horarios, nombresDias).forEach((frase) => { %><p class="detalles__horario"><%= frase %></p><% }) %>
-    <p>Puedes reservar hasta con <%= negocio.dias_ventana %> días de anticipación.</p>
+    <div>
+      <% formato.resumenHorario(horarios, nombresDias).forEach((frase) => { %><p class="detalles__horario"><%= frase %></p><% }) %>
+      <p>Puedes reservar hasta con <%= negocio.dias_ventana %> días de anticipación.</p>
+    </div>
+    <% [
+      ['cancha-dia', 'Cancha de grass sintético de día, vista desde atrás del arco', 'De día, hasta'],
+      ['cancha-noche', 'Partido de noche en una cancha de grass sintético, con las luces prendidas', 'De noche, desde'],
+    ].filter(([nombre]) => imagen(nombre)).forEach(([nombre, descripcion, momento]) => { %>
+      <figure class="foto-cancha">
+        <img src="<%= imagen(nombre) %>" alt="<%= descripcion %>" width="1344" height="756" loading="lazy">
+        <figcaption><%= momento %> <%= formato.laHora(negocio.hora_nocturna) %></figcaption>
+      </figure>
+    <% }) %>
   </section>
 </div>
 
