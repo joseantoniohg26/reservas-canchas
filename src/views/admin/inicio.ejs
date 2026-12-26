@@ -28,7 +28,7 @@
 
   <h2 class="titulo titulo--medio">Administrar</h2>
   <div class="accesos">
-    <a class="acceso" href="/admin/devoluciones"><strong>Devoluciones</strong><span>Adelantos que hay que devolver</span></a>
+    <a class="acceso" href="/admin/devoluciones"><strong>Devoluciones</strong><span>Pagos que hay que devolver</span></a>
     <a class="acceso" href="/admin/usuarios"><strong>Usuarios</strong><span>Clientes<%= usuario.rol === 'DUENO' ? ', encargados y dueños' : '' %></span></a>
     <% if (usuario.rol === 'DUENO') { %>
       <a class="acceso" href="/admin/canchas"><strong>Canchas</strong><span>Precios diurno y nocturno, activar o desactivar</span></a>

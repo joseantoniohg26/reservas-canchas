@@ -18,6 +18,8 @@ export const confirmarEsquema = z.object({
   ...base,
   clave: z.uuid({ error: 'Vuelve a cargar el resumen e inténtalo de nuevo' }),
   total_visto: z.string().regex(/^\d{1,4}\.\d{2}$/, 'Vuelve a cargar el resumen'),
+  // Cuánto paga ahora: solo la opción. El monto lo calcula el servidor.
+  pago: z.enum(['ADELANTO', 'COMPLETO'], { error: 'Elige cuánto pagas ahora' }).default('ADELANTO'),
   acepto: z.literal('on', { error: 'Debes aceptar las condiciones para reservar' }),
 });
 
