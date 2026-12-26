@@ -1,5 +1,5 @@
 <%#
-  La cancha vista desde arriba: cada franja es una hora. La usan la portada y la página de cada cancha.
+  La cancha en 3D y debajo las horas: cada franja de grass es una hora. La usan la portada y la página de cada cancha.
   Los nombres de clase y los textos de cada franja se repiten en public/js/tiempo-real.js.
 %>
 <%
@@ -12,20 +12,11 @@
   const clase = { LIBRE: 'libre', EN_PROCESO: 'proceso', OCUPADO: 'ocupado', NO_DISPONIBLE: 'no-disponible' };
   const pasadas = bloques.filter((b) => b.motivo === 'pasado');
   const dia = formato.fechaLarga(formato.fechaISO(fecha));
-  const precios = cancha.precio_dia === cancha.precio_noche
-    ? `${formato.solesCorto(cancha.precio_dia)} la hora.`
-    : `${formato.solesCorto(cancha.precio_dia)} la hora de día y ${formato.solesCorto(cancha.precio_noche)} desde ${formato.laHora(negocio.hora_nocturna)}`;
 %>
-<%- include('../partials/_portada', { encabezado: TITULOS[cancha.tipo], dato: `${precios} Estamos en ${negocio.direccion}.` }) %>
+<div class="primera">
+<%- include('../partials/_portada', { encabezado: TITULOS[cancha.tipo], dato: `Estamos en ${negocio.direccion}.`, viva: true }) %>
 
-<% if (canchas.length > 1) { %>
-  <nav class="opciones opciones--canchas" aria-label="Elegir cancha">
-    <% canchas.forEach((c) => { %>
-      <a class="opcion<%= c.id === cancha.id ? ' opcion--activa' : '' %>" href="/canchas/<%= c.id %>?fecha=<%= fecha %>"<%= c.id === cancha.id ? ' aria-current=true' : '' %>><%= c.nombre %></a>
-    <% }) %>
-  </nav>
-<% } %>
-
+<div class="tablon">
 <nav class="opciones" id="dias" aria-label="Elegir día">
   <a class="saltar" href="#horas">Saltar a las horas</a>
   <% fechas.forEach((f) => { %>
@@ -40,7 +31,7 @@
   <p class="sin-horas" id="horas"><strong class="titulo titulo--medio"><%= dia %>: no atendemos</strong> Elige otro día para ver las horas libres.</p>
 <% } else { %>
   <% const mitad = (nombre, etiqueta, lista) => { %>
-    <ul class="tiempo tiempo--<%= nombre %>" data-mitad="<%= nombre %>" aria-label="<%= etiqueta %>">
+    <ul class="tiempo tiempo--<%= nombre %>" data-mitad="<%= nombre %>" aria-label="<%= etiqueta %>" data-precio="<%= formato.solesCorto(nombre === 'dia' ? cancha.precio_dia : cancha.precio_noche) %>">
       <% lista.forEach((b) => {
            const { hora, mitad: ampm } = formato.horaPartida(b.hora);
            // Las horas libres llevan al resumen de reserva (los admins reservan desde su panel).
@@ -61,7 +52,8 @@
     <div class="grilla" id="grilla" data-cancha="<%= cancha.id %>" data-fecha="<%= fecha %>" data-dia="<%= dia %>" data-reservable="<%= locals.esAdmin ? 'no' : 'si' %>">
       <% mitad('dia', 'De día', bloques.filter((b) => !b.nocturna)) %>
       <% mitad('noche', 'De noche', bloques.filter((b) => b.nocturna)) %>
-      <span class="balon" aria-hidden="true"></span>
     </div>
   </section>
 <% } %>
+</div>
+</div>
