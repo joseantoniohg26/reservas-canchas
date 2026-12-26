@@ -6,9 +6,10 @@ const lienzo = document.getElementById('cancha-3d');
 const grilla = document.getElementById('grilla');
 
 function leerHoras() {
-  return [...grilla.querySelectorAll('.grilla__item:not(.grilla__item--paso)')].map((li) => ({
+  // Las horas que ya pasaron no salen en la lista, pero su franja sigue: la cancha siempre está completa.
+  return [...grilla.querySelectorAll('.grilla__item')].map((li) => ({
     hora: Number(li.dataset.hora),
-    estado: li.dataset.estado,
+    estado: li.classList.contains('grilla__item--paso') ? 'PASADA' : li.dataset.estado,
     nocturna: li.parentElement.dataset.mitad === 'noche',
     li,
   }));
