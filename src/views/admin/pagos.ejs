@@ -16,7 +16,7 @@
           <strong class="fila__titulo"><%= p.cancha %> · <%= formato.rango(p.inicio, p.fin) %></strong>
           <span class="fila__detalle"><%= p.cliente_nombre %> · <a href="tel:+51<%= p.cliente_celular %>"><%= p.cliente_celular %></a></span>
           <span class="pago__dato">Operación N.° <strong><%= p.numero_operacion %></strong></span>
-          <span class="pago__dato">Adelanto <strong><%= formato.soles(p.monto_adelanto) %></strong> de <%= formato.soles(p.precio_total) %></span>
+          <span class="pago__dato"><% if (p.monto_adelanto === p.precio_total) { %>Pago completo <strong><%= formato.soles(p.monto_adelanto) %></strong><% } else { %>Adelanto <strong><%= formato.soles(p.monto_adelanto) %></strong> de <%= formato.soles(p.precio_total) %><% } %></span>
           <span class="fila__detalle">Registrado: <%= formato.fecha(p.actualizado_en) %> <%= formato.horaDe(p.actualizado_en) %> · Reserva #<%= p.id %></span>
         </div>
         <div class="fila__acciones fila__acciones--pago">

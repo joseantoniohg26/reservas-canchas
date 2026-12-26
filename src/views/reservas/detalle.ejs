@@ -1,7 +1,10 @@
 <%- include('../partials/cabecera', { enCancha: true }) %>
 <%
+  const adelanto = Number(reserva.monto_adelanto);
+  const pagoTodo = adelanto > 0 && adelanto === Number(reserva.precio_total);
+  const loPagado = pagoTodo ? 'lo que pagaste' : 'el adelanto';
   const TITULOS = {
-    PENDIENTE_PAGO: vencida ? 'Se acabó el tiempo para pagar' : 'Paga el adelanto',
+    PENDIENTE_PAGO: vencida ? 'Se acabó el tiempo para pagar' : (pagoTodo ? 'Paga tu reserva' : 'Paga el adelanto'),
     EN_VERIFICACION: 'Estamos revisando tu pago',
     CONFIRMADA: 'Tu cancha está separada',
     RECHAZADA: 'No encontramos tu pago',
@@ -11,7 +14,6 @@
     CANCELADA_CLIENTE: 'Cancelaste esta reserva',
     CANCELADA_ADMIN: 'Tuvimos que cancelar tu reserva',
   };
-  const adelanto = Number(reserva.monto_adelanto);
 %>
 
 <section class="tarjeta tarjeta--ancha" data-reserva-id="<%= reserva.id %>" data-reserva-estado="<%= vencida ? 'VENCIDA' : reserva.estado %>">
@@ -47,18 +49,18 @@
 
   <dl class="datos">
     <dt>Total</dt><dd><%= formato.soles(reserva.precio_total) %></dd>
-    <% if (adelanto > 0) { %><dt>Adelanto</dt><dd><%= formato.soles(reserva.monto_adelanto) %></dd><% } %>
-    <% if (reserva.estado === 'CONFIRMADA') { %><dt>Pagas en la cancha</dt><dd><%= formato.soles((Number(reserva.precio_total) - adelanto).toFixed(2)) %></dd><% } %>
-    <% if (reserva.devolucion === 'PENDIENTE') { %><dt>Devolución</dt><dd>Te debemos el adelanto</dd><% } %>
-    <% if (reserva.devolucion === 'DEVUELTA') { %><dt>Devolución</dt><dd>Ya te devolvimos el adelanto</dd><% } %>
+    <% if (adelanto > 0) { %><dt><%= pagoTodo ? 'Por Yape o Plin' : 'Adelanto' %></dt><dd><%= formato.soles(reserva.monto_adelanto) %></dd><% } %>
+    <% if (reserva.estado === 'CONFIRMADA') { %><dt>Pagas en la cancha</dt><dd><%= pagoTodo ? 'Nada, ya pagaste todo' : formato.soles((Number(reserva.precio_total) - adelanto).toFixed(2)) %></dd><% } %>
+    <% if (reserva.devolucion === 'PENDIENTE') { %><dt>Devolución</dt><dd>Te debemos <%= loPagado %></dd><% } %>
+    <% if (reserva.devolucion === 'DEVUELTA') { %><dt>Devolución</dt><dd>Ya te devolvimos <%= loPagado %></dd><% } %>
     <% if (reserva.motivo) { %><dt>Motivo</dt><dd><%= reserva.motivo %></dd><% } %>
   </dl>
 
   <% if (politica.puede && !vencida) { %>
     <form method="post" action="/mis-reservas/<%= reserva.id %>/cancelar" class="formulario" data-un-envio>
       <input type="hidden" name="_csrf" value="<%= tokenCsrf() %>">
-      <% const nota = politica.devolucion === 'PENDIENTE' ? 'Si cancelas ahora, te devolvemos el adelanto.'
-           : (reserva.estado === 'CONFIRMADA' && adelanto > 0 ? 'Si cancelas ahora, no te devolvemos el adelanto.' : null); %>
+      <% const nota = politica.devolucion === 'PENDIENTE' ? `Si cancelas ahora, te devolvemos ${loPagado}.`
+           : (reserva.estado === 'CONFIRMADA' && adelanto > 0 ? `Si cancelas ahora, no te devolvemos ${loPagado}.` : null); %>
       <% if (nota) { %><p class="tarjeta__nota"><%= nota %></p><% } %>
       <button type="submit" class="boton boton--secundario" data-enviando="Cancelando…">Cancelar reserva</button>
     </form>

@@ -13,10 +13,10 @@
   <div class="cifras">
     <div class="cifra cifra--principal"><span class="cifra__valor"><%= formato.soles(reporte.ingresos.total) %></span><span class="cifra__texto">Ingresos</span></div>
     <div class="cifra"><span class="cifra__valor"><%= formato.soles(reporte.ingresos.completadas) %></span><span class="cifra__texto">Reservas completadas (total)</span></div>
-    <div class="cifra"><span class="cifra__valor"><%= formato.soles(reporte.ingresos.adelantos) %></span><span class="cifra__texto">Adelantos conservados</span></div>
+    <div class="cifra"><span class="cifra__valor"><%= formato.soles(reporte.ingresos.adelantos) %></span><span class="cifra__texto">Pagado por adelantado</span></div>
     <div class="cifra"><span class="cifra__valor"><%= formato.soles(reporte.ingresos.porDevolver) %></span><span class="cifra__texto">Por devolver</span></div>
   </div>
-  <p class="seccion__texto">Ingresos = total de reservas completadas + adelantos de reservas confirmadas, no asistidas o canceladas sin devolución. No incluye pagos aún en verificación.</p>
+  <p class="seccion__texto">Ingresos = total de reservas completadas + lo pagado por adelantado en reservas confirmadas, no asistidas o canceladas sin devolución. No incluye pagos aún en verificación.</p>
 
   <h2 class="seccion__titulo seccion__titulo--chico">Ocupación por cancha</h2>
   <table class="tabla">

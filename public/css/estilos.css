@@ -286,6 +286,15 @@ a.turno:hover { translate: 0 -3px; }
 .duraciones__opcion:hover { background: #fff; }
 .duraciones__opcion--activa, .duraciones__opcion--activa:hover { background: var(--tinta); color: #fff; }
 .duraciones__opcion--no, .duraciones__opcion--no:hover { background: none; color: var(--gris); }
+.cuanto { display: grid; gap: 0.5rem; margin: 0; padding: 0; border: 0; }
+.cuanto .resumen__subtitulo { margin-top: 1rem; padding: 0; }
+.cuanto__opcion { display: flex; align-items: center; gap: 0.95rem; padding: 0.85rem 1.1rem; border: 1.5px solid #7C8F83; border-radius: var(--radio-chico); cursor: pointer; }
+.cuanto__opcion:has(:checked) { border-color: var(--tinta); background: var(--tinta); color: #fff; }
+.cuanto__opcion:has(:focus-visible) { outline: 3px solid var(--peto); outline-offset: 3px; }
+.cuanto__opcion input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; outline: none; accent-color: var(--foco); }
+.cuanto__opcion b { margin-left: 0.3rem; font-size: 1.3rem; font-weight: 800; white-space: nowrap; }
+.cuanto ~ p { margin: 0; }
+.cuanto__opcion small { display: block; font-size: 1rem; }
 .desglose { width: 100%; border-collapse: collapse; }
 .desglose td, .desglose th { padding: 0.55rem 0; border-bottom: 1px solid var(--linea); text-align: left; }
 .desglose td:last-child { text-align: right; }

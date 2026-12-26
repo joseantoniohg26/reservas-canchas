@@ -24,8 +24,9 @@
         </div>
       <% } %>
       <div class="detalles__notas">
+        <% if (negocio.porcentaje_adelanto < 100) { %><p>Si prefieres, puedes pagar todo de una vez.</p><% } %>
         <p>Tienes <%= negocio.minutos_pago %> minutos para yapear; si no llega el pago, la hora vuelve a quedar libre.</p>
-        <p>Puedes cancelar hasta <%= negocio.horas_cancelacion %> horas antes. Si avisas con <%= negocio.horas_devolucion %> horas o más, te devolvemos el adelanto.</p>
+        <p>Puedes cancelar hasta <%= negocio.horas_cancelacion %> horas antes. Si avisas con <%= negocio.horas_devolucion %> horas o más, te devolvemos lo que pagaste.</p>
       </div>
     <% } else { %>
       <h2 id="t-pago" class="titulo">Pagas en la cancha, sin adelanto</h2>
