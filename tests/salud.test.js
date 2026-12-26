@@ -40,7 +40,7 @@ describe('páginas básicas', () => {
   });
 
   it('sirve las fuentes desde el propio servidor', async () => {
-    const respuesta = await fetch(`${base}/fuentes/sofia-sans-extra-condensed-latin-wght-normal.woff2`);
+    const respuesta = await fetch(`${base}/fuentes/mona-sans-latin-wdth-normal.woff2`);
     expect(respuesta.status).toBe(200);
   });
 });

@@ -1,6 +1,24 @@
-<%# Foto de la cancha de noche con el título encima. Parámetros: encabezado y, opcional, dato. %>
+<%#
+  Escenario con el título encima: la cancha en 3D, o su imagen fija si `viva` no viene, si el equipo
+  no tiene WebGL o si la persona ahorra datos. Parámetros: encabezado y, opcionales, dato, viva y canchas.
+%>
+<div class="escenario">
+  <picture>
+    <source media="(max-width: 899px)" srcset="<%= recurso('/img/cancha-3d-celular.webp') %>" width="780" height="800">
+    <img class="escenario__fija" src="<%= recurso('/img/cancha-3d.webp') %>" alt="" width="1920" height="1000" fetchpriority="high">
+  </picture>
+  <% if (locals.viva) { %>
+    <canvas class="escenario__lienzo" id="cancha-3d" data-modulo="<%= recurso('/js/cancha-3d.js') %>" data-tipo="<%= cancha.tipo %>" data-nombre="<%= negocio.nombre_complejo %>" aria-hidden="true"></canvas>
+  <% } %>
+</div>
 <header class="portada">
-  <% if (imagen('cancha-noche')) { %><img class="portada__foto" src="<%= imagen('cancha-noche') %>" alt="Partido de noche en una cancha de grass sintético, con las luces prendidas" width="1344" height="756" fetchpriority="high"><% } %>
   <h1 class="titulo"><%= encabezado %></h1>
   <% if (locals.dato) { %><p class="portada__dato"><%= dato %></p><% } %>
+  <% if (locals.viva && canchas.length > 1) { %>
+    <nav class="opciones opciones--canchas" aria-label="Elegir cancha">
+      <% canchas.forEach((c) => { %>
+        <a class="opcion<%= c.id === cancha.id ? ' opcion--activa' : '' %>" href="/canchas/<%= c.id %>?fecha=<%= fecha %>"<%= c.id === cancha.id ? ' aria-current=true' : '' %>><%= c.nombre %></a>
+      <% }) %>
+    </nav>
+  <% } %>
 </header>

@@ -4,10 +4,10 @@
 <% if (cancha) { %>
   <%- include('canchas/_horas') %>
 <% } else { %>
-  <header class="portada">
-    <h1 class="titulo"><%= negocio.nombre_complejo %></h1>
-    <p class="portada__dato">Todavía no hay canchas para reservar por aquí. Llámanos al <a href="tel:+51<%= negocio.telefono %>"><%= negocio.telefono %></a>.</p>
-  </header>
+  <div class="primera primera--sola">
+    <%- include('partials/_portada', { encabezado: negocio.nombre_complejo }) %>
+    <p class="sin-horas">Todavía no hay canchas para reservar por aquí. Llámanos al <a href="tel:+51<%= negocio.telefono %>"><%= negocio.telefono %></a>.</p>
+  </div>
 <% } %>
 
 <div class="detalles">
@@ -29,6 +29,7 @@
     <% } %>
   </section>
   <section class="detalles__atencion" aria-labelledby="t-horario">
+    <% if (imagen('cancha-noche')) { %><img class="detalles__foto" src="<%= imagen('cancha-noche') %>" alt="Partido de noche en una cancha de grass sintético, con las luces prendidas" width="1344" height="756" loading="lazy"><% } %>
     <h2 id="t-horario" class="titulo">Atendemos</h2>
     <% formato.resumenHorario(horarios, nombresDias).forEach((frase) => { %><p class="detalles__horario"><%= frase %></p><% }) %>
     <p>Puedes reservar hasta con <%= negocio.dias_ventana %> días de anticipación.</p>
@@ -40,5 +41,6 @@
   <script src="/socket.io/socket.io.js" defer></script>
   <script src="<%= recurso('/js/tiempo-real.js') %>" defer></script>
   <script src="<%= recurso('/js/elegir-hora.js') %>" defer></script>
+  <script src="<%= recurso('/js/traer-3d.js') %>" defer></script>
 <% } %>
 <%- include('partials/pie') %>

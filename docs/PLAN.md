@@ -343,15 +343,16 @@ Datos iniciales (`002_datos_iniciales.sql`): la fila de `configuracion` con valo
 
 ## 5. Identidad visual
 
-La página gira alrededor de una idea: **la cancha vista desde arriba es el horario**. Cada franja de grass es una hora, la línea del medio cae donde empieza la tarifa de noche y esa mitad se ve de noche, con las luces prendidas. Una hora ocupada tiene jugadores encima. En celular la cancha va de arriba abajo; en computadora, de izquierda a derecha.
+La página gira alrededor de una idea: **la cancha en 3D es el horario**. Cada franja de grass es una hora. Una hora ocupada tiene un partido encima; la hora elegida se levanta en amarillo y la pelota cae ahí. Si la hora es de día, se ve de día; si es de noche, oscurece y se prenden las torres de luz. Tocar una franja equivale a tocar esa hora en la lista.
 
-- **Colores:** los verdes del grass, tinta oscura (`#10241A`), blanco de las líneas, amarillo de los reflectores (`#FFD34A`) para lo elegido y lo que hay que mirar, y naranja de los petos (`#C93A0C`), que se usa solo para reservar y para avisos de error.
-- **Ambiente:** la foto de la cancha de noche abre las páginas de horas y su grass sigue en el horario. Ingresar, crear cuenta, cada reserva y los errores van sobre el grass. El inicio del panel muestra lo que hay hoy.
-- **Movimiento:** al entrar se prenden los reflectores de la foto y luego la foto se acerca despacio. Una pelota cruza la cancha de arco a arco, haya o no reservas, y cae en la hora elegida. Los jugadores de las horas ocupadas se mueven. Todo es CSS y SVG, sin JavaScript. Si la persona pidió menos movimiento en su equipo, se queda quieto.
-- **Letra:** Sofia Sans Extra Condensed para horas y títulos, y Sofia Sans para el resto. Las dos se sirven desde el propio servidor.
-- **Formas:** esquinas rectas, sin sombras. Botones de 44 px o más y letra de 16 px o más.
+- **3D:** se dibuja en el navegador con three.js. El código está en `src/navegador/cancha-3d/` y se empaqueta con `npm run cancha-3d` en `public/js/cancha-3d.js`, que se sube al repositorio. No se usan modelos ni texturas de terceros: todo se genera en el código.
+- **La lista de horas manda.** El 3D solo dibuja lo que dice la lista (`#grilla`), que funciona sin él. Se trae al final de la carga. Con ahorro de datos, sin WebGL o sin JavaScript queda una imagen fija de la misma escena (`cancha-3d.webp` y `cancha-3d-celular.webp`).
+- **Equipos lentos:** si el dibujo va lento, baja la calidad; si aun así no puede, lo deja quieto. Con "menos movimiento" activado en el equipo, también queda quieto.
+- **Colores:** fondo verde casi negro (`#07110C`), los verdes del grass, amarillo de los reflectores (`#FFD34A`) para lo elegido y lo que hay que mirar, y naranja de los petos (`#FF5C1F`), que se usa solo para reservar.
+- **Letra:** Mona Sans, ancha en los títulos. Se sirve desde el propio servidor.
+- **Formas:** esquinas redondeadas, y un panel de vidrio sobre la cancha con los días y las horas. Cada reserva se ve como una entrada. Botones de 44 px o más y letra de 15 px o más.
 - **Textos:** como hablaría el dueño, con horas de 12 ("8:00 p. m."). El panel de administración conserva las horas de 24.
-- **Fotos:** solo fotos reales del local. Si falta una, se ve el fondo oscuro sin foto.
+- **Fotos:** solo la de la cancha de noche, en el horario de atención. Si falta, se ve el fondo oscuro sin foto.
 
 Imágenes opcionales en `public/img/`: `logo`, `cancha-noche` (la cancha de noche con las luces prendidas) y `yape-qr`, en formato svg, webp, jpg o png.
 
