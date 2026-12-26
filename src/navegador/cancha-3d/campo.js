@@ -12,12 +12,13 @@ const BOCA = 7;
 const FONDO = 1.9;
 
 const VERDES = [new Color('#4f9a3c'), new Color('#3f8431')];
+const VERDES_PASADA = VERDES.map((v) => v.clone().multiplyScalar(0.62));
 const APAGADO = new Color('#4c5a50');
 const FOCO = new Color('#FFBE0A');
 const AMBAR = new Color('#E08A1E');
 const NEGRO = new Color('#000');
 
-/** Una franja por hora visible. `estado` es el mismo que manda el servidor. */
+/** Una franja por hora del día. `estado` es el que manda el servidor, o PASADA. */
 export class Franjas {
   constructor(escena) {
     this.grupo = new Group();
@@ -70,7 +71,9 @@ export class Franjas {
       const alto = es ? 1.15 : (f.hora === encima && f.estado === 'LIBRE' ? 0.4 : 0);
       f.y += (alto - f.y) * paso;
       f.grupo.position.y = f.y;
-      const color = f.estado === 'NO_DISPONIBLE' ? APAGADO : (es ? FOCO : f.base);
+      let color = es ? FOCO : f.base;
+      if (f.estado === 'NO_DISPONIBLE') color = APAGADO;
+      if (f.estado === 'PASADA') color = VERDES_PASADA[f.i % 2];
       f.suelo.material.color.lerp(color, paso);
       const late = 0.35 + 0.25 * Math.sin(t * 2.6);
       const brillo = es ? FOCO : (f.estado === 'EN_PROCESO' ? AMBAR : NEGRO);
