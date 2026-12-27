@@ -1,67 +1,34 @@
-# PLAN — Sistema de Reserva de Canchas Sintéticas
+# Diseño y plan — Sistema de Reserva de Canchas Sintéticas
 
-Proyecto: Sistemas Distribuidos, UNAMAD · Entrega: **29/12/2026, 08:00**
-Fuente de verdad: `ESPECIFICACION.md`. Este plan no cambia ninguna regla; donde la especificación deja un hueco, lo marco en la sección 6 con una propuesta para que la confirmes.
-
----
-
-## 0. Qué hacer HOY (17/12), en este orden
-
-1. ~~Activar la nube~~ ✅ **AWS**, plan gratuito con US$ 100 de crédito. Azure for Students no reconoció el correo de la UNAMAD, Azure gratuito rechazó la cuenta, GitHub Education no aprobó y Google Cloud pedía un prepago de S/ 100.
-2. **Protección de la cuenta AWS**: verificación en dos pasos (MFA) y presupuesto de gasto cero (Paso 1 de `docs/GUIA_AWS.md`).
-3. ~~Crear el repositorio~~ ✅ `joseantoniohg26/reservas-canchas` (público).
-4. ~~Responder las decisiones de la sección 6~~ ✅ Aprobadas todas.
-5. ~~Elegir dónde programamos~~ ✅ Opción A: en la nube.
-
-Mañana (18/12) empezamos la Fase 1.
+Proyecto: Sistemas Distribuidos, UNAMAD.
+Las reglas del sistema están en [`ESPECIFICACION.md`](../ESPECIFICACION.md). Este documento explica cómo se construyó: arquitectura, fases, esquema de la base de datos, identidad visual y las decisiones que la especificación dejaba abiertas.
 
 ---
 
-## 1. Dónde se programa: dos opciones
+## 1. Programas para ejecutarlo en Windows
 
-Esta conversación corre en un contenedor en la nube, no en tu PC. Eso abre una opción más cómoda:
-
-| | **A. Programo aquí en la nube (recomendado)** | B. Programas en tu PC con Windows |
-|---|---|---|
-| Qué instalas | Solo Git (y opcionalmente Node + PostgreSQL para correrlo local) | Node 22, PostgreSQL 16, Git, VS Code, Claude Code |
-| Cómo pruebas cada fase | En la URL pública de AWS (cada push se despliega solo) o en tu PC si instalaste Node/PostgreSQL | En `http://localhost:3000` |
-| Riesgo | Bajo: yo pruebo con PostgreSQL y un navegador real antes de cada push | Problemas típicos de Windows (PATH, servicio de PostgreSQL, puertos) |
-
-Con la opción A conviene **desplegar a AWS temprano** (al final de la Fase 2, no en la 10). Así cada fase se prueba directamente en la URL pública, desde tu celular, y los problemas de la nube aparecen con tiempo para resolverlos.
-
-### Herramientas en Windows (PowerShell como administrador)
-
-Imprescindible en ambas opciones:
-```powershell
-winget install --id Git.Git -e
-winget install --id Microsoft.VisualStudioCode -e
-```
-
-Para correr la app en tu PC (obligatorio en B, opcional en A):
 ```powershell
 winget install --id CoreyButler.NVMforWindows -e
-# cierra y abre PowerShell
+# cerrar y volver a abrir PowerShell
 nvm install 22
 nvm use 22
 node -v   # debe decir v22.x
 
 winget install --id PostgreSQL.PostgreSQL.16 -e
-# durante la instalación anota la contraseña del usuario "postgres"
+# durante la instalación se define la contraseña del usuario "postgres"
 # btree_gist viene incluido en el instalador de Windows
 ```
 
-No hace falta instalar nada de AWS: todo se hace desde la consola web, y el servidor se maneja desde el navegador con **EC2 Instance Connect**.
-
-Por qué PostgreSQL nativo y no Docker: Docker Desktop en Windows necesita WSL2 y bastante RAM; para un proyecto con una sola base de datos no compensa.
+Los pasos para arrancarlo están en el [`README`](../README.md). Para AWS no hace falta instalar nada: todo se hace desde la consola web, y al servidor se entra desde el navegador con **EC2 Instance Connect**.
 
 ---
 
-## 2. Arquitectura en una imagen
+## 2. Arquitectura
 
 ```
  Celular 1 ─┐                     AWS · EC2 t3.micro (Ubuntu, 1 instancia, IP fija)
  Celular 2 ─┼── HTTPS + WebSocket ─►  Caddy (certificado HTTPS automático)
- Laptop   ──┘   <nombre>.duckdns.org     │
+ Laptop   ──┘   canchas-pem.duckdns.org  │
                                          ▼
                                       Node 22: Express + EJS + Socket.IO + job cada 60 s
                                          │  consultas parametrizadas (pg) por TLS
@@ -72,36 +39,19 @@ Por qué PostgreSQL nativo y no Docker: Docker Desktop en Windows necesita WSL2 
  GitHub (push a main) ── GitHub Actions: pruebas → SSH al EC2 → actualizar y reiniciar
 ```
 
-Ideas que explicarás en el video:
+Ideas principales:
 - **La base de datos decide**, no el servidor ni el navegador: la restricción `EXCLUDE` hace imposible el cruce aunque lleguen 10 peticiones a la vez o haya varias instancias.
-- **El servidor difunde**: después del `COMMIT` emite `horario:actualizado` a la sala `cancha:<id>:<fecha>`; todos los dispositivos que miran esa grilla se actualizan.
+- **El servidor difunde**: después del `COMMIT` recalcula la grilla y emite `horario:actualizado` a la sala `cancha:<id>:<fecha>`; todos los dispositivos que miran esa grilla se actualizan.
 - **Hora de Lima siempre**: el servidor en AWS corre en UTC; toda la lógica usa `luxon` con `America/Lima` y la BD guarda `timestamptz`.
 
 ---
 
-## 3. Fases y calendario
+## 3. Fases
 
-Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas dejan colchón para Navidad y para el video.
-
-| Día | Fase |
-|---|---|
-| Mié 16 | ✅ Plan aprobado, repo creado, cuenta AWS activa con MFA, **F1 terminada** |
-| Jue 17 | F2 |
-| Vie 18 | **Despliegue temprano en AWS** + F3 |
-| Sáb 19 | F4 |
-| Dom 20 | F5 |
-| Lun 21 | F6 |
-| Mar 22 | F7 |
-| Mié 23 | F8 |
-| Jue 24 | Nochebuena: libre / colchón |
-| Vie 25 | Navidad: libre / colchón |
-| Sáb 26 | F9 |
-| Dom 27 | F10: pruebas con celulares y **grabación** |
-| Lun 28 | Edición del video y **subir todo al aula virtual** |
-| Mar 29 08:00 | Entrega (ya subida desde el 28) |
+Cada fase terminó con algo que se prueba en el navegador y un commit.
 
 ### F1 — Base del proyecto, conexión a BD y migraciones ✅
-- Estructura de carpetas de la sección 17, `package.json`, scripts `dev`, `start`, `migrate`, `test`.
+- Estructura de carpetas de la sección 17 de la especificación, `package.json`, scripts `dev`, `start`, `migrate`, `test`.
 - `src/config`: lectura y validación de variables de entorno con zod (si falta `DATABASE_URL` la app no arranca y lo dice claro); utilidades de fecha en `America/Lima`.
 - `src/db`: pool de `pg` (SSL en producción), ejecutor de migraciones (archivos `NNN_nombre.sql` + tabla `schema_migrations`), `001_esquema.sql` con el esquema de la sección 4.
 - Layout EJS base con la identidad visual (sección 5) y fuentes servidas desde el propio servidor.
@@ -114,14 +64,14 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 - Registro (siempre `CLIENTE`, normaliza nombres, correo en minúsculas), login con mensaje único, 5 fallos → 15 min de bloqueo, regeneración de sesión, logout.
 - Middlewares `requiereSesion`, `requiereRol('DUENO')`, etc.; cambio obligatorio de contraseña si `debe_cambiar_password`.
 - `npm run seed:admin`.
-- **Prueba:** registrarte, cerrar sesión, fallar 5 veces y ver el bloqueo, entrar como dueño.
+- **Prueba:** registrarse, cerrar sesión, fallar 5 veces y ver el bloqueo, entrar como dueño.
 - **Commit:** `F2: registro, login, roles y seed del dueño`
 
-### Despliegue temprano (adelantado desde F10)
+### Despliegue en AWS ✅
 - Crear en AWS el servidor EC2 con IP fija, la base RDS for PostgreSQL y el dominio gratuito en DuckDNS (Pasos 2 a 6 de `docs/GUIA_AWS.md`).
 - Preparar el servidor con un solo comando (Node 22, Caddy con HTTPS, servicio systemd) y cargar las variables de entorno.
 - Workflow de GitHub Actions: corre las pruebas con PostgreSQL y, si pasan, entra por SSH al EC2, actualiza el código y reinicia (las migraciones se aplican solas al arrancar).
-- **Prueba:** registrarte e iniciar sesión **desde tu celular con datos móviles** en `https://<nombre>.duckdns.org`.
+- **Prueba:** registrarse e iniciar sesión **desde un celular con datos móviles** en https://canchas-pem.duckdns.org.
 - **Commit:** `Despliegue: servidor en AWS y workflow de GitHub Actions`
 
 ### F3 — Canchas, horarios, bloqueos y configuración (solo Dueño) ✅
@@ -134,18 +84,18 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 
 ### F4 — Disponibilidad y grilla ✅
 - `services/disponibilidad.js`: función que recibe horario, bloqueos, reservas y "ahora" y devuelve los bloques con su estado. Sin acceso a BD dentro → fácil de probar.
-- Página pública de canchas con precios; grilla por fecha (verde/amarillo/rojo/gris con ícono y texto además del color).
+- Página pública de canchas con precios; grilla por fecha, con el estado de cada hora en texto además del color.
 - Selector de fecha limitado a hoy…hoy+ventana; validación de fechas imposibles (`2026-02-30`).
 - **Prueba:** ver la grilla de hoy (horas pasadas en gris, la próxima hora gris si faltan menos de 30 min), un día cerrado, un bloqueo.
 - **Commit:** `F4: disponibilidad y grilla`
 
 ### F5 — Reservas con protección contra cruce + prueba de concurrencia ✅
 - Selección de 1–3 horas consecutivas → resumen calculado en el servidor (montos en céntimos enteros) → "Acepto las condiciones" → confirmar con clave de idempotencia.
-- Transacción: expirar vencidas → `SELECT … FOR UPDATE` cancha y usuario → todas las validaciones → `INSERT` → `COMMIT`. Error `23P01` → **409** "Este horario acaba de ser reservado por otra persona".
+- Transacción: expirar vencidas → `SELECT … FOR UPDATE` cancha y usuario → todas las validaciones → `INSERT` → `COMMIT`. Error `23P01` → **409** "Esa hora se acaba de ocupar. Elige otra.".
 - Precio cambiado desde el resumen → se muestra el nuevo y se pide reconfirmar.
 - "Mis reservas" y cancelación por el cliente (verifica propietario, IDOR).
 - **Prueba automática:** 10 reservas simultáneas al mismo horario → exactamente 1 éxito. **Prueba manual:** doble clic, dos pestañas, botón atrás + reenviar.
-- **Commit:** `F5: reservas con EXCLUDE, idempotencia y prueba de concurrencia`
+- **Commit:** `F5: reservas con protección contra cruce y prueba de concurrencia`
 
 ### F6 — Adelanto Yape, verificación, expiración y estados ✅
 - Pantalla de pago: número Yape, titular, monto exacto, cuenta regresiva; registro del número de operación (único).
@@ -153,12 +103,12 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 - Encargado: "Pago recibido" / "Pago no encontrado" (motivo). Máquina de estados centralizada: cualquier transición no listada se rechaza.
 - Antiabuso (3 expiradas en 7 días, 2 inasistencias) y devoluciones.
 - **Prueba:** con `minutos_para_pagar = 10`, dejar expirar una reserva; registrar pago y verificarlo como encargado.
-- **Commit:** `F6: adelanto Yape, verificación, expiración y estados`
+- **Commit:** `F6: adelanto Yape, verificación, expiración automática y antiabuso`
 
 ### F7 — Tiempo real con Socket.IO ✅
 - Salas `cancha:<id>:<fecha>` y `admin` (la sesión de Express se comparte con Socket.IO para saber quién es admin).
 - Se emite **después del COMMIT**: reserva creada/expirada/cancelada/rechazada, bloqueo creado/eliminado, cancha desactivada.
-- El navegador solo pide la grilla de nuevo al servidor; nunca decide disponibilidad.
+- El servidor manda la grilla ya calculada; el navegador solo la dibuja y nunca decide disponibilidad.
 - **Prueba:** dos navegadores en la misma grilla; reservar en uno y ver el cambio en el otro sin recargar.
 - **Commit:** `F7: tiempo real con Socket.IO`
 
@@ -168,31 +118,23 @@ Cada fase termina con algo que pruebas en el navegador y un commit. Las fechas d
 - **Commit:** `F8: panel administrativo, reportes y bitácora`
 
 ### F9 — Seguridad final y casos límite ✅
-- Recorrer la sección 12 y la lista de verificación completa; pruebas con `curl` sin interfaz (sin CSRF, rol ajeno, id ajeno).
+- Casos límite de la sección 12 de la especificación, revisados en [`VERIFICACION.md`](VERIFICACION.md); pruebas con `curl` sin interfaz (sin CSRF, rol ajeno, id ajeno).
 - Página de error amigable, logs sin contraseñas, `npm run admin:recuperar`, `README.md`, `.env.example`.
 - **Commit:** `F9: seguridad final y casos límite`
 
-### F10 — Pruebas reales y video
-- Revisar AWS (HTTPS activo, WebSocket funcionando, 1 instancia, alarmas de costo), datos de demo (complejo, 3 canchas, horarios).
-- Ensayar las 3 demos de la sección 18 con dos celulares en datos móviles.
-- Grabar y editar el video (guion en la sección 8).
-- **Commit:** `F10: ajustes finales para la demostración`
-
-### Si el tiempo se acorta, en este orden se recorta
-1. Reportes avanzados (dejar solo "reservas por día" e "ingresos del mes").
-2. Vista de bitácora (la tabla se sigue llenando).
-3. Devoluciones (dejar el campo, sin pantalla).
-
-Nunca se recorta: EXCLUDE + prueba de concurrencia, tiempo real, expiración, despliegue. Son las tres demos del video.
+### Rediseño y pago completo ✅
+- La cancha en 3D es el horario (sección 5), con fotos de la cancha de día y de noche.
+- El cliente elige entre pagar el adelanto o el total (decisión 9).
+- **Prueba:** reservar en celular y laptop, con y sin 3D; pagar el total y ver que en la cancha ya no se debe nada.
 
 ---
 
-## 4. Esquema SQL propuesto (`001_esquema.sql`)
+## 4. Esquema SQL (`001_esquema.sql`)
 
 Decisiones de diseño:
-- Estados y roles como `TEXT` con `CHECK`: igual de seguros que un `ENUM` y más fáciles de leer en el video.
+- Estados y roles como `TEXT` con `CHECK`: igual de seguros que un `ENUM` y más fáciles de leer.
 - Horas del negocio como enteros 0–24 (solo se permiten horas en punto y el cierre puede ser 24:00).
-- No uso `citext`: así la única extensión que se necesita es `btree_gist`, permitida por defecto en Amazon RDS.
+- No se usa `citext`: así la única extensión que se necesita es `btree_gist`, permitida por defecto en Amazon RDS.
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS btree_gist;
@@ -360,89 +302,23 @@ La franja de cada hora se dibuja en dos lugares que deben coincidir: `src/views/
 
 ---
 
-## 6. Decisiones aprobadas
+## 6. Decisiones
 
-La especificación dejaba estos puntos abiertos. Las 8 propuestas fueron **aprobadas el 17/12/2026**.
+La especificación dejaba estos puntos abiertos. Se resolvieron así:
 
-1. **Longitud del número de operación Yape.** La especificación dice "pendiente de confirmar". Propuesta: aceptar **solo dígitos, entre 6 y 12**, mientras me mandas una captura real (tapando montos y nombres) para fijar la longitud exacta.
-2. **QR de Yape.** La configuración no tiene un campo para la imagen. Propuesta: mostrar número y titular siempre; si existe el archivo `public/img/yape-qr.png`, se muestra también. Subir imágenes desde el panel añade complejidad que no aporta a la nota.
-3. **Datos del primer dueño.** El seed solo recibe correo y contraseña, pero `celular`, `nombres` y `apellidos` son obligatorios. Propuesta: variables opcionales `ADMIN_NOMBRES`, `ADMIN_APELLIDOS`, `ADMIN_CELULAR`, con valores por defecto ("Dueño", "Principal", `900000000`).
-4. **Tarifa nocturna.** Propuesta: una hora se cobra como nocturna si **empieza** a la hora nocturna o después (con 18:00, la de 17:00–18:00 es diurna y la de 18:00–19:00 es nocturna).
-5. **Cancelar antes de pagar.** El diagrama solo permite cancelar desde `CONFIRMADA`. Propuesta: el cliente **también puede cancelar una `PENDIENTE_PAGO`** (libera el horario al instante en vez de esperar la expiración, sin devolución porque no pagó y sin contar para el antiabuso). El admin puede cancelar `PENDIENTE_PAGO`, `EN_VERIFICACION` y `CONFIRMADA` con motivo; si había pago registrado, `devolucion = PENDIENTE`.
-6. **Reserva manual del admin.** Propuesta: entra directo como `CONFIRMADA`. Con `EFECTIVO`, adelanto 0 (paga en el local). Con `YAPE`, el admin escribe el número de operación (también único) y se guarda el adelanto.
-7. **Ingresos del mes.** Propuesta: adelantos de reservas `CONFIRMADA`, `NO_ASISTIO` y canceladas sin devolución (el negocio se quedó con ese dinero) + precio total de las `COMPLETADA` (pagaron el resto en el local). Se restan las devoluciones `DEVUELTA`.
-8. **Node 22.** En diciembre de 2026 Node 22 sigue con soporte (hasta abril de 2027). Lo mantengo como dice la especificación.
-
-**Agregada el 26/12/2026**
-
+1. **Longitud del número de operación Yape.** Se aceptan **solo dígitos, entre 6 y 12**, porque la longitud exacta no está confirmada.
+2. **QR de Yape.** Se muestran siempre el número y el titular. Si existe el archivo `public/img/yape-qr.png`, también se muestra el QR. No se suben imágenes desde el panel.
+3. **Datos del primer dueño.** `celular`, `nombres` y `apellidos` son obligatorios, así que hay variables opcionales `ADMIN_NOMBRES`, `ADMIN_APELLIDOS` y `ADMIN_CELULAR`, con valores por defecto ("Dueño", "Principal", `900000000`).
+4. **Tarifa nocturna.** Una hora se cobra como nocturna si **empieza** a la hora nocturna o después (con 18:00, la de 17:00–18:00 es diurna y la de 18:00–19:00 es nocturna).
+5. **Cancelar antes de pagar.** El cliente **también puede cancelar una `PENDIENTE_PAGO`**: libera el horario al instante en vez de esperar la expiración, sin devolución porque no pagó y sin contar para el antiabuso. El admin puede cancelar `PENDIENTE_PAGO`, `EN_VERIFICACION` y `CONFIRMADA` con motivo; si había pago registrado, `devolucion = PENDIENTE`.
+6. **Reserva manual del admin.** Entra directo como `CONFIRMADA`. Con `EFECTIVO`, adelanto 0 (paga en el local). Con `YAPE`, el admin escribe el número de operación (también único) y se guarda el adelanto.
+7. **Ingresos del mes.** Lo pagado por adelantado en reservas `CONFIRMADA`, `NO_ASISTIO` y canceladas sin devolución (el negocio se quedó con ese dinero) + el precio total de las `COMPLETADA`. No cuentan las devoluciones.
+8. **Node 22.** Tiene soporte hasta abril de 2027.
 9. **Pagar todo por adelantado.** Si se exige adelanto, el cliente elige en el resumen entre pagar el adelanto o el total. El navegador manda solo la opción; el monto lo calcula el servidor. `monto_adelanto` guarda lo que se paga por Yape (con pago completo es igual a `precio_total`), así que la base de datos no cambia. La devolución sigue la misma regla: con `horas_devolucion` o más se devuelve lo pagado; con menos, no.
 
 ---
 
-## 7. Lista de verificación al final de cada fase
-
-Marca lo que aplique a la fase que acabas de terminar.
-
-**Siempre**
-- [ ] Se probó en el navegador lo que la fase promete (y en el celular si ya está desplegado).
-- [ ] `npm test` pasa.
-- [ ] No hay contraseñas, `.env` ni secretos en el commit (`git status` antes de commitear).
-- [ ] Ningún `new Date()` para lógica de negocio; las fechas pasan por las utilidades de `America/Lima`.
-- [ ] Toda consulta SQL es parametrizada (`$1, $2…`), sin concatenar texto.
-- [ ] Las vistas usan `<%= %>` con datos de usuarios, nunca `<%- %>`.
-- [ ] Los errores muestran un mensaje amigable; el detalle solo va al log.
-
-**Validaciones (F2, F3, F5, F6, F8)**
-- [ ] Cada formulario tiene su esquema zod y se valida en el servidor aunque el navegador ya validó.
-- [ ] Probado con `curl` sin pasar por la interfaz: mismas respuestas.
-- [ ] Montos: rechaza `0`, `-5`, `abc`, `1e6`, `1,000`, `10.999`, `9.99`, `300.01`.
-- [ ] Nombres: rechaza números, símbolos, emojis y espacios dobles; normaliza mayúscula inicial.
-- [ ] Celular: 9 dígitos que empiezan con 9.
-- [ ] Fechas: rechaza `2026-02-30`, `2026-13-01`, formatos distintos de `YYYY-MM-DD`, fechas fuera de la ventana.
-- [ ] Horas: solo en punto; hoy, inicio ≥ ahora + 30 min (hora de Lima).
-
-**Autorización (desde F2)**
-- [ ] El rol nunca se toma del navegador.
-- [ ] Un cliente no ve ni cancela reservas ajenas cambiando el id en la URL (IDOR).
-- [ ] Un encargado recibe 403 en precios, horarios, configuración, reportes y gestión de admins, también escribiendo la URL.
-- [ ] Todo formulario POST sin token CSRF es rechazado.
-
-**Estados (F5, F6, F8)**
-- [ ] Solo ocupan horario `PENDIENTE_PAGO`, `EN_VERIFICACION`, `CONFIRMADA`.
-- [ ] Una transición no listada en el diagrama devuelve error (probar, por ejemplo, `EXPIRADA → CONFIRMADA`).
-- [ ] `EN_VERIFICACION` no expira sola.
-- [ ] `COMPLETADA` solo desde la hora de inicio; `NO_ASISTIO` desde inicio + 15 min.
-- [ ] Devoluciones según la sección 7 de la especificación.
-
-**Concurrencia y tiempo real (F5, F7)**
-- [ ] La prueba de 10 reservas simultáneas da exactamente 1 éxito.
-- [ ] Doble clic, dos pestañas y "atrás + reenviar" crean una sola reserva.
-- [ ] El evento se emite después del `COMMIT`, nunca antes.
-- [ ] A otros usuarios nunca les llega nombre ni celular de quien reservó.
-
-**Bitácora (F3, F6, F8)**
-- [ ] La acción de la fase quedó registrada con usuario, entidad e id.
-
----
-
-## 8. Guion del video (máximo 10 minutos)
-
-| Tiempo | Contenido |
-|---|---|
-| 0:00–0:45 | Presentación, problema y el diagrama de arquitectura de la sección 2 |
-| 0:45–3:30 | **AWS**: la instancia EC2 y su grupo de seguridad (puertos 22, 80, 443); la base RDS en red privada y su grupo de seguridad (solo acepta al EC2); la IP fija y el dominio; el servidor por EC2 Instance Connect (`systemctl status`, Caddy con HTTPS); una ejecución de GitHub Actions en verde que despliega sola |
-| 3:30–5:00 | **Código clave**: la restricción `EXCLUDE`, la transacción de reserva, la prueba de concurrencia corriendo, la emisión por Socket.IO |
-| 5:00–9:00 | **Demos** con laptop + dos celulares en datos móviles: (1) reserva simultánea, solo uno gana y la laptop cambia sola; (2) una pendiente expira y vuelve a verde en todos; (3) el encargado verifica un pago y el cliente lo ve confirmado en vivo |
-| 9:00–10:00 | Cierre: qué es distribuido en este sistema y mejoras futuras |
-
-Consejos de grabación:
-- **OBS Studio** para la pantalla de la laptop.
-- Para mostrar los celulares: **scrcpy** (Android, por USB) los refleja en la laptop sin dejar de usar datos móviles. Si no, otra persona filma los dos celulares.
-- Para la demo 2, pon `minutos_para_pagar = 10` y prepara la reserva 10 minutos antes de grabar esa parte.
-
----
-
-## 9. Costos en AWS (cubiertos por el crédito del plan gratuito)
+## 7. Costos en AWS
 
 La cuenta está en el **plan gratuito**: US$ 100 de crédito hasta el 17/06/2027 y **ningún cobro** mientras no se haga clic en "Actualizar". Si el crédito se acabara, AWS detiene los servicios en vez de cobrar.
 
@@ -453,6 +329,6 @@ La cuenta está en el **plan gratuito**: US$ 100 de crédito hasta el 17/06/2027
 | RDS for PostgreSQL | `db.t4g.micro`, 20 GB, una zona | ~US$ 14/mes |
 | **Total** | | **~US$ 27/mes → el crédito alcanza para unos 3 meses** |
 
-Región: **EE. UU. Este (Ohio) `us-east-2`**, la que abre la consola de esta cuenta; mismos precios que Norte de Virginia. Para la demostración la latencia desde Perú no se nota.
+Región: **EE. UU. Este (Ohio) `us-east-2`**, con los mismos precios que Norte de Virginia.
 
-Al terminar (después de la nota): terminar la instancia EC2, eliminar la base RDS y liberar la Elastic IP. Pasos en `docs/GUIA_AWS.md`.
+Para dar de baja los servicios: terminar la instancia EC2, eliminar la base RDS y liberar la Elastic IP. Los pasos están en [`GUIA_AWS.md`](GUIA_AWS.md).

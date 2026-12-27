@@ -77,7 +77,7 @@ Leyenda: ✅ comprobado por prueba automática · 👁 comprobado a mano en el n
 | Regla | Dónde | Prueba |
 |---|---|---|
 | `EXCLUDE USING gist (cancha_id WITH =, rango WITH &&)` sobre reservas activas, `rango` `[inicio, fin)` | `001_esquema.sql` | ✅ `esquema` |
-| Violación `23P01` → 409 "Este horario acaba de ser reservado por otra persona" | `crearReserva`, `crearReservaManual` | ✅ `reservas`, `panel-admin` |
+| Violación `23P01` → 409 "Esa hora se acaba de ocupar. Elige otra." | `crearReserva`, `crearReservaManual` | ✅ `reservas`, `panel-admin` |
 | **10 reservas simultáneas al mismo horario → exactamente 1 con éxito** | `crearReserva` | ✅ `reservas` › concurrencia |
 | 10 `INSERT` simultáneos directos a la base (sin la app) → 1 | restricción `EXCLUDE` | ✅ `esquema` |
 

@@ -226,7 +226,8 @@ describe('reportes y bitácora (solo Dueño)', () => {
   });
 
   it('ingresos del mes = completadas + adelantos conservados (sin pendientes de verificar ni por devolver)', async () => {
-    const mes = ahora().plus({ months: 1 }).startOf('month'); // un mes sin otras reservas de estas pruebas
+    // Dentro de dos meses: a fin de mes, las reservas de las otras pruebas (hasta 14 días) caen en el siguiente.
+    const mes = ahora().plus({ months: 2 }).startOf('month');
     const dia = mes.plus({ days: 1 }).toISODate();
     const c = await crearCanchaDirecta({ nombre: 'Cancha Reporte' });
     const base = { canchaId: c.id, creadoPor: duenoId, fecha: dia };

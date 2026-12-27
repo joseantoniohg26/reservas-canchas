@@ -1,8 +1,8 @@
 # Guía: desplegar en AWS paso a paso
 
-La cuenta ya está creada en el **plan gratuito** (US$ 100 de crédito, vence el 17/06/2027). Mientras no hagas clic en **"Actualizar"** en Facturación, AWS **no puede cobrarte nada**.
+La cuenta usada está en el **plan gratuito** (US$ 100 de crédito, vence el 17/06/2027). Mientras no se haga clic en **"Actualizar"** en Facturación, AWS **no puede cobrarte nada**.
 
-Lo que vamos a armar:
+Lo que se crea:
 
 | Recurso | Para qué |
 |---|---|
@@ -13,11 +13,11 @@ Lo que vamos a armar:
 | **Caddy** (dentro del EC2) | Obtiene el certificado HTTPS solo y reenvía el tráfico (incluido WebSocket) a Node |
 | **GitHub Actions** | Cada push a `main` corre las pruebas y despliega al EC2 |
 
-**Región:** usamos **EE. UU. Este (Ohio) `us-east-2`**, la que la consola abre por defecto en esta cuenta (mismos precios que Norte de Virginia). Todos los recursos (EC2, Elastic IP y RDS) deben quedar en **la misma región**; en EC2 y RDS se ve en el texto "en la región Estados Unidos (Ohio)".
+**Región:** **EE. UU. Este (Ohio) `us-east-2`** (mismos precios que Norte de Virginia). Todos los recursos (EC2, Elastic IP y RDS) deben quedar en **la misma región**; en EC2 y RDS se ve en el texto "en la región Estados Unidos (Ohio)".
 
 ---
 
-## Paso 1 — Proteger la cuenta (hazlo hoy, 10 min)
+## Paso 1 — Proteger la cuenta (10 min)
 
 **Verificación en dos pasos (MFA)**
 1. Arriba a la derecha, clic en el nombre de tu cuenta → **Credenciales de seguridad**.
@@ -36,7 +36,7 @@ Lo que vamos a armar:
 
 1. Busca **EC2** → menú izquierdo **Red y seguridad → Pares de claves** → **Crear par de claves**.
 2. Nombre: `reservas-clave` · Tipo: **ED25519** · Formato: **.pem** → **Crear**.
-3. Se descarga `reservas-clave.pem`. **Guárdalo bien y nunca lo subas a GitHub**: es la llave del servidor. Lo usaremos en el Paso 8.
+3. Se descarga `reservas-clave.pem`. **Guárdalo bien y nunca lo subas a GitHub**: es la llave del servidor. Se usa en el Paso 8.
 
 ---
 
@@ -91,7 +91,7 @@ Busca **RDS** → **Crear base de datos**:
 
 Al elegir "Conectarse a un recurso informático EC2", AWS crea solo los grupos de seguridad para que **únicamente el servidor** pueda hablar con la base. Desde Internet nadie puede conectarse a ella.
 
-Cuando esté disponible, entra a `reservas-bd` → pestaña **Conectividad y seguridad** → **anota el Punto de enlace** (algo como `reservas-bd.xxxx.us-east-1.rds.amazonaws.com`).
+Cuando esté disponible, entra a `reservas-bd` → pestaña **Conectividad y seguridad** → **anota el Punto de enlace** (algo como `reservas-bd.xxxx.us-east-2.rds.amazonaws.com`).
 
 ---
 
@@ -139,7 +139,7 @@ Todo desde el navegador, sin instalar nada:
    ```
 6. Abre en el navegador `https://TU-DOMINIO.duckdns.org/salud`. Debe responder `{"ok":true,"bd":"conectada",...}`. Luego entra a `https://TU-DOMINIO.duckdns.org` desde tu celular **con datos móviles**.
 
-Si algo falla, mira los registros con `sudo journalctl -u reservas-canchas -n 50 --no-pager` y mándame una captura.
+Si algo falla, mira los registros con `sudo journalctl -u reservas-canchas -n 50 --no-pager`.
 
 | Comando útil (en el servidor) | Qué hace |
 |---|---|
@@ -161,13 +161,13 @@ Si algo falla, mira los registros con `sudo journalctl -u reservas-canchas -n 50
 
 2. Pruébalo: pestaña **Actions** → **Pruebas y despliegue** → **Run workflow**. En unos 2 minutos deben quedar en verde los dos pasos: **pruebas** y **desplegar**.
 
-Desde ahí, cada vez que se sube código a `main`, GitHub corre las 100+ pruebas con un PostgreSQL real y, **solo si todas pasan**, actualiza el servidor solo. Si una prueba falla, el servidor no se toca.
+Desde ahí, cada vez que se sube código a `main`, GitHub corre todas las pruebas con un PostgreSQL real y, **solo si todas pasan**, actualiza el servidor solo. Si una prueba falla, el servidor no se toca.
 
 ---
 
-## Al terminar el curso (después de la nota)
+## Dar de baja los servicios
 
-Para no gastar el crédito:
+Cuando ya no se use la aplicación, para no gastar el crédito:
 1. EC2 → Instancias → `reservas-servidor` → **Estado de la instancia → Terminar**.
 2. EC2 → Direcciones IP elásticas → seleccionarla → **Acciones → Liberar**.
 3. RDS → `reservas-bd` → **Acciones → Eliminar** (sin instantánea final).
