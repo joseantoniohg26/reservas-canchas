@@ -28,7 +28,16 @@
 <p class="alerta alerta--info alerta--horas" id="sin-conexion" role="status" hidden>Se cortó tu internet. Estas horas pueden haber cambiado; se actualizarán solas cuando vuelva.</p>
 
 <% if (!abierto) { %>
-  <p class="sin-horas" id="horas"><strong class="titulo titulo--medio"><%= dia %>: no atendemos</strong> Elige otro día para ver las horas libres.</p>
+  <div class="sin-horas" id="horas" data-dia-cerrado data-cancha="<%= cancha.id %>" data-fecha="<%= fecha %>">
+    <% if (locals.cierre) { %>
+      <p class="titulo titulo--medio"><%= dia %>: <%= cierre.soloEstaCancha ? `${cancha.nombre} cerrada` : 'cerrado' %></p>
+      <p class="sin-horas__motivo"><%= cierre.motivo %></p>
+      <p>Elige otro día<%= cierre.soloEstaCancha && canchas.length > 1 ? ' u otra cancha' : '' %> para ver las horas libres.</p>
+    <% } else { %>
+      <p class="titulo titulo--medio"><%= dia %>: no atendemos</p>
+      <p>Elige otro día para ver las horas libres.</p>
+    <% } %>
+  </div>
 <% } else { %>
   <% const mitad = (nombre, etiqueta, lista) => { %>
     <ul class="tiempo tiempo--<%= nombre %>" data-mitad="<%= nombre %>" aria-label="<%= etiqueta %>" data-precio="<%= formato.solesCorto(nombre === 'dia' ? cancha.precio_dia : cancha.precio_noche) %>">

@@ -41,12 +41,12 @@ export function fechaDentroDeVentana(texto, diasVentana, ahora = ahoraLima()) {
  * @param {object} p
  * @param {DateTime} p.dia             inicio del día en Lima
  * @param {object} p.horario           { abierto, apertura, cierre } de ese día de la semana
- * @param {Array}  p.bloqueos          [{ inicio, fin }]
+ * @param {Array}  p.bloqueos          [{ inicio, fin, motivo, cancha_id }] cancha_id null = todas las canchas
  * @param {Array}  p.reservas          [{ inicio, fin, estado }] solo activas
  * @param {object} p.cancha            { precio_dia, precio_noche }
  * @param {number} p.horaNocturna      hora desde la que se cobra tarifa nocturna
  * @param {DateTime} p.ahora           momento actual en Lima
- * @returns {{ abierto: boolean, bloques: Array }}
+ * @returns {{ abierto: boolean, bloques: Array, cierre?: { motivo: string, soloEstaCancha: boolean } }}
  */
 export function calcularBloques({ dia, horario, bloqueos, reservas, cancha, horaNocturna, ahora }) {
   if (!horario.abierto) {
@@ -54,6 +54,7 @@ export function calcularBloques({ dia, horario, bloqueos, reservas, cancha, hora
   }
   const limite = ahora.plus({ minutes: MINUTOS_ANTICIPACION });
   const bloques = [];
+  const causas = new Set(); // bloqueos que quitan alguna hora
 
   for (let hora = horario.apertura; hora < horario.cierre; hora += 1) {
     const bloque = { inicio: dia.plus({ hours: hora }), fin: dia.plus({ hours: hora + 1 }) };
@@ -61,15 +62,17 @@ export function calcularBloques({ dia, horario, bloqueos, reservas, cancha, hora
     let motivo = null;
 
     const reserva = reservas.find((r) => seCruzan(r, bloque));
+    const bloqueosDeLaHora = bloqueos.filter((b) => seCruzan(b, bloque));
     if (bloque.inicio < limite) {
       // Ya empezó o falta menos de 30 minutos: no se puede reservar (Sección 5).
       estado = ESTADO_BLOQUE.NO_DISPONIBLE;
       motivo = 'pasado';
     } else if (reserva) {
       estado = reserva.estado === 'CONFIRMADA' ? ESTADO_BLOQUE.OCUPADO : ESTADO_BLOQUE.EN_PROCESO;
-    } else if (bloqueos.some((b) => seCruzan(b, bloque))) {
+    } else if (bloqueosDeLaHora.length) {
       estado = ESTADO_BLOQUE.NO_DISPONIBLE;
       motivo = 'bloqueado';
+      causas.add(bloqueosDeLaHora.find((b) => b.cancha_id === null) ?? bloqueosDeLaHora[0]);
     }
 
     bloques.push({
@@ -81,6 +84,19 @@ export function calcularBloques({ dia, horario, bloqueos, reservas, cancha, hora
       nocturna: hora >= horaNocturna,
       precio: hora >= horaNocturna ? cancha.precio_noche : cancha.precio_dia,
     });
+  }
+
+  // Feriado, mantenimiento: si los bloqueos cubren todo lo que quedaba del día, no hay horas que mostrar, solo el motivo.
+  const quedan = bloques.filter((b) => b.motivo !== 'pasado');
+  if (quedan.length && quedan.every((b) => b.motivo === 'bloqueado')) {
+    return {
+      abierto: false,
+      bloques: [],
+      cierre: {
+        motivo: [...new Set([...causas].map((b) => b.motivo))].join(' · '),
+        soloEstaCancha: [...causas].some((b) => b.cancha_id !== null),
+      },
+    };
   }
   return { abierto: true, bloques };
 }
@@ -108,7 +124,7 @@ export async function obtenerDisponibilidad(canchaId, fechaTexto, db = pool) {
   )).rows[0];
 
   const bloqueos = (await db.query(
-    `SELECT lower(rango) AS inicio, upper(rango) AS fin FROM bloqueos
+    `SELECT lower(rango) AS inicio, upper(rango) AS fin, motivo, cancha_id FROM bloqueos
      WHERE (cancha_id IS NULL OR cancha_id = $1) AND rango && tstzrange($2::timestamptz, $3::timestamptz, '[)')`,
     [canchaId, inicioDia, finDia],
   )).rows;
@@ -119,7 +135,7 @@ export async function obtenerDisponibilidad(canchaId, fechaTexto, db = pool) {
     [canchaId, ESTADOS_ACTIVOS, inicioDia, finDia],
   )).rows;
 
-  const { abierto, bloques } = calcularBloques({
+  const { abierto, bloques, cierre } = calcularBloques({
     dia, horario, bloqueos, reservas, cancha, horaNocturna: config.hora_nocturna, ahora,
   });
 
@@ -127,6 +143,7 @@ export async function obtenerDisponibilidad(canchaId, fechaTexto, db = pool) {
     cancha,
     fecha: dia.toISODate(),
     abierto,
+    cierre,
     bloques,
     ventana: ventanaDeFechas(config.dias_ventana, ahora),
   };

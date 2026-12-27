@@ -4,6 +4,7 @@ import { reiniciarBD, pool } from './ayudantes/bd.js';
 import { iniciarServidor, crearNavegador } from './ayudantes/navegador.js';
 import { crearAdmin, crearCanchaDirecta, crearReservaDirecta } from './ayudantes/datos.js';
 import { ahora } from '../src/config/tiempo.js';
+import { crearBloqueo, eliminarBloqueo } from '../src/services/bloqueos.js';
 
 let servidor;
 let visitante;
@@ -82,6 +83,19 @@ describe('grilla de una cancha', () => {
     const { html } = await visitante.get(`/canchas/${activa.id}?fecha=${fecha}`);
     expect(html).toContain('no atendemos');
     await pool.query('UPDATE horarios_atencion SET abierto = true WHERE dia_semana = $1', [dentroDe3.weekday]);
+  });
+
+  it('un feriado no muestra horas, solo el motivo; las demás fechas siguen igual', async () => {
+    const dia = ahora().plus({ days: 5 }).startOf('day');
+    const { id: duenoId } = (await pool.query("SELECT id FROM usuarios WHERE rol = 'DUENO'")).rows[0];
+    const { id } = await crearBloqueo({ canchaId: null, inicio: dia, fin: dia.plus({ days: 1 }), motivo: 'Feriado <b>nacional</b>' }, duenoId);
+    const { html } = await visitante.get(`/canchas/${activa.id}?fecha=${dia.toISODate()}`);
+    expect(html).toContain(': cerrado</p>');
+    expect(html).toContain('Feriado &lt;b&gt;nacional&lt;/b&gt;');
+    expect(html).not.toContain('data-hora=');
+    expect((await visitante.get(`/canchas/${activa.id}?fecha=${dia.plus({ days: 1 }).toISODate()}`)).html).toContain('data-hora="8"');
+    await eliminarBloqueo(id, duenoId);
+    expect((await visitante.get(`/canchas/${activa.id}?fecha=${dia.toISODate()}`)).html).toContain('data-hora="8"');
   });
 });
 

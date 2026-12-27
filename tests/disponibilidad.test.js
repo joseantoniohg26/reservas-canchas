@@ -65,7 +65,33 @@ describe('calcularBloques', () => {
 
   it('un bloqueo de varios días también cubre este día', () => {
     const { bloques } = calcular({ bloqueos: [{ inicio: enLima('2030-03-03T00:00').toJSDate(), fin: enLima('2030-03-06T00:00').toJSDate() }] });
-    expect(bloques.every((b) => b.motivo === 'bloqueado')).toBe(true);
+    expect(bloques).toEqual([]);
+  });
+
+  const cierre = (desde, hasta, motivo, cancha_id = null) => ({ inicio: enLima(desde).toJSDate(), fin: enLima(hasta).toJSDate(), motivo, cancha_id });
+
+  it('si los bloqueos cubren todo el día, queda cerrado, sin horas y con el motivo', () => {
+    expect(calcular({ bloqueos: [cierre('2030-03-04T00:00', '2030-03-05T00:00', 'Feriado')] }))
+      .toEqual({ abierto: false, bloques: [], cierre: { motivo: 'Feriado', soloEstaCancha: false } });
+  });
+
+  it('dos bloqueos seguidos también cierran el día; si uno es de esta cancha, lo dice', () => {
+    const { cierre: c } = calcular({ bloqueos: [
+      cierre('2030-03-04T00:00', '2030-03-04T12:00', 'Lluvia fuerte'), cierre('2030-03-04T12:00', '2030-03-05T00:00', 'Pintado', 7),
+    ] });
+    expect(c).toEqual({ motivo: 'Lluvia fuerte · Pintado', soloEstaCancha: true });
+  });
+
+  it('si queda una hora sin bloquear, el día sigue abierto', () => {
+    const { abierto: sigue, bloques } = calcular({ bloqueos: [cierre('2030-03-04T00:00', '2030-03-04T22:00', 'Torneo')] });
+    expect(sigue).toBe(true);
+    expect(bloques.filter((b) => b.estado === 'LIBRE').map((b) => b.hora)).toEqual([22]);
+  });
+
+  it('hoy, cerrar lo que queda del día lo deja cerrado; si ya pasaron todas las horas, no', () => {
+    const bloqueos = [cierre('2030-03-04T15:00', '2030-03-05T00:00', 'Lluvia fuerte')];
+    expect(calcular({ bloqueos, ahora: enLima('2030-03-04T15:20') }).cierre.motivo).toBe('Lluvia fuerte');
+    expect(calcular({ bloqueos, ahora: enLima('2030-03-04T22:45') }).abierto).toBe(true);
   });
 
   it('cierre a las 24: el último bloque es 23:00–24:00', () => {

@@ -69,9 +69,12 @@
     const sinEspacios = (nodo) => nodo.textContent.replace(/\s/g, '');
 
     const dibujar = (datos) => {
-      if (datos.inactiva || !datos.abierto) {
-        grilla.replaceChildren(elemento('p', 'alerta alerta--info',
-          datos.inactiva ? 'Esta cancha ya no se alquila.' : 'Este día no atendemos. Elige otro.'));
+      if (!datos.inactiva && !datos.abierto) {
+        // El dueño cerró el día: la página se pide de nuevo, sin horas y con el motivo.
+        return window.location.replace(`/canchas/${canchaId}?fecha=${fecha}`);
+      }
+      if (datos.inactiva) {
+        grilla.replaceChildren(elemento('p', 'alerta alerta--info', 'Esta cancha ya no se alquila.'));
         anunciar('Este día ya no hay horas para reservar.');
         grilla.dispatchEvent(new CustomEvent('grilla:cambio'));
         return;
@@ -139,6 +142,14 @@
     });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) ponerAlDia(); });
     setInterval(() => { if (!document.hidden) ponerAlDia(); }, 60_000);
+  }
+
+  // ---------- Día cerrado: si el dueño lo abre o cambia el motivo, la página se pide de nuevo ----------
+  const cerrado = document.querySelector('[data-dia-cerrado]');
+  if (cerrado) {
+    const { cancha, fecha } = cerrado.dataset;
+    socket.on('connect', () => socket.emit('grilla:unirse', { canchaId: Number(cancha), fecha }));
+    socket.on('horario:actualizado', () => window.location.replace(`/canchas/${cancha}?fecha=${fecha}`));
   }
 
   // ---------- Detalle de una reserva del cliente ----------
