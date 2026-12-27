@@ -18,7 +18,7 @@ Aplicación web para reservar canchas sintéticas por horas desde cualquier disp
 Varios clientes, en distintos dispositivos, compiten por los mismos horarios:
 
 1. **La base de datos garantiza que nunca existan dos reservas cruzadas**, con una restricción `EXCLUDE USING gist (cancha_id WITH =, rango WITH &&)` sobre las reservas activas ([`001_esquema.sql`](src/db/migraciones/001_esquema.sql)). Funciona aunque haya varias instancias del servidor.
-2. Cada reserva se crea en **una transacción** que expira las pendientes vencidas, toma un candado `SELECT … FOR UPDATE` sobre la cancha y el cliente, valida todas las reglas e inserta ([`reservas.js`](src/services/reservas.js)). Si dos peticiones chocan, la segunda recibe **409: "Este horario acaba de ser reservado por otra persona"**.
+2. Cada reserva se crea en **una transacción** que expira las pendientes vencidas, toma un candado `SELECT … FOR UPDATE` sobre la cancha y el cliente, valida todas las reglas e inserta ([`reservas.js`](src/services/reservas.js)). Si dos peticiones chocan, la segunda recibe **409: "Esa hora se acaba de ocupar. Elige otra."**.
 3. Tras cada `COMMIT`, el servidor recalcula la grilla y la **difunde por Socket.IO** a todos los que miran esa cancha y fecha ([`sockets/index.js`](src/sockets/index.js)). El navegador solo la dibuja.
 4. **Prueba automatizada:** 10 reservas simultáneas a la misma hora → exactamente 1 éxito ([`reservas.test.js`](tests/reservas.test.js)); 10 `INSERT` directos a la base → 1 ([`esquema.test.js`](tests/esquema.test.js)).
 
