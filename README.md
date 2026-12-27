@@ -43,7 +43,7 @@ Node.js 22 · Express 5 · EJS · Socket.IO · PostgreSQL (`btree_gist`) · node
 |---|---|
 | [`ESPECIFICACION.md`](ESPECIFICACION.md) | Fuente de verdad: reglas del negocio, validaciones, estados y seguridad |
 | [`docs/VERIFICACION.md`](docs/VERIFICACION.md) | Cada regla de la especificación → dónde está implementada → qué prueba la comprueba |
-| [`docs/PLAN.md`](docs/PLAN.md) | Fases, decisiones, esquema SQL, lista de verificación y guion del video |
+| [`docs/PLAN.md`](docs/PLAN.md) | Arquitectura, fases, esquema SQL, identidad visual, decisiones y costos |
 | [`docs/GUIA_AWS.md`](docs/GUIA_AWS.md) | Despliegue paso a paso en la consola de AWS |
 
 ## Ejecutar en local
