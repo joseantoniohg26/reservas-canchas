@@ -182,6 +182,8 @@ a.bloque--libre:hover { background: #38874A; }
 .pasto--cargando::after { content: 'Cargando las horas…'; position: absolute; z-index: 3; left: 0; right: 0; top: 40%; margin: 0 auto; width: max-content; padding: 0.7rem 1.3rem; border-radius: 99px; background: #fff; color: var(--tinta); font-weight: 700; }
 .sin-horas { margin: 1rem 0 0; }
 .sin-horas .titulo { display: block; margin-bottom: 0.3rem; }
+.sin-horas p { margin: 0; }
+.sin-horas .sin-horas__motivo { margin: 0.4rem 0 0.9rem; font-size: 1.25rem; font-weight: 600; color: var(--foco); overflow-wrap: anywhere; }
 
 /* Barra de reserva: siempre al alcance del pulgar */
 .reserva-fija { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.7rem 1rem; padding-bottom: max(0.7rem, env(safe-area-inset-bottom)); background: var(--noche); border-top: 1px solid var(--borde); color: #fff; }

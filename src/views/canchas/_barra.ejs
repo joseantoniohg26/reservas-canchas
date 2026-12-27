@@ -6,7 +6,7 @@
       <p class="reserva-fija__texto" role="status">Toca la hora que quieres.</p>
       <a class="boton boton--reservar" href="#horas">Ver horas libres</a>
     <% } else { %>
-      <p class="reserva-fija__texto" role="status"><%= abierto ? 'Ya no quedan horas libres este día.' : 'Este día no atendemos.' %></p>
+      <p class="reserva-fija__texto" role="status"><%= abierto ? 'Ya no quedan horas libres este día.' : locals.cierre ? 'Cerrado este día.' : 'Este día no atendemos.' %></p>
       <% if (siguiente) { %><a class="boton boton--reservar" href="/canchas/<%= cancha.id %>?fecha=<%= siguiente.iso %>">Ver <%= siguiente.nombre.toLowerCase() %> <%= siguiente.numero %></a><% } %>
     <% } %>
   </div>

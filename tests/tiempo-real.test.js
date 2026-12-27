@@ -120,6 +120,15 @@ describe('grilla en vivo', () => {
     expect(datos.bloques.find((b) => b.hora === 12)).toMatchObject({ estado: 'NO_DISPONIBLE', motivo: 'bloqueado' });
   });
 
+  it('cerrar un día entero avisa en vivo que ese día ya no hay horas', async () => {
+    const dia = ahora().plus({ days: 12 }).startOf('day');
+    const espectador = await abrirSocket();
+    await mirarGrilla(espectador, cancha.id, dia.toISODate());
+    const llegada = esperar(espectador, 'horario:actualizado');
+    await crearBloqueo({ canchaId: null, inicio: dia, fin: dia.plus({ days: 1 }), motivo: 'Mantenimiento del grass' }, duenoId);
+    expect(await llegada).toMatchObject({ abierto: false, bloques: [] });
+  });
+
   it('una expiración libera el horario en vivo y avisa solo al dueño de la reserva', async () => {
     const dia = fecha(7);
     const duena = await clienteNuevo(3);

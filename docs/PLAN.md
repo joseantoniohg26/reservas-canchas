@@ -315,6 +315,7 @@ La especificación dejaba estos puntos abiertos. Se resolvieron así:
 7. **Ingresos del mes.** Lo pagado por adelantado en reservas `CONFIRMADA`, `NO_ASISTIO` y canceladas sin devolución (el negocio se quedó con ese dinero) + el precio total de las `COMPLETADA`. No cuentan las devoluciones.
 8. **Node 22.** Tiene soporte hasta abril de 2027.
 9. **Pagar todo por adelantado.** Si se exige adelanto, el cliente elige en el resumen entre pagar el adelanto o el total. El navegador manda solo la opción; el monto lo calcula el servidor. `monto_adelanto` guarda lo que se paga por Yape (con pago completo es igual a `precio_total`), así que la base de datos no cambia. La devolución sigue la misma regla: con `horas_devolucion` o más se devuelve lo pagado; con menos, no.
+10. **Día cerrado (feriado, mantenimiento).** Se hace con un bloqueo. Si los bloqueos cubren todas las horas que quedaban del día, el cliente no ve horas: solo que está cerrado y el motivo. Si cubren una parte, esas horas salen como «No se alquila».
 
 ---
 

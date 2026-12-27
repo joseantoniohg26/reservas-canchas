@@ -108,6 +108,7 @@ Leyenda: ✅ comprobado por prueba automática · 👁 comprobado a mano en el n
 | IDOR: ver o cancelar reservas ajenas cambiando el id | ✅ `reservas` › mis reservas · `pagos` |
 | El precio cambia durante el resumen | ✅ `reservas` › precio |
 | Cancha desactivada o bloqueo nuevo mientras alguien mira → actualización en vivo | ✅ `tiempo-real` |
+| Día cerrado por feriado o mantenimiento: sin horas, solo el motivo, y en vivo | ✅ `disponibilidad`, `disponibilidad-web`, `tiempo-real` |
 | Atrás + reenviar → no duplica (POST/redirect/GET + idempotencia) | ✅ `reservas` |
 | Cliente suspendido o bloqueado intenta reservar → mensaje claro | ✅ `reservas` › reglas |
 | Peticiones directas a la API → mismas validaciones y autorización | ✅ `seguridad` › peticiones directas |
